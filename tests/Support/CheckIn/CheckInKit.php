@@ -71,7 +71,7 @@ final readonly class CheckInKit
     public function recordCheckIn(): RecordCheckIn
     {
         return new RecordCheckIn(
-            new CheckInGate($this->customers->tenancy->companies, $this->customers->following, $this->rules),
+            $this->gate(),
             $this->checkIns,
             $this->progression(),
             $this->customers->clock,
@@ -99,7 +99,15 @@ final readonly class CheckInKit
      */
     public function showLevel(): ShowLevel
     {
-        return new ShowLevel($this->standings, $this->rules, new LevelCalculator);
+        return new ShowLevel($this->gate(), $this->standings, $this->rules, new LevelCalculator);
+    }
+
+    /**
+     * Lets customers reach the companies' check-ins.
+     */
+    public function gate(): CheckInGate
+    {
+        return new CheckInGate($this->customers->tenancy->companies, $this->customers->following, $this->rules);
     }
 
     /**

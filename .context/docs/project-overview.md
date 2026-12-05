@@ -42,7 +42,7 @@ Each phase is an issue of the board, a sub-issue of the umbrella issue #11, and 
 | L5 | #6 | Vouchers and promotional codes |
 | L6 | #7 | Membership subscriptions |
 | L7 | #8 | Notifications: push and e-mail, with opt-out |
-| L8 | #9 | Back office for company staff |
+| L8 | #9 | Back office for company staff, including the review of pending check-ins and the configuration of check-in rules and levels |
 | L9 | #10 | Release: documentation, ADRs and v1.0.0 |
 
 Order: L0 → L1 → … → L9 (L5 and L6 may swap; L8 grows with each phase). Engagement, content,
@@ -57,7 +57,9 @@ two demo companies. L2 adds customers: phone sign-up and sign-in with a one-time
 a profile, following companies and deleting the account, through the `/api/v1` API. L3 adds the
 rules of check-ins (a cooldown, staff confirmation, a geofence) and of levels (thresholds of
 check-ins or spend that set the cashback), with the `CheckInRecorded` and `LevelReached` events, as
-domain and use cases; their storage and routes are TD-07.
+domain and use cases, stored in MySQL, with the customer's check-in and level routes
+(`POST /api/v1/me/companies/{company}/check-ins`, `GET /api/v1/me/companies/{company}/level`); the
+back-office screens that review check-ins and set the rules and levels come with L8.
 
 ## Principles
 

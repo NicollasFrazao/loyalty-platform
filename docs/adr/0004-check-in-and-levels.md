@@ -65,4 +65,6 @@ Later phases (wallet, notifications) react to a check-in and to a level reached.
 - The rules, the levels and the use cases run on in-memory ports in unit tests.
 - Spend-based levels move only once the wallet (L4) calls `LevelProgression::countSpend()`.
 - The storage adapters of `CheckIns`, `Standings` and `LoyaltyRules`, the customer API route and the
-  back-office screens are not part of this change (TD-07): nothing binds those ports yet.
+  back-office screens are not part of this change (TD-07): nothing binds those ports yet. Since #42
+  the adapters store them in MySQL and the customer checks in and reads their level through
+  `/api/v1/me/companies/{company}/check-ins` and `/level`; the back-office screens are L8's (#9).

@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\Api\CodeController;
 use App\Http\Controllers\Api\FollowingController;
+use App\Http\Controllers\Api\LevelController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\TokenController;
 use Illuminate\Support\Facades\Route;
@@ -27,5 +29,7 @@ Route::prefix('v1')->group(static function (): void {
         Route::get('/me/companies', [FollowingController::class, 'index']);
         Route::put('/me/companies/{company}', [FollowingController::class, 'update']);
         Route::delete('/me/companies/{company}', [FollowingController::class, 'destroy']);
+        Route::post('/me/companies/{company}/check-ins', [CheckInController::class, 'store']);
+        Route::get('/me/companies/{company}/level', [LevelController::class, 'show']);
     });
 });

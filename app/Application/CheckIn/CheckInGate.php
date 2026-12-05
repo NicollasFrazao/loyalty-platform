@@ -41,6 +41,21 @@ final readonly class CheckInGate
      */
     public function rulesFor(CustomerId $customer, CompanyId $company): CheckInRules
     {
+        $this->ensureOpen($customer, $company);
+
+        return $this->rules->checkInRulesOf($company);
+    }
+
+    /**
+     * Passes when the customer may reach the company's check-ins and levels.
+     *
+     * @throws CompanyNotFound when no company has the id.
+     * @throws CompanySuspended when the company is suspended.
+     * @throws ModuleDisabled when the company has not enabled check-ins.
+     * @throws CompanyNotFollowed when the customer does not follow the company.
+     */
+    public function ensureOpen(CustomerId $customer, CompanyId $company): void
+    {
         $this->companies->get($company)->ensureServes(Module::CheckIn);
 
         $follows = array_any(
@@ -51,7 +66,5 @@ final readonly class CheckInGate
         if (! $follows) {
             throw CompanyNotFollowed::by($customer, $company);
         }
-
-        return $this->rules->checkInRulesOf($company);
     }
 }

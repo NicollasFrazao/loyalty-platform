@@ -103,6 +103,7 @@ it('climbs the levels at their thresholds as check-ins count, and publishes each
         ->and($kit->showLevel()->handle(new CustomerId(1), new CompanyId(1))->cashback->basisPoints)->toBe(500)
         ->and($kit->showLevel()->handle(new CustomerId(1), new CompanyId(2)))->toEqual(new LevelStatus(
             $kit->standings->of(new CustomerId(1), new CompanyId(2)),
+            LevelBasis::CheckIns,
             null,
             CashbackRate::none(),
         ));
@@ -247,6 +248,18 @@ it('refuses a check-in at a company the customer does not follow, or that does n
         ->and(static fn (): array => $kit->reviewCheckIns()->pending($kit->customers->tenancy->actAs(1, Role::Owner, 'owner@corner.example')))
         ->toThrow(ModuleDisabled::class)
         ->and($kit->checkIns->latest(new CustomerId(1), new CompanyId(1)))->toBeNull();
+});
+
+it('shows a level only where the customer may check in', function (): void {
+    $kit = new CheckInKit;
+    $show = $kit->showLevel();
+    $companies = $kit->customers->tenancy->companies;
+
+    expect(static fn (): LevelStatus => $show->handle(new CustomerId(2), new CompanyId(1)))->toThrow(CompanyNotFollowed::class);
+
+    $companies->save($companies->get(new CompanyId(1))->disable(Module::CheckIn));
+
+    expect(static fn (): LevelStatus => $show->handle(new CustomerId(1), new CompanyId(1)))->toThrow(ModuleDisabled::class);
 });
 
 it('refuses a check-in at a suspended company', function (): void {
