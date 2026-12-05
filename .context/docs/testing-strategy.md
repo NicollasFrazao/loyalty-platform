@@ -92,4 +92,15 @@ and L2's customers:
 - the API over HTTP (`tests/Feature/Api/CustomerApiTest.php`): sign-up, follow and deletion; the
   code's expiry and both rate limits; each customer reaching only their own account; a staff session
   not opening the API; and `OpenApiTest`, which keeps `docs/api/openapi.json` in step with the
-  routes.
+  routes;
+
+and L3's check-in and levels:
+- the rules (`tests/Unit/Domain/CheckIn/`): the cooldown rejecting a repeated check-in until it is
+  over, staff confirmation, the geofence and the distance it measures, each level reached at its
+  threshold of check-ins or spend with the cashback it sets, and the ladders refused;
+- the use cases on the in-memory adapters of `tests/Support/CheckIn/` (`CheckInKit`, on top of
+  `CustomerKit`, with `RecordingDomainEvents`): levels climbed and `LevelReached` published at each
+  threshold, `CheckInRecorded` before it, new thresholds followed at once, only confirmed check-ins
+  counted, staff reaching only their company's check-ins, and the follow, module and role checks;
+- `LaravelDomainEvents` dispatching an event through Laravel
+  (`tests/Feature/Infrastructure/LaravelDomainEventsTest.php`).

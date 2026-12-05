@@ -75,7 +75,8 @@ for identifiers, money and the `DomainError` base).
 
 ## What exists today
 
-- `app/Domain/Shared/` — identifiers, `Name`, the `DomainError` base, the `Clock` port.
+- `app/Domain/Shared/` — identifiers, `Name`, `Money` (cents), the `DomainError` base, the `Clock`
+  port, and the `DomainEvent` marker with the `DomainEvents` port that publishes them.
 - `app/Domain/Tenancy/` — L1 (#2): `Company` (a `Subscription` of a `Plan` and a `CompanyStatus`,
   and its `Module`s), `StaffMember` with a `Role`, the credentials (`EmailAddress`, `PlainPassword`,
   `HashedPassword`), the `CompanyRepository`, `StaffRepository` and `PasswordHasher` ports, and their
@@ -84,15 +85,26 @@ for identifiers, money and the `DomainError` base).
   (`Document` is the CPF), the `CodePolicy` of one-time codes, the ports `CustomerRepository`,
   `CodeChallenges`, `OneTimeCodes`, `OtpSender`, `Following` and `AccessTokens`, and their errors
   ([ADR 0003](/docs/adr/0003-customers.md)).
+- `app/Domain/CheckIn/` — L3 (#4): `Visit`, `CheckIn` and its `CheckInStatus`; a company's
+  `CheckInRules` (cooldown, `Confirmation`, and a `LocationPolicy`: `AnyLocation` or `Geofence` with
+  `Coordinates`); `Level`, `Levels` on a `LevelBasis`, `CashbackRate`; a customer's `Standing` and the
+  `LevelCalculator` domain service; the events `CheckInRecorded` and `LevelReached`; the ports
+  `CheckIns`, `Standings` and `LoyaltyRules`, and their errors
+  ([ADR 0004](/docs/adr/0004-check-in-and-levels.md)).
 - `app/Application/Tenancy/` — `ActingStaff` (the scope of every back-office use case),
   `IdentifyStaff`, `SignIn`, `ConfigureModules`, `ListStaff`, `AddStaffMember`, `RemoveStaffMember`.
 - `app/Application/Customer/` — `RequestCode`, `VerifyCode`, `CustomerSession`, `ManageProfile`,
   `FollowCompanies`, `DeleteAccount`.
+- `app/Application/CheckIn/` — `RecordCheckIn` (through the `CheckInGate`), `ReviewCheckIns`,
+  `ConfigureLoyaltyRules`, `ShowLevel` (a `LevelStatus`), and `LevelProgression`, which moves a
+  standing, recalculates the level and publishes the events. Their storage adapters and routes are
+  TD-07.
 - `app/Infrastructure/` — `Persistence/EloquentCompanyRepository` and `EloquentStaffRepository`
   (with `CompanyRows` and `StaffRows`), `Tenancy/FrameworkPasswordHasher`;
   `Persistence/EloquentCustomerRepository` (with `CustomerRows`), `EloquentCodeChallenges` and
   `EloquentFollowing`; `Customer/HmacOneTimeCodes`, `LogOtpSender` (the development double of an
-  SMS gateway) and `SanctumAccessTokens`; `Shared/SystemClock`.
+  SMS gateway) and `SanctumAccessTokens`; `Shared/SystemClock` and `Shared/LaravelDomainEvents` (domain events through
+  Laravel's dispatcher).
 - `app/Http/` — the back office (`Controllers/BackOffice/`: sign-in, modules, staff) and the
   `module:<name>` middleware (`Middleware/EnsureModuleEnabled`); the customer API
   (`Controllers/Api/`, `Requests/Api/`, `Resources/CustomerJson`), described in
@@ -103,7 +115,8 @@ for identifiers, money and the `DomainError` base).
 - `app/Providers/` — `TenancyServiceProvider` binds the tenancy ports; `BackOfficeServiceProvider`
   builds the `ActingStaff` from the session; `CustomerServiceProvider` binds the customers' storage
   and the clock, `OneTimeCodeServiceProvider` the codes and their sender, and
-  `CustomerApiServiceProvider` the tokens and the `CustomerId` of the request's token.
+  `CustomerApiServiceProvider` the tokens and the `CustomerId` of the request's token;
+  `DomainEventServiceProvider` binds the domain events to Laravel's dispatcher.
 - `routes/web.php` — the welcome page and the back office (`/back-office`, no route names a company);
   `/up` is Laravel's health route, used by the container's health check.
 - `routes/api.php` — the customer API under `/api/v1` (no route names a customer): `auth/code`,

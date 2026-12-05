@@ -32,9 +32,16 @@ adds its row here in the same pull request.
 | **document** | A customer's CPF, the Brazilian taxpayer number (`Document`). |
 | **session** | A device signed in to the app, with its token (`CustomerSession`, `AccessTokens`). |
 | **anonymise** | Erase a deleted account's personal data and keep its row, so its history still adds up. Never "delete" for the row. |
-| **check-in** | A customer's recorded visit to a company. |
-| **level** | A rank a customer reaches at a company by checking in; it sets the cashback percentage. |
-| **cashback** | The share of a purchase credited back to the customer's wallet. |
+| **check-in** | A customer's recorded visit to a company (`CheckIn`); pending until a staff member confirms it when the company asks for that, and counted only once confirmed. |
+| **visit** | What a customer sends to check in: who, where and when (`Visit`), before the rules decide on it. |
+| **check-in rules** | A company's rules against abuse of check-ins (`CheckInRules`): the cooldown, the confirmation and the location policy. |
+| **cooldown** | How long a customer waits between two check-ins at the same company. |
+| **geofence** | The circle around a company's premises a check-in must be sent from (`Geofence`), one location policy (`LocationPolicy`). |
+| **level** | A rank a customer reaches at a company once their standing meets its threshold (`Level`); it sets the cashback percentage. Computed, never stored. |
+| **level basis** | What a company's level thresholds count (`LevelBasis`): confirmed check-ins, or cents spent. |
+| **standing** | A customer's progress at one company (`Standing`): confirmed check-ins and spend, from which the level is computed. |
+| **domain event** | Something that happened in the domain that later phases react to (`DomainEvent`): `CheckInRecorded`, `LevelReached`. |
+| **cashback** | The share of a purchase credited back to the customer's wallet; a rate in basis points (`CashbackRate`, 250 = 2.5%). |
 | **wallet** | A customer's balance at one company, the sum of its ledger. |
 | **ledger entry** | One credit or debit of a wallet, never changed after it is written. |
 | **voucher** | A benefit a company grants, redeemed once at the counter. |
