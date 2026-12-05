@@ -6,6 +6,7 @@ use App\Providers\AppServiceProvider;
 use App\Providers\BackOfficeServiceProvider;
 use App\Providers\CustomerApiServiceProvider;
 use App\Providers\CustomerServiceProvider;
+use App\Providers\DomainEventServiceProvider;
 use App\Providers\OneTimeCodeServiceProvider;
 use App\Providers\TenancyServiceProvider;
 
@@ -16,4 +17,5 @@ return [
     CustomerServiceProvider::class,
     OneTimeCodeServiceProvider::class,
     CustomerApiServiceProvider::class,
+    DomainEventServiceProvider::class,
 ];

@@ -54,7 +54,10 @@ L0: the skeleton serves the welcome page, the local stack runs with `make up`, a
 the quality gate runs in CI as its own job. L1 adds tenancy: companies with a plan and the modules
 they enabled, staff members with roles who sign in to a back office scoped to their own company, and
 two demo companies. L2 adds customers: phone sign-up and sign-in with a one-time code, API tokens,
-a profile, following companies and deleting the account, through the `/api/v1` API.
+a profile, following companies and deleting the account, through the `/api/v1` API. L3 adds the
+rules of check-ins (a cooldown, staff confirmation, a geofence) and of levels (thresholds of
+check-ins or spend that set the cashback), with the `CheckInRecorded` and `LevelReached` events, as
+domain and use cases; their storage and routes are TD-07.
 
 ## Principles
 

@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support\CheckIn;
+
+use App\Domain\CheckIn\CheckInRules;
+use App\Domain\CheckIn\Levels;
+use App\Domain\CheckIn\LoyaltyRules;
+use App\Domain\Tenancy\CompanyId;
+
+/**
+ * Keeps each company's rules and levels in memory.
+ */
+final class InMemoryLoyaltyRules implements LoyaltyRules
+{
+    /**
+     * The check-in rules, keyed by company id.
+     *
+     * @var array<int, CheckInRules>
+     */
+    private array $checkInRules = [];
+
+    /**
+     * The levels, keyed by company id.
+     *
+     * @var array<int, Levels>
+     */
+    private array $levels = [];
+
+    /**
+     * The company's rules, or the defaults.
+     */
+    public function checkInRulesOf(CompanyId $company): CheckInRules
+    {
+        return $this->checkInRules[$company->value] ?? new CheckInRules;
+    }
+
+    /**
+     * The company's levels, or none.
+     */
+    public function levelsOf(CompanyId $company): Levels
+    {
+        return $this->levels[$company->value] ?? Levels::none();
+    }
+
+    /**
+     * Keeps the rules.
+     */
+    public function saveCheckInRules(CompanyId $company, CheckInRules $rules): void
+    {
+        $this->checkInRules[$company->value] = $rules;
+    }
+
+    /**
+     * Keeps the levels.
+     */
+    public function saveLevels(CompanyId $company, Levels $levels): void
+    {
+        $this->levels[$company->value] = $levels;
+    }
+}
