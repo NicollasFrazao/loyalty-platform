@@ -26,7 +26,7 @@ scaffoldVersion: "2.0.0"
   six digits from `random_int`, kept as an HMAC-SHA256 under the app key, valid for five minutes
   and five wrong guesses; only a phone's latest code works; a phone gets three codes in fifteen
   minutes and an address ten sign-in requests a minute. A refused code gets one answer whatever the
-  reason ([ADR 0003](/docs/adr/0003-customers.md)).
+  reason ([ADR 0003](adr/0003-customers.md)).
 - **The customer API reads tokens only.** Sanctum's personal access tokens, prefixed `loyalty_`,
   live sixty days and are revoked per device on sign-out and all at once when the account is
   deleted; a back-office session never opens the API.

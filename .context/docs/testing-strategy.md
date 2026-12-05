@@ -26,10 +26,10 @@ needs the container is a sign the class reaches outside the domain.
 ## Database
 
 Feature tests run on **MySQL 8.4**, the image of `docker-compose.yml`, because the queries and the
-constraints that repeat the domain rules are MySQL's ([ADR 0005](/docs/adr/0005-persistence.md)).
+constraints that repeat the domain rules are MySQL's.
 `phpunit.xml` sets `DB_CONNECTION=mysql` and `DB_DATABASE=loyalty_testing`, a database of its own, so a
 test run never wipes the app's data; the host and the credentials come from `.env` (the compose
-service). MySQL creates `loyalty_testing` when its volume is new (`docker/mysql/initdb/`);  In CI the `test` job runs the same image as a
+service). MySQL creates `loyalty_testing` when its volume is new (`docker/mysql/initdb/`). In CI the `test` job runs the same image as a
 service and points `DB_HOST` at it. Tests that touch the database use `RefreshDatabase`.
 
 Cache, session and mail use array drivers. The other variables of `phpunit.xml` win over `.env`:
@@ -41,20 +41,45 @@ Unit tests never touch the database, so `tests/Unit/` runs without the stack.
 
 ## Conventions
 
-- One behaviour per test, named as a sentence: `it('reports a surface edited by hand and a missing
-  one')`.
-- Arrange, act, assert, separated by blank lines when the test is longer than three lines.
+- **Files mirror the code**: the test of `app/<path>/<Class>.php` is
+  `tests/Unit/<path>/<Class>Test.php` (`tests/Unit/Domain/CheckIn/`, `tests/Unit/Application/Customer/`),
+  or the same path under `tests/Feature/` when it boots Laravel
+  (`tests/Feature/Infrastructure/LaravelDomainEventsTest.php`). A port's contract and a route's HTTP
+  test are the exceptions, named for the port (`tests/Feature/Contracts/`) and the surface
+  (`tests/Feature/Api/`, `tests/Feature/BackOffice/`).
+- One behaviour per test, named as a sentence about the behaviour, not the method: `it('reports a
+  surface edited by hand and a missing one')`.
+- **Arrange, act, assert**: three blocks separated by a blank line when the test is longer than three
+  lines, one act per test, and one reason to fail.
 - No `$this->property` state in Pest closures: PHPStan cannot type it. Use a typed helper instead
   (`tests/Support/ScratchRepository.php` is the model) and the namespaced Laravel functions
   (`Pest\Laravel\get`, the `command()` helper in `tests/Pest.php`).
 - Files the test writes go under the system temp directory, through a helper that deletes them after
   each test (`ScratchRepository::deleteAll()` in `tests/Pest.php`).
+- **Fakes over mocks.** A port's in-memory adapter is a class in `tests/Support/<Area>/`
+  (`InMemoryCompanyRepository`, `InMemoryCustomerRepository`, `InMemoryCheckIns`), reused by every
+  test of that port. A recording fake stands in for an interaction the test is about
+  (`RecordingOtpSender` keeps the codes sent, `RecordingDomainEvents` the events published); a mock
+  is for an interaction only, never for supplying data.
 - A port (repository interface) is tested by a **contract**: one test file per port in
   `tests/Feature/Contracts/`, its tests run `->with()` a dataset of adapters. The in-memory adapter in
-  `tests/Support/Domain/` is the reference; the Eloquent adapter joins the dataset and runs on
+  `tests/Support/<Area>/` is the reference; the Eloquent adapter joins the dataset and runs on
   MySQL. What only one adapter does (its storage format, refusing a row it did not write, a save that
   is all or nothing) is tested next to it, in `tests/Feature/Infrastructure/Persistence/`.
-
+- **A catalogue of builders.** Test data comes from the kits of `tests/Support/` and the model
+  factories of `database/factories/`, each with valid defaults, so a test states only what it is
+  about: `TenancyKit` (two companies, `actAs()` a staff member of one), `CustomerKit` (the customer
+  use cases on in-memory adapters, `signUp()` a customer), `CheckInKit` (on top of `CustomerKit`, the
+  check-in use cases and the loyalty rules) and `CompanyFactory` / `UserFactory` for feature tests.
+- **Time is injected.** The domain and the use cases read the time through the `Clock` port
+  (`app/Domain/Shared/Clock.php`), never from the system; `SystemClock` is the only adapter that does.
+  Tests use `FixedClock` (`tests/Support/Customer/FixedClock.php`) and move it with `advance()`; they
+  never sleep.
+- **Limits that keep the suite fast and deterministic**: a unit test has no network, no database and
+  no disk outside the temp directory `ScratchRepository` cleans; a random value is read back, never
+  guessed (a one-time code is taken from `RecordingOtpSender`). A feature test starts from a clean
+  database (`RefreshDatabase`) and sends mail to the array driver only. The suite has no slow or property-based tests today; one that is
+  added sets its timeout, or its number of runs and its seed, so a failure reproduces.
 - Literal numbers and strings are fine in tests: they are the readable form of a case. Tests are
   exempt from the magic-number check, not from PHPStan or PHP_CodeSniffer.
 
