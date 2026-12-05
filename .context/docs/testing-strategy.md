@@ -103,4 +103,9 @@ and L3's check-in and levels:
   threshold, `CheckInRecorded` before it, new thresholds followed at once, only confirmed check-ins
   counted, staff reaching only their company's check-ins, and the follow, module and role checks;
 - `LaravelDomainEvents` dispatching an event through Laravel
-  (`tests/Feature/Infrastructure/LaravelDomainEventsTest.php`).
+  (`tests/Feature/Infrastructure/LaravelDomainEventsTest.php`);
+- the contracts of `CheckIns`, `Standings` and `LoyaltyRules`, the same cases on the in-memory
+  adapters and on MySQL;
+- the check-in and level routes over HTTP (`tests/Feature/Api/CheckInApiTest.php`): the gate
+  (company active, module on, followed), the cooldown, the geofence, staff confirmation leaving a
+  check-in pending, and the level and cashback a confirmed check-in reaches.

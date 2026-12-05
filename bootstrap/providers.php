@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Providers\AppServiceProvider;
 use App\Providers\BackOfficeServiceProvider;
+use App\Providers\CheckInServiceProvider;
 use App\Providers\CustomerApiServiceProvider;
 use App\Providers\CustomerServiceProvider;
 use App\Providers\DomainEventServiceProvider;
@@ -18,4 +19,5 @@ return [
     OneTimeCodeServiceProvider::class,
     CustomerApiServiceProvider::class,
     DomainEventServiceProvider::class,
+    CheckInServiceProvider::class,
 ];
