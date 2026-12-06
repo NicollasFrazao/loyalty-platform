@@ -1,0 +1,46 @@
+# 0006. The back office keeps Laravel's session routes, and its successful forms redirect with 303
+
+- Status: accepted
+- Date: 2026-12-06
+- Issue: [#46](https://github.com/NicollasFrazao/loyalty-platform/issues/46), part of [#45](https://github.com/NicollasFrazao/loyalty-platform/issues/45)
+
+## Context
+
+The back office (L1, [ADR 0002](0002-tenancy.md)) is server-rendered HTML. The section "HTML routes"
+of [api-conventions.md](../api-conventions.md) asks its routes to name resources, never actions, and
+a successful form to redirect with `303 See Other` (post/redirect/get). Until now every form answered
+Laravel's default `302`, and signing in and out are the routes `GET` and `POST /back-office/login` and
+`POST /back-office/logout`: actions, by the guide's rule, which would call them a session resource.
+
+Laravel's authentication is built on those names: the `auth` middleware sends a guest to the route
+named `login`, and the `guest` middleware, the starter kits and every Laravel developer expect `login`
+and `logout`.
+
+## Decision
+
+- **The session routes keep the paths and names Laravel gives them**: `GET` and
+  `POST /back-office/login` (named `login`) and `POST /back-office/logout` (named `logout`). They are
+  the one exception to "a URL names a resource" in the back office.
+- **Every successful form `POST`, `PUT` or `DELETE` redirects with `303`**, so the browser follows it
+  with a `GET` whatever the form's method: signing in (`redirect()->intended(..., 303)`), signing out,
+  adding and removing a staff member, and switching a module. The controllers pass
+  `Response::HTTP_SEE_OTHER`; a new form does the same.
+- **A failed validation keeps Laravel's own redirect back, `302`**, with the errors and the old input
+  in the session. The guide asks only that the form come back with its messages, and a `302` after a
+  `POST` is followed with a `GET` by every browser.
+
+## Alternatives considered
+
+- **A session resource** (`GET /back-office/session/create`, `POST /back-office/session`,
+  `DELETE /back-office/session`). It follows the guide to the letter, but fights the framework's
+  route names and redirects for no gain to the user, and the paths are not part of any client
+  contract.
+- **`303` on failed validation too.** It needs a custom exception renderer for the back office only,
+  for the same browser behaviour.
+
+## Consequences
+
+- A test of a back-office form checks the status as well as the location (`assertStatus(303)` with
+  `assertRedirect(...)`), as `tests/Feature/BackOffice/TenancyTest.php` does.
+- A `PUT` or `DELETE` form is never replayed with its own method after the redirect.
+- The two kinds of redirect coexist: `303` after success, `302` after a validation error.
