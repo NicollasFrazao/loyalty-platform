@@ -44,9 +44,9 @@ function twoOwners(): array
 it('signs a staff member in to their company\'s back office, and refuses a wrong password', function (): void {
     [$owner] = twoOwners();
 
-    post('/back-office/login', ['email' => 'OWNER@a.example', 'password' => 'password'])->assertRedirect('/back-office');
+    post('/back-office/login', ['email' => 'OWNER@a.example', 'password' => 'password'])->assertStatus(303)->assertRedirect('/back-office');
     get('/back-office')->assertOk()->assertSee('Corner Bar')->assertSee('Plan: starter');
-    post('/back-office/logout')->assertRedirect('/back-office/login');
+    post('/back-office/logout')->assertStatus(303)->assertRedirect('/back-office/login');
     post('/back-office/login', ['email' => 'owner@a.example', 'password' => 'wrong'])
         ->assertSessionHasErrors(['email' => 'The email or the password is wrong.']);
 
@@ -72,7 +72,7 @@ it('does not let company A remove or add staff in company B', function (): void 
         'name' => 'Intruder', 'email' => 'intruder@x.example', 'role' => 'owner',
         'password' => 'correct horse', 'password_confirmation' => 'correct horse',
         'company_id' => $ownerB->company_id,
-    ])->assertRedirect('/back-office/staff');
+    ])->assertStatus(303)->assertRedirect('/back-office/staff');
 
     expect(User::query()->where('email', 'intruder@x.example')->sole()->company_id)->toBe($ownerA->company_id)
         ->and(User::query()->whereKey($operatorB->id)->exists())->toBeTrue();
@@ -82,14 +82,14 @@ it('lets the owner add and remove staff, within the plan and never themselves', 
     [$owner] = twoOwners();
     $form = ['role' => 'operator', 'password' => 'correct horse', 'password_confirmation' => 'correct horse'];
 
-    actingAs($owner)->post('/back-office/staff', [...$form, 'name' => 'Bia', 'email' => 'bia@a.example'])->assertRedirect('/back-office/staff');
+    actingAs($owner)->post('/back-office/staff', [...$form, 'name' => 'Bia', 'email' => 'bia@a.example'])->assertStatus(303)->assertRedirect('/back-office/staff');
     actingAs($owner)->post('/back-office/staff', [...$form, 'name' => 'Caio', 'email' => 'caio@a.example']);
     actingAs($owner)->from('/back-office/staff')->post('/back-office/staff', [...$form, 'name' => 'Dani', 'email' => 'dani@a.example'])
         ->assertSessionHasErrors(['email' => 'Your plan allows no more staff members.']);
     actingAs($owner)->delete("/back-office/staff/{$owner->id}")->assertForbidden();
 
     $bia = User::query()->where('email', 'bia@a.example')->sole();
-    actingAs($owner)->delete("/back-office/staff/{$bia->id}")->assertRedirect('/back-office/staff');
+    actingAs($owner)->delete("/back-office/staff/{$bia->id}")->assertStatus(303)->assertRedirect('/back-office/staff');
 
     expect(User::query()->where('company_id', $owner->company_id)->pluck('email')->sort()->values()->all())
         ->toBe(['caio@a.example', 'owner@a.example']);
@@ -119,7 +119,7 @@ it('lets only owners manage staff and owners and managers configure modules', fu
     $operator = staffOf($company, Role::Operator, 'operator@a.example');
 
     actingAs($manager)->delete("/back-office/staff/{$operator->id}")->assertForbidden();
-    actingAs($manager)->put('/back-office/modules/check_in', ['enabled' => 1])->assertRedirect('/back-office');
+    actingAs($manager)->put('/back-office/modules/check_in', ['enabled' => 1])->assertStatus(303)->assertRedirect('/back-office');
     actingAs($operator)->put('/back-office/modules/cashback', ['enabled' => 1])->assertForbidden();
     actingAs($manager)->from('/back-office')->put('/back-office/modules/memberships', ['enabled' => 1])
         ->assertSessionHasErrors(['module' => 'Your plan does not include this module.']);

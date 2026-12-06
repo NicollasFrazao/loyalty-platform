@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
@@ -50,6 +51,6 @@ final readonly class ModuleController
             throw ValidationException::withMessages(['module' => __('back-office.errors.not_in_plan')]);
         }
 
-        return redirect()->route('back-office')->with('status', __('back-office.status.modules'));
+        return redirect()->route('back-office', status: Response::HTTP_SEE_OTHER)->with('status', __('back-office.status.modules'));
     }
 }
