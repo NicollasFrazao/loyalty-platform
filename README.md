@@ -30,7 +30,7 @@ make gate      # every check CI runs
 
 `app/` is split into `Domain` (no framework), `Application` (use cases), `Infrastructure` (Eloquent,
 queues, the adapters of external services) and `Http`, with the dependency rules enforced by Deptrac
-in CI. See [ADR 0001](docs/adr/0001-layered-architecture.md) and
+in CI. See [ADR 0001](.context/docs/adr/0001-layered-architecture.md) and
 [`.context/docs/architecture.md`](.context/docs/architecture.md).
 
 ## Quality gate

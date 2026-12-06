@@ -1,4 +1,4 @@
-# Layer rules (docs/adr/0001-layered-architecture.md). A dependency not listed under `ruleset` is a
+# Layer rules (.context/docs/adr/0001-layered-architecture.md). A dependency not listed under `ruleset` is a
 # violation; PHP's own classes (DateTimeImmutable, RuntimeException...) belong to no layer and are
 # allowed everywhere.
 deptrac:

@@ -14,7 +14,7 @@ Two more readings, each with the moment it applies:
 
 - **before adding a class, or an import between `app/` folders** —
   [`architecture.md`](/.context/docs/architecture.md), section "Layers", and
-  [ADR 0001](/docs/adr/0001-layered-architecture.md);
+  [ADR 0001](/.context/docs/adr/0001-layered-architecture.md);
 - **before naming anything in the domain** — [`glossary.md`](/.context/docs/glossary.md): the
   word to use for each concept of the loyalty domain, and the ones to avoid.
 
@@ -37,14 +37,14 @@ Two more readings, each with the moment it applies:
 | [Security](/.context/docs/security.md) | The rules every phase follows, the checks that guard them, how to report a vulnerability |
 | [Tooling](/.context/docs/tooling.md) | Every Composer and npm script, hook and CI job, and what each one catches |
 | [Technical debt](/.context/docs/tech-debt.md) | Known gaps, with the reason they are still open |
-| [Decision records](/docs/adr/README.md) | Why the code is organised the way it is |
+| [Decision records](/.context/docs/adr/README.md) | Why the code is organised the way it is |
 
 ## Agents and skills
 
 Playbooks tailored to this repository, for agents that support them:
 
 - [`agents/architect-specialist.md`](/.context/agents/architect-specialist.md), [`agents/code-reviewer.md`](/.context/agents/code-reviewer.md), [`agents/test-writer.md`](/.context/agents/test-writer.md)
-- [`skills/code-review`](/.context/skills/code-review/SKILL.md), [`skills/commit-message`](/.context/skills/commit-message/SKILL.md), [`skills/test-generation`](/.context/skills/test-generation/SKILL.md)
+- [`skills/code-review`](/.context/skills/code-review/SKILL.md), [`skills/context-refresh`](/.context/skills/context-refresh/SKILL.md), [`skills/commit-message`](/.context/skills/commit-message/SKILL.md), [`skills/test-generation`](/.context/skills/test-generation/SKILL.md)
 
 ## Repository map
 
@@ -56,6 +56,6 @@ Playbooks tailored to this repository, for agents that support them:
 - `app/Providers/` — the composition root
 - `tests/Unit/`, `tests/Feature/` — Pest; unit tests never boot Laravel
 - `docker/`, `docker-compose.yml`, `Makefile` — the local stack (PHP 8.4 on FrankenPHP, a queue worker, MySQL 8.4, Mailpit)
-- `docs/adr/` — decision records
+- `.context/docs/adr/` — decision records
 - `phpcs/Loyalty/` — local PHP_CodeSniffer sniffs (`TODO` with an issue)
 - `.github/` — CI, CodeQL, Dependabot, PR and issue templates, CODEOWNERS

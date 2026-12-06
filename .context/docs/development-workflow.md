@@ -29,7 +29,7 @@ make install     # Composer and npm dependencies, and the git hooks
 (`docker/app/entrypoint.sh`) runs `composer install`, copies `.env.example` to `.env`, generates the
 app key and runs the migrations and the seeders (`migrate --seed`) before starting the server.
 
-The seeders add two demo companies with their staff (see [ADR 0002](/docs/adr/0002-tenancy.md)).
+The seeders add two demo companies with their staff (see [ADR 0002](adr/0002-tenancy.md)).
 Customers sign up through the API; in development the one-time code is written to the log:
 
 ```bash

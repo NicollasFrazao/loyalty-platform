@@ -26,15 +26,14 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# dotcontext runtime state
+/coverage
+/.deptrac.cache
+
+# dotcontext local state: harness config, caches, sessions and plans. Only
+# .context/docs, .context/agents and .context/skills are versioned.
+.context/config.json
+.context/config/
 .context/plans/
-.context/cache/semantic/
+.context/cache/
 .context/runtime/
 .context/**/archive/
-
-/coverage
-/.context/cache
-/.context/runtime
-/.context/config
-/.context/config.json
-/.deptrac.cache
