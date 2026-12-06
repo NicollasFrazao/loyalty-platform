@@ -10,6 +10,7 @@ use App\Domain\Tenancy\NotAllowed;
 use App\Domain\Tenancy\StaffMemberId;
 use App\Domain\Tenancy\StaffMemberNotFound;
 use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -40,6 +41,6 @@ final readonly class StaffRemovalController
             throw new NotFoundHttpException($missing->getMessage(), $missing);
         }
 
-        return redirect()->route('back-office.staff')->with('status', __('back-office.status.removed'));
+        return redirect()->route('back-office.staff', status: Response::HTTP_SEE_OTHER)->with('status', __('back-office.status.removed'));
     }
 }

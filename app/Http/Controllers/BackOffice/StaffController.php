@@ -15,6 +15,7 @@ use App\Http\Requests\BackOffice\StaffRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
@@ -59,6 +60,6 @@ final readonly class StaffController
             throw ValidationException::withMessages(['email' => __('back-office.errors.limit')]);
         }
 
-        return redirect()->route('back-office.staff')->with('status', __('back-office.status.added'));
+        return redirect()->route('back-office.staff', status: Response::HTTP_SEE_OTHER)->with('status', __('back-office.status.added'));
     }
 }

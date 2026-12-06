@@ -10,13 +10,16 @@ It is the normative file: the quality gate to run before every commit, the layer
 documentation and readability rules the linters enforce, commits and branches, and the language
 everything is written in. Its rules are commands, not background reading.
 
-Two more readings, each with the moment it applies:
+Three more readings, each with the moment it applies:
 
 - **before adding a class, or an import between `app/` folders** —
   [`architecture.md`](/.context/docs/architecture.md), section "Layers", and
   [ADR 0001](/.context/docs/adr/0001-layered-architecture.md);
 - **before naming anything in the domain** — [`glossary.md`](/.context/docs/glossary.md): the
-  word to use for each concept of the loyalty domain, and the ones to avoid.
+  word to use for each concept of the loyalty domain, and the ones to avoid;
+- **before adding or changing a route** — [`api-conventions.md`](/.context/docs/api-conventions.md),
+  normative: resources, methods, status codes, errors, pagination, concurrency and the OpenAPI
+  contract.
 
 > **This file is the source of the agent surfaces.** `AGENTS.md`, `.claude/CLAUDE.md` and
 > `.github/copilot-instructions.md` are byte-for-byte copies of `.context/docs/README.md`, written by
@@ -31,6 +34,7 @@ Two more readings, each with the moment it applies:
 | [Project overview](/.context/docs/project-overview.md) | What the platform does, for whom, and in which phases it is built |
 | [Architecture](/.context/docs/architecture.md) | Layers and their dependency rules, where each kind of class goes, the composition root |
 | [Development conventions](/.context/docs/development-conventions.md) | **Normative.** Quality gate, layer rules, doc comments, readability, commits, branches, PRs, language |
+| [API conventions](/.context/docs/api-conventions.md) | **Normative.** Resources, methods, status codes, problem details, pagination, idempotency, concurrency, the OpenAPI contract, HTML routes |
 | [Development workflow](/.context/docs/development-workflow.md) | Docker setup, day-to-day `make` targets, recipes |
 | [Testing strategy](/.context/docs/testing-strategy.md) | Unit and feature tests with Pest, the coverage gate, what each phase must test |
 | [Glossary](/.context/docs/glossary.md) | Domain vocabulary and allowed abbreviations |
