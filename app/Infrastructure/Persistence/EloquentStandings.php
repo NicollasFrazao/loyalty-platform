@@ -67,18 +67,23 @@ final readonly class EloquentStandings implements Standings
 
     /**
      * Writes the pair's row, creating it the first time.
+     *
+     * An update by the unique key locks only the pair's row. An upsert (`INSERT ... ON DUPLICATE
+     * KEY UPDATE`) is not used: on the duplicate it also locks the gap after the row, so a check-in
+     * by the same customer at another company would wait for this transaction.
      */
     public function save(Standing $standing): void
     {
-        StandingRecord::query()->upsert(
-            [[
-                'customer_id' => $standing->customer->value,
-                'company_id' => $standing->company->value,
-                'check_ins' => $standing->checkIns,
-                'spent_cents' => $standing->spent->cents,
-            ]],
-            ['customer_id', 'company_id'],
-            ['check_ins', 'spent_cents'],
-        );
+        $key = ['customer_id' => $standing->customer->value, 'company_id' => $standing->company->value];
+        $progress = ['check_ins' => $standing->checkIns, 'spent_cents' => $standing->spent->cents];
+        $row = StandingRecord::query()->where($key);
+
+        if ($row->exists()) {
+            $row->update($progress);
+
+            return;
+        }
+
+        StandingRecord::query()->insert($key + $progress);
     }
 }
