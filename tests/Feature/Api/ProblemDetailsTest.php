@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Infrastructure\Persistence\Eloquent\CustomerRecord;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 
@@ -67,6 +69,38 @@ it('answers 429 with Retry-After and the RateLimit headers only', function (): v
         ->assertHeaderMissing('X-RateLimit-Limit')
         ->assertHeaderMissing('X-RateLimit-Remaining')
         ->assertHeaderMissing('X-RateLimit-Reset');
+});
+
+it('keeps the RateLimit reset when the throttle does not hash its keys', function (): void {
+    freezeTime();
+    ThrottleRequests::shouldHashKeys(false);
+
+    try {
+        postJson('/api/v1/auth/code', ['phone' => 'invalid'])
+            ->assertUnprocessable()
+            ->assertHeader('RateLimit', '"auth";r=9;t=60');
+    } finally {
+        ThrottleRequests::shouldHashKeys();
+    }
+});
+
+it('answers 403 to an operation the credential does not allow', function (): void {
+    Route::get('/api/test/forbidden', static fn (): never => throw new AuthorizationException('secret'));
+
+    assertProblem(getJson('/api/test/forbidden'), 403, 'forbidden');
+});
+
+it('answers 503 with Retry-After during maintenance', function (): void {
+    app()->maintenanceMode()->activate(['retry' => 60]);
+
+    try {
+        $response = getJson('/api/v1/me');
+    } finally {
+        app()->maintenanceMode()->deactivate();
+    }
+
+    assertProblem($response, 503, 'service_unavailable')
+        ->assertHeader('Retry-After', '60');
 });
 
 it('answers 500 with the request id alone, even in debug mode', function (): void {

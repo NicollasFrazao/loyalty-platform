@@ -45,8 +45,7 @@ final readonly class RateLimitHeaders
             return $response;
         }
 
-        // The throttle keys a named limit by the md5 of the limiter's name and the limit's key.
-        $reset = RateLimiter::availableIn(md5($policy.(is_string($limit->key) ? $limit->key : '')));
+        $reset = $this->reset($response, $policy, $limit);
 
         foreach (self::LEGACY as $legacy) {
             $response->headers->remove($legacy);
@@ -56,6 +55,34 @@ final readonly class RateLimitHeaders
         $response->headers->set('RateLimit', sprintf('"%s";r=%d;t=%d', $policy, (int) $remaining, $reset));
 
         return $response;
+    }
+
+    /**
+     * The seconds until the window resets: a 429's `Retry-After`, otherwise the wait of the key the
+     * throttle counted the request under.
+     */
+    private function reset(Response $response, string $policy, Limit $limit): int
+    {
+        $retryAfter = $response->headers->get('Retry-After');
+
+        if (
+            $retryAfter !== null
+            && ctype_digit($retryAfter)
+        ) {
+            return (int) $retryAfter;
+        }
+
+        $key = is_string($limit->key) ? $limit->key : '';
+
+        // ThrottleRequests keys a named limit as md5(name.key), or as name:key once
+        // ThrottleRequests::shouldHashKeys(false) is set; the one it counted has attempts.
+        foreach ([md5($policy.$key), $policy.':'.$key] as $candidate) {
+            if (RateLimiter::attempts($candidate) > 0) {
+                return RateLimiter::availableIn($candidate);
+            }
+        }
+
+        return 0;
     }
 
     /**

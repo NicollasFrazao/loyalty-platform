@@ -967,15 +967,18 @@
             "enum": [
               "/problems/invalid-request",
               "/problems/unauthenticated",
+              "/problems/forbidden",
               "/problems/not-found",
               "/problems/method-not-allowed",
               "/problems/not-acceptable",
               "/problems/precondition-failed",
+              "/problems/content-too-large",
               "/problems/unsupported-media-type",
               "/problems/validation-failed",
               "/problems/precondition-required",
               "/problems/too-many-requests",
-              "/problems/internal-error"
+              "/problems/internal-error",
+              "/problems/service-unavailable"
             ]
           },
           "title": {
@@ -993,19 +996,22 @@
           },
           "code": {
             "type": "string",
-            "description": "The kind of problem, from a fixed list: `invalid_request` (400), `unauthenticated` (401), `not_found` (404), `method_not_allowed` (405), `not_acceptable` (406), `precondition_failed` (412), `unsupported_media_type` (415), `validation_failed` (422), `precondition_required` (428), `too_many_requests` (429), `internal_error` (500).",
+            "description": "The kind of problem, from a fixed list: `invalid_request` (400), `unauthenticated` (401), `forbidden` (403), `not_found` (404), `method_not_allowed` (405), `not_acceptable` (406), `precondition_failed` (412), `content_too_large` (413), `unsupported_media_type` (415), `validation_failed` (422), `precondition_required` (428), `too_many_requests` (429), `internal_error` (500), `service_unavailable` (503, with `Retry-After` when the wait is known, as during maintenance).",
             "enum": [
               "invalid_request",
               "unauthenticated",
+              "forbidden",
               "not_found",
               "method_not_allowed",
               "not_acceptable",
               "precondition_failed",
+              "content_too_large",
               "unsupported_media_type",
               "validation_failed",
               "precondition_required",
               "too_many_requests",
-              "internal_error"
+              "internal_error",
+              "service_unavailable"
             ]
           },
           "request_id": {

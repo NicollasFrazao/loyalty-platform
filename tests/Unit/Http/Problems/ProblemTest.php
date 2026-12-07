@@ -58,17 +58,20 @@ it('gives each code its status, its type and its title', function (ProblemCode $
 })->with([
     [ProblemCode::InvalidRequest, 400, '/problems/invalid-request', 'Invalid request'],
     [ProblemCode::Unauthenticated, 401, '/problems/unauthenticated', 'Unauthenticated'],
+    [ProblemCode::Forbidden, 403, '/problems/forbidden', 'Forbidden'],
     [ProblemCode::NotFound, 404, '/problems/not-found', 'Not found'],
     [ProblemCode::MethodNotAllowed, 405, '/problems/method-not-allowed', 'Method not allowed'],
     [ProblemCode::NotAcceptable, 406, '/problems/not-acceptable', 'Not acceptable'],
     [ProblemCode::PreconditionFailed, 412, '/problems/precondition-failed', 'Precondition failed'],
+    [ProblemCode::ContentTooLarge, 413, '/problems/content-too-large', 'Content too large'],
     [ProblemCode::UnsupportedMediaType, 415, '/problems/unsupported-media-type', 'Unsupported media type'],
     [ProblemCode::ValidationFailed, 422, '/problems/validation-failed', 'Validation failed'],
     [ProblemCode::PreconditionRequired, 428, '/problems/precondition-required', 'Precondition required'],
     [ProblemCode::TooManyRequests, 429, '/problems/too-many-requests', 'Too many requests'],
     [ProblemCode::InternalError, 500, '/problems/internal-error', 'Internal error'],
+    [ProblemCode::ServiceUnavailable, 503, '/problems/service-unavailable', 'Service unavailable'],
 ]);
 
 it('takes a status outside the list for an internal error', function (): void {
-    expect(ProblemCode::forStatus(403))->toBe(ProblemCode::InternalError);
+    expect(ProblemCode::forStatus(409))->toBe(ProblemCode::InternalError);
 });

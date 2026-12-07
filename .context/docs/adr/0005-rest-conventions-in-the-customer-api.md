@@ -32,15 +32,18 @@ production yet.
     | --- | --- |
     | `invalid_request` | 400 |
     | `unauthenticated` | 401 |
+    | `forbidden` | 403 (an `AuthorizationException`, an origin mismatch) |
     | `not_found` | 404 (an unknown route included) |
     | `method_not_allowed` | 405 |
     | `not_acceptable` | 406 |
     | `precondition_failed` | 412 |
+    | `content_too_large` | 413 (a body over PHP's `post_max_size`) |
     | `unsupported_media_type` | 415 |
     | `validation_failed` | 422 (a refused one-time code included) |
     | `precondition_required` | 428 |
     | `too_many_requests` | 429 |
     | `internal_error` | 500, with no message, trace or SQL, whatever `APP_DEBUG` says |
+    | `service_unavailable` | 503 (maintenance mode included), keeping `Retry-After` |
 
   - The back office keeps Laravel's HTML rendering ([ADR 0006](0006-back-office-html-routes.md)).
 - **`X-Request-Id` on every response.** A client's id is kept when it is well formed (a UUID, or a
