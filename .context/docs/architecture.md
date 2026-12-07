@@ -108,7 +108,16 @@ for identifiers, money and the `DomainError` base).
 - `app/Http/` — the back office (`Controllers/BackOffice/`: sign-in, modules, staff) and the
   `module:<name>` middleware (`Middleware/EnsureModuleEnabled`); the customer API
   (`Controllers/Api/`, `Requests/Api/`, `Resources/CustomerJson`), described in
-  [`docs/api/openapi.json`](/docs/api/openapi.json).
+  [`docs/api/openapi.json`](/docs/api/openapi.json). The API's foundation
+  ([ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md)): `Problems/` renders every error
+  under `api/*` as problem details (`Problem`, its fixed `ProblemCode`s, `ProblemResponse`, and
+  `ProblemRenderer`, registered in `bootstrap/app.php`); `Middleware/AssignRequestId` (global, first)
+  gives every response an `X-Request-Id` and the logs its `request_id`; `NegotiateJson` (the `api`
+  group) answers 406 and 415; `PrivateNoStore` marks the signed-in routes
+  `Cache-Control: private, no-store`; and `RateLimitHeaders` turns the throttle's headers into
+  `RateLimit` and `RateLimit-Policy` for the named limiters `auth` and `customer`, which
+  `AppServiceProvider` defines. `bootstrap/app.php` puts the three route middleware in Laravel's
+  priority list, so negotiation runs before authentication and the headers wrap the throttle.
 - `app/Console/` — `ContextSurfaces` and the two `context:*` commands (see [tooling.md](tooling.md)).
 - `app/Infrastructure/Persistence/Eloquent/User.php` — the framework's user model, moved out of
   `app/Models` so Eloquent stays in Infrastructure.
@@ -120,7 +129,7 @@ for identifiers, money and the `DomainError` base).
 - `routes/web.php` — the welcome page and the back office (`/back-office`, no route names a company);
   `/up` is Laravel's health route, used by the container's health check.
 - `routes/api.php` — the customer API under `/api/v1` (no route names a customer): `auth/code`,
-  `auth/token`, `me` and `me/companies`.
+  `auth/token`, `me` and `me/companies`, throttled by the `auth` and `customer` limiters.
 
 ## Runtime
 

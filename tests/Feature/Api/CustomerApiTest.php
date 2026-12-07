@@ -144,13 +144,13 @@ it('refuses a code once it expired, and a wrong code without telling why', funct
     $code = codeSentTo('+5511912345678');
     $wrong = $code === '000000' ? '111111' : '000000';
 
-    postJson('/api/v1/auth/token', ['phone' => '+5511912345678', 'code' => $wrong, 'device' => 'Pixel 9'])
-        ->assertUnprocessable()->assertJsonValidationErrors(['code' => 'The code is wrong, expired or used up']);
+    $refused = invalidFields(postJson('/api/v1/auth/token', ['phone' => '+5511912345678', 'code' => $wrong, 'device' => 'Pixel 9']));
     travel(5)->minutes();
-    postJson('/api/v1/auth/token', ['phone' => '+5511912345678', 'code' => $code, 'device' => 'Pixel 9'])
-        ->assertUnprocessable()->assertJsonValidationErrors('code');
+    $expired = invalidFields(postJson('/api/v1/auth/token', ['phone' => '+5511912345678', 'code' => $code, 'device' => 'Pixel 9']));
 
-    expect(DB::table('customers')->count())->toBe(0);
+    expect($refused)->toBe(['/code' => ['The code is wrong, expired or used up; ask for a new one.']])
+        ->and($expired)->toBe($refused)
+        ->and(DB::table('customers')->count())->toBe(0);
 });
 
 it('sends a phone three codes in fifteen minutes', function (): void {
@@ -174,11 +174,11 @@ it('limits the code requests of an address, whatever the phones', function (): v
 it('refuses invalid input with the field that is wrong', function (): void {
     $token = tokenFor('+5511912345678');
 
-    postJson('/api/v1/auth/code', ['phone' => '11 91234-5678'])->assertUnprocessable()->assertJsonValidationErrors('phone');
-    postJson('/api/v1/auth/token', ['phone' => '+5511912345678', 'code' => '12ab56', 'device' => 'x'])->assertJsonValidationErrors('code');
-    postJson('/api/v1/auth/token', ['phone' => '119', 'code' => '123456', 'device' => 'x'])->assertJsonValidationErrors('phone');
-    patchJson('/api/v1/me', ['birth_date' => '2030-01-01'], bearer($token))->assertJsonValidationErrors('birth_date');
-    patchJson('/api/v1/me', ['document' => '123.456.789-00'], bearer($token))->assertJsonValidationErrors('document');
+    expect(invalidFields(postJson('/api/v1/auth/code', ['phone' => '11 91234-5678'])))->toHaveKeys(['/phone'])
+        ->and(invalidFields(postJson('/api/v1/auth/token', ['phone' => '+5511912345678', 'code' => '12ab56', 'device' => 'x'])))->toHaveKeys(['/code'])
+        ->and(invalidFields(postJson('/api/v1/auth/token', ['phone' => '119', 'code' => '123456', 'device' => 'x'])))->toHaveKeys(['/phone'])
+        ->and(invalidFields(patchJson('/api/v1/me', ['birth_date' => '2030-01-01'], bearer($token))))->toHaveKeys(['/birth_date'])
+        ->and(invalidFields(patchJson('/api/v1/me', ['document' => '123.456.789-00'], bearer($token))))->toHaveKeys(['/document']);
 });
 
 it('refuses to follow a company that does not exist or is suspended', function (): void {
@@ -191,7 +191,9 @@ it('refuses to follow a company that does not exist or is suspended', function (
 });
 
 it('answers 401 to a request without a token', function (string $method, string $uri): void {
-    json($method, $uri)->assertUnauthorized()->assertExactJson(['message' => 'Unauthenticated.']);
+    assertProblem(json($method, $uri), 401, 'unauthenticated')
+        ->assertHeader('WWW-Authenticate', 'Bearer')
+        ->assertJsonPath('detail', 'The request has no token, or its token is revoked or expired.');
 })->with([
     ['GET', '/api/v1/me'],
     ['PATCH', '/api/v1/me'],
@@ -205,7 +207,7 @@ it('answers 401 to a request without a token', function (string $method, string 
 it('does not open the API to a staff member signed in to the back office', function (): void {
     $owner = User::factory()->withRole(Role::Owner)->create(['company_id' => CompanyRecord::factory()->create()->id]);
 
-    actingAs($owner)->getJson('/api/v1/me')->assertUnauthorized();
+    assertProblem(actingAs($owner)->getJson('/api/v1/me'), 401, 'unauthenticated');
 });
 
 it('keeps each customer to their own account', function (): void {
@@ -219,3 +221,9 @@ it('keeps each customer to their own account', function (): void {
     getJson('/api/v1/me', bearer($joao))->assertJsonPath('name', null)->assertJsonPath('phone', '+5521987654321');
     getJson('/api/v1/me/companies', bearer($joao))->assertExactJson(['data' => []]);
 });
+
+it('keeps the customer data out of every cache', function (string $uri): void {
+    $cacheControl = getJson($uri, bearer(tokenFor('+5511912345678')))->assertOk()->headers->get('Cache-Control');
+
+    expect(explode(', ', (string) $cacheControl))->toEqualCanonicalizing(['private', 'no-store']);
+})->with(['/api/v1/me', '/api/v1/me/companies']);

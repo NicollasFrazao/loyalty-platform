@@ -32,6 +32,14 @@ scaffoldVersion: "2.0.0"
   deleted; a back-office session never opens the API.
 - **Deleting an account erases the personal data** (phone, name, birth date, CPF) and keeps an
   anonymous row, so the ledger still adds up (LGPD).
+- **An API error shows nothing internal.** Every error under `api/*` is a problem document of a
+  fixed code with a fixed detail; a `500` carries only the request id, whatever `APP_DEBUG` says, and
+  the exception goes to the log with the same `request_id`
+  ([ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md)).
+- **A client's `X-Request-Id` is echoed only when well formed** (1 to 128 characters of printable
+  ASCII, no spaces); anything else is replaced with a UUIDv7, so a header never carries a client's
+  arbitrary bytes into a response or a log line.
+- **The customer's data is never cached**: the signed-in routes send `Cache-Control: private, no-store`.
 - CSRF protection on every state-changing web route; rate limits on sign-in and code requests.
 - Every query goes through Eloquent or the query builder with bindings; no SQL is built from strings.
 

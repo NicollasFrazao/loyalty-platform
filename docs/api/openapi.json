@@ -32,20 +32,33 @@
         },
         "responses": {
           "202": {
-            "description": "The code was sent."
-          },
-          "422": {
-            "description": "A value is refused; `errors` names the field.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
+            "description": "The code was sent.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
               }
             }
           },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -77,20 +90,33 @@
                   "$ref": "#/components/schemas/Token"
                 }
               }
-            }
-          },
-          "422": {
-            "description": "A value is refused; `errors` names the field.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
               }
             }
           },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       },
@@ -108,10 +134,33 @@
         "description": "Revokes the token the request is signed with; the customer's other devices stay signed in.",
         "responses": {
           "204": {
-            "description": "The token is revoked."
+            "description": "The token is revoked.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -137,10 +186,33 @@
                   "$ref": "#/components/schemas/Customer"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
             }
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       },
@@ -175,20 +247,39 @@
                   "$ref": "#/components/schemas/Customer"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
             }
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
           "422": {
-            "description": "A value is refused; `errors` names the field.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       },
@@ -206,10 +297,33 @@
         ],
         "responses": {
           "204": {
-            "description": "The account is deleted."
+            "description": "The account is deleted.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -246,10 +360,33 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
             }
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -280,13 +417,36 @@
         "description": "Makes the customer one of the company's customers; following it again changes nothing.",
         "responses": {
           "204": {
-            "description": "The company is followed."
+            "description": "The company is followed.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
           "404": {
-            "description": "No active company has the id."
+            "$ref": "#/components/responses/NotFound"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       },
@@ -303,10 +463,33 @@
         ],
         "responses": {
           "204": {
-            "description": "The company is not followed."
+            "description": "The company is not followed.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -320,30 +503,294 @@
         "description": "The token `POST /auth/token` returned. It lives sixty days."
       }
     },
+    "headers": {
+      "X-Request-Id": {
+        "description": "The request's id: the client's own when it sent a well-formed one (printable ASCII, no spaces, at most 128 characters), a UUIDv7 otherwise. Problem details repeat it as `request_id`.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[\\x21-\\x7E]+$"
+        },
+        "example": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+      },
+      "RateLimit": {
+        "description": "The quota left (IETF httpapi RateLimit headers): `r` requests in the next `t` seconds, under the named policy.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[a-z]+\";r=\\d+;t=\\d+$"
+        },
+        "example": "\"customer\";r=59;t=60"
+      },
+      "RateLimit-Policy": {
+        "description": "The quota of the named policy: `q` requests in a window of `w` seconds. `auth` covers the sign-in routes per address, `customer` the rest per customer.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[a-z]+\";q=\\d+;w=\\d+$"
+        },
+        "example": "\"auth\";q=10;w=60"
+      },
+      "RateLimitOptional": {
+        "description": "The quota left, as on a success; absent when the request was refused before the rate limit was counted.",
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[a-z]+\";r=\\d+;t=\\d+$"
+        },
+        "example": "\"auth\";r=7;t=42"
+      },
+      "RateLimitPolicyOptional": {
+        "description": "The quota of the named policy, as on a success; absent when the request was refused before the rate limit was counted.",
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[a-z]+\";q=\\d+;w=\\d+$"
+        },
+        "example": "\"auth\";q=10;w=60"
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before trying again.",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "example": 900
+      },
+      "Cache-Control": {
+        "description": "The answer holds the customer's own data: no cache, shared or private, may store it.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^(private, no-store|no-store, private)$"
+        },
+        "example": "private, no-store"
+      },
+      "WWW-Authenticate": {
+        "description": "The scheme the API expects: a bearer token.",
+        "required": true,
+        "schema": {
+          "const": "Bearer"
+        }
+      }
+    },
     "responses": {
       "Unauthenticated": {
         "description": "No token, or a revoked or expired one.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "WWW-Authenticate": {
+            "$ref": "#/components/headers/WWW-Authenticate"
+          }
+        },
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Message"
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "unauthenticated": {
+                "value": {
+                  "type": "/problems/unauthenticated",
+                  "title": "Unauthenticated",
+                  "status": 401,
+                  "detail": "The request has no token, or its token is revoked or expired.",
+                  "code": "unauthenticated",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Nothing is at this URL.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimitOptional"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimitPolicyOptional"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "not_found": {
+                "value": {
+                  "type": "/problems/not-found",
+                  "title": "Not found",
+                  "status": 404,
+                  "detail": "Nothing is at this URL.",
+                  "code": "not_found",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotAcceptable": {
+        "description": "`Accept` excludes `application/json`, `application/problem+json` and `*/*`.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "not_acceptable": {
+                "value": {
+                  "type": "/problems/not-acceptable",
+                  "title": "Not acceptable",
+                  "status": 406,
+                  "detail": "The API answers only application/json and application/problem+json.",
+                  "code": "not_acceptable",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "The body is not `application/json`.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "unsupported_media_type": {
+                "value": {
+                  "type": "/problems/unsupported-media-type",
+                  "title": "Unsupported media type",
+                  "status": 415,
+                  "detail": "The route does not accept a body of this Content-Type.",
+                  "code": "unsupported_media_type",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ValidationFailed": {
+        "description": "A value is refused; `errors` names each field with a JSON Pointer.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimitOptional"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimitPolicyOptional"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationProblem"
+            },
+            "examples": {
+              "validation_failed": {
+                "value": {
+                  "type": "/problems/validation-failed",
+                  "title": "Validation failed",
+                  "status": 422,
+                  "detail": "One or more fields are invalid; errors lists them.",
+                  "code": "validation_failed",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01",
+                  "errors": [
+                    {
+                      "pointer": "/phone",
+                      "detail": "The phone must be a mobile number in international form."
+                    }
+                  ]
+                }
+              }
             }
           }
         }
       },
       "TooManyRequests": {
-        "description": "Too many codes for the phone or requests from the address; `Retry-After` says how many seconds to wait.",
+        "description": "Too many codes for the phone or requests from the address or the customer; `Retry-After` says how many seconds to wait.",
         "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
           "Retry-After": {
-            "schema": {
-              "type": "integer"
-            }
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
           }
         },
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Message"
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "too_many_requests": {
+                "value": {
+                  "type": "/problems/too-many-requests",
+                  "title": "Too many requests",
+                  "status": 429,
+                  "detail": "The rate limit is reached; Retry-After says how many seconds to wait.",
+                  "code": "too_many_requests",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "A bug. The body carries only the request id to quote.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "internal_error": {
+                "value": {
+                  "type": "/problems/internal-error",
+                  "title": "Internal error",
+                  "status": 500,
+                  "detail": "Something went wrong on our side; quote the request id when reporting it.",
+                  "code": "internal_error",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
             }
           }
         }
@@ -501,37 +948,116 @@
           }
         }
       },
-      "Message": {
+      "Problem": {
         "type": "object",
+        "description": "A problem details document (RFC 9457), `application/problem+json`. Clients switch on `code`; `type` is the same identifier as a URI.",
         "required": [
-          "message"
+          "type",
+          "title",
+          "status",
+          "detail",
+          "code",
+          "request_id"
         ],
         "properties": {
-          "message": {
-            "type": "string"
+          "type": {
+            "type": "string",
+            "format": "uri-reference",
+            "description": "The kind of problem, relative to the API: `/problems/` and the code in kebab-case.",
+            "enum": [
+              "/problems/invalid-request",
+              "/problems/unauthenticated",
+              "/problems/not-found",
+              "/problems/method-not-allowed",
+              "/problems/not-acceptable",
+              "/problems/precondition-failed",
+              "/problems/unsupported-media-type",
+              "/problems/validation-failed",
+              "/problems/precondition-required",
+              "/problems/too-many-requests",
+              "/problems/internal-error"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "A short summary of the kind of problem, the same every time."
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "detail": {
+            "type": "string",
+            "description": "What went wrong; never an internal message or a trace."
+          },
+          "code": {
+            "type": "string",
+            "description": "The kind of problem, from a fixed list: `invalid_request` (400), `unauthenticated` (401), `not_found` (404), `method_not_allowed` (405), `not_acceptable` (406), `precondition_failed` (412), `unsupported_media_type` (415), `validation_failed` (422), `precondition_required` (428), `too_many_requests` (429), `internal_error` (500).",
+            "enum": [
+              "invalid_request",
+              "unauthenticated",
+              "not_found",
+              "method_not_allowed",
+              "not_acceptable",
+              "precondition_failed",
+              "unsupported_media_type",
+              "validation_failed",
+              "precondition_required",
+              "too_many_requests",
+              "internal_error"
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "description": "The `X-Request-Id` of the answer."
           }
         }
       },
-      "ValidationError": {
-        "type": "object",
-        "required": [
-          "message",
-          "errors"
-        ],
-        "properties": {
-          "message": {
-            "type": "string"
+      "ValidationProblem": {
+        "description": "A problem whose `errors` lists each invalid field.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
           },
-          "errors": {
+          {
             "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
+            "required": [
+              "errors"
+            ],
+            "properties": {
+              "code": {
+                "const": "validation_failed"
+              },
+              "status": {
+                "const": 422
+              },
+              "errors": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "pointer",
+                    "detail"
+                  ],
+                  "properties": {
+                    "pointer": {
+                      "type": "string",
+                      "description": "A JSON Pointer (RFC 6901) to the field in the request body.",
+                      "examples": [
+                        "/birth_date"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
               }
             }
           }
-        }
+        ]
       }
     }
   }

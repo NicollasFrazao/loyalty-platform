@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Problems;
+
+/**
+ * A problem details document (RFC 9457) of the customer API: one of the fixed codes and, for a
+ * validation failure, the invalid fields as JSON Pointers into the request body.
+ */
+final readonly class Problem
+{
+    /**
+     * Takes the code and the invalid fields.
+     *
+     * @param  list<array{pointer: string, detail: string}>  $errors  The invalid fields, each with
+     *                                                                its pointer; empty unless the
+     *                                                                request failed validation.
+     */
+    public function __construct(
+        public ProblemCode $code,
+        public array $errors = [],
+    ) {}
+
+    /**
+     * A validation failure, from the messages of each field as the validator keys them.
+     *
+     * @param  array<array-key, mixed>  $messages  The messages by field, in dot notation
+     *                                             (`birth_date`, `items.0.x`), as Laravel's
+     *                                             validator returns them, untyped.
+     */
+    public static function invalidFields(array $messages): self
+    {
+        $errors = [];
+
+        foreach ($messages as $field => $details) {
+            foreach (is_array($details) ? $details : [$details] as $detail) {
+                $errors[] = ['pointer' => self::pointer((string) $field), 'detail' => is_string($detail) ? $detail : ''];
+            }
+        }
+
+        return new self(ProblemCode::ValidationFailed, $errors);
+    }
+
+    /**
+     * The JSON Pointer (RFC 6901) of a field in dot notation: `items.0.x` is `/items/0/x`.
+     */
+    public static function pointer(string $field): string
+    {
+        $tokens = array_map(
+            static fn (string $token): string => str_replace(['~', '/'], ['~0', '~1'], $token),
+            explode('.', $field),
+        );
+
+        return '/'.implode('/', $tokens);
+    }
+
+    /**
+     * The HTTP status the problem is answered with.
+     */
+    public function status(): int
+    {
+        return $this->code->status();
+    }
+
+    /**
+     * The document's members, with the id of the request it answers.
+     *
+     * @return array{type: string, title: string, status: int, detail: string, code: string, request_id: string, errors?: list<array{pointer: string, detail: string}>}
+     */
+    public function toArray(string $requestId): array
+    {
+        $document = [
+            'type' => $this->code->type(),
+            'title' => $this->code->title(),
+            'status' => $this->code->status(),
+            'detail' => $this->code->detail(),
+            'code' => $this->code->value,
+            'request_id' => $requestId,
+        ];
+
+        if ($this->errors !== []) {
+            $document['errors'] = $this->errors;
+        }
+
+        return $document;
+    }
+}

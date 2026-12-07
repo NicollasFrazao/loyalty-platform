@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Http\Problems\ProblemCode;
 use Illuminate\Support\Facades\Route;
 
 /*
  * docs/api/openapi.json describes the customer API: every route under api/v1 is in it, and it
- * describes no route that does not exist.
+ * describes no route that does not exist. Every response names its request id, and every error is
+ * a problem document (ADR 0005). Tests\TestCase checks each response of the suite against it.
  */
 
 /**
@@ -34,6 +36,46 @@ function apiRoutes(): array
 }
 
 /**
+ * The decoded docs/api/openapi.json.
+ *
+ * @return array<array-key, mixed>
+ *
+ * @throws JsonException when the document is not JSON.
+ * @throws UnexpectedValueException when it is not an object.
+ */
+function openApiDocument(): array
+{
+    $document = json_decode((string) file_get_contents(base_path('docs/api/openapi.json')), true, flags: JSON_THROW_ON_ERROR);
+
+    return is_array($document) ? $document : throw new UnexpectedValueException('The OpenAPI document is not an object.');
+}
+
+/**
+ * The object a local `$ref` of the document points at, or the node itself when it is not one.
+ *
+ * @param  array<array-key, mixed>  $document  The document the reference points into.
+ * @return array<array-key, mixed>
+ *
+ * @throws UnexpectedValueException when the reference leads nowhere.
+ */
+function dereference(array $document, mixed $node): array
+{
+    $node = is_array($node) ? $node : [];
+    $reference = $node['$ref'] ?? null;
+
+    if (! is_string($reference)) {
+        return $node;
+    }
+
+    foreach (array_slice(explode('/', $reference), 1) as $token) {
+        $document = $document[str_replace(['~1', '~0'], ['/', '~'], $token)] ?? throw new UnexpectedValueException("Nothing is at {$reference}.");
+        $document = is_array($document) ? $document : [];
+    }
+
+    return dereference(openApiDocument(), $document);
+}
+
+/**
  * The paths of docs/api/openapi.json, each with its operations by lower-case method.
  *
  * @return array<string, array<string, mixed>>
@@ -43,12 +85,9 @@ function apiRoutes(): array
  */
 function openApiPaths(): array
 {
-    $document = json_decode((string) file_get_contents(base_path('docs/api/openapi.json')), true, flags: JSON_THROW_ON_ERROR);
+    $document = openApiDocument();
 
-    if (
-        ! is_array($document)
-        || ! is_array($document['paths'] ?? null)
-    ) {
+    if (! is_array($document['paths'] ?? null)) {
         throw new UnexpectedValueException('The OpenAPI document has no paths.');
     }
 
@@ -109,4 +148,45 @@ it('declares the bearer token on every route that asks for one', function (): vo
             expect(is_array($operation) && isset($operation['security']))->toBe($secured, "{$method} {$path}");
         }
     }
+});
+
+it('names the request id on every response, and answers every error with a problem', function (): void {
+    $document = openApiDocument();
+
+    foreach (openApiPaths() as $path => $item) {
+        foreach (array_intersect_key($item, array_flip(['get', 'post', 'put', 'patch', 'delete'])) as $method => $operation) {
+            $responses = is_array($operation) && is_array($operation['responses'] ?? null) ? $operation['responses'] : [];
+
+            expect(array_keys($responses))->toContain(406, 429, 500);
+
+            foreach ($responses as $status => $response) {
+                $response = dereference($document, $response);
+                $headers = is_array($response['headers'] ?? null) ? $response['headers'] : [];
+                $content = is_array($response['content'] ?? null) ? $response['content'] : [];
+
+                expect($headers)->toHaveKey('X-Request-Id', message: "{$method} {$path} {$status}");
+
+                if ((int) $status < 400) {
+                    continue;
+                }
+
+                $problem = is_array($content['application/problem+json'] ?? null) ? $content['application/problem+json'] : [];
+                $schema = dereference($document, $problem['schema'] ?? null);
+
+                expect(array_keys($content))->toBe(['application/problem+json'], "{$method} {$path} {$status}")
+                    ->and($schema['required'] ?? $schema['allOf'] ?? null)->not->toBeNull()
+                    ->and($problem)->toHaveKey('examples');
+            }
+        }
+    }
+});
+
+it('documents every problem code with its type', function (): void {
+    $problem = dereference(openApiDocument(), ['$ref' => '#/components/schemas/Problem']);
+    $properties = is_array($problem['properties'] ?? null) ? $problem['properties'] : [];
+    $codes = array_map(static fn (ProblemCode $code): string => $code->value, ProblemCode::cases());
+    $types = array_map(static fn (ProblemCode $code): string => $code->type(), ProblemCode::cases());
+
+    expect(dereference([], $properties['code'] ?? null)['enum'] ?? null)->toBe($codes)
+        ->and(dereference([], $properties['type'] ?? null)['enum'] ?? null)->toBe($types);
 });
