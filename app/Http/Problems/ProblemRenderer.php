@@ -35,6 +35,7 @@ final readonly class ProblemRenderer
     private static function problem(Throwable $error): Problem
     {
         return match (true) {
+            $error instanceof ProblemException => $error->problem,
             $error instanceof ValidationException => Problem::invalidFields($error->errors()),
             $error instanceof AuthenticationException => new Problem(ProblemCode::Unauthenticated),
             $error instanceof HttpExceptionInterface => new Problem(ProblemCode::forStatus($error->getStatusCode())),

@@ -537,43 +537,85 @@
                   "$ref": "#/components/schemas/CheckIn"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
             }
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
           "403": {
-            "description": "The company does not take check-ins, or the customer does not follow it.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The company does not take check-ins, or the customer does not follow it."
           },
           "404": {
+            "$ref": "#/components/responses/NotFound",
             "description": "No active company has the id."
           },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
           "409": {
-            "description": "The customer checked in here within the company's cooldown.",
+            "description": "The customer checked in here within the company's cooldown; `allowed_from` says when the next check-in is accepted.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckInTooSoon"
+                },
+                "examples": {
+                  "check_in_too_soon": {
+                    "value": {
+                      "type": "/problems/conflict",
+                      "title": "Conflict",
+                      "status": 409,
+                      "detail": "The request conflicts with the resource's current state.",
+                      "code": "conflict",
+                      "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01",
+                      "allowed_from": "2026-12-07T13:00:00+00:00"
+                    }
+                  }
                 }
               }
             }
           },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
           "422": {
-            "description": "The location is malformed, or the company has a geofence and the location is missing or outside it; `errors` names the field.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/ValidationFailed",
+            "description": "The location is malformed, or the company has a geofence and the location is missing or outside it; `errors` points at the field."
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -611,23 +653,41 @@
                   "$ref": "#/components/schemas/LevelStatus"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
             }
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
           "403": {
-            "description": "The company does not take check-ins, or the customer does not follow it.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The company does not take check-ins, or the customer does not follow it."
           },
           "404": {
+            "$ref": "#/components/responses/NotFound",
             "description": "No active company has the id."
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -737,6 +797,39 @@
                   "status": 401,
                   "detail": "The request has no token, or its token is revoked or expired.",
                   "code": "unauthenticated",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The token is valid but does not allow this operation.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimitOptional"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimitPolicyOptional"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "forbidden": {
+                "value": {
+                  "type": "/problems/forbidden",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "The token is valid but does not allow this operation.",
+                  "code": "forbidden",
                   "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
                 }
               }
@@ -1144,21 +1237,31 @@
         }
       },
       "CheckInTooSoon": {
-        "type": "object",
-        "required": [
-          "message",
-          "allowed_from"
-        ],
-        "properties": {
-          "message": {
-            "type": "string"
+        "description": "A check-in refused by the company's cooldown: a conflict whose `allowed_from` says when the next one is accepted.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
           },
-          "allowed_from": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the company accepts the customer's next check-in."
+          {
+            "type": "object",
+            "required": [
+              "allowed_from"
+            ],
+            "properties": {
+              "code": {
+                "const": "conflict"
+              },
+              "status": {
+                "const": 409
+              },
+              "allowed_from": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the company accepts the customer's next check-in."
+              }
+            }
           }
-        }
+        ]
       },
       "LevelStatus": {
         "type": "object",
@@ -1246,6 +1349,7 @@
               "/problems/not-found",
               "/problems/method-not-allowed",
               "/problems/not-acceptable",
+              "/problems/conflict",
               "/problems/precondition-failed",
               "/problems/content-too-large",
               "/problems/unsupported-media-type",
@@ -1271,7 +1375,7 @@
           },
           "code": {
             "type": "string",
-            "description": "The kind of problem, from a fixed list: `invalid_request` (400), `unauthenticated` (401), `forbidden` (403), `not_found` (404), `method_not_allowed` (405), `not_acceptable` (406), `precondition_failed` (412), `content_too_large` (413), `unsupported_media_type` (415), `validation_failed` (422), `precondition_required` (428), `too_many_requests` (429), `internal_error` (500), `service_unavailable` (503, with `Retry-After` when the wait is known, as during maintenance).",
+            "description": "The kind of problem, from a fixed list: `invalid_request` (400), `unauthenticated` (401), `forbidden` (403), `not_found` (404), `method_not_allowed` (405), `not_acceptable` (406), `conflict` (409), `precondition_failed` (412), `content_too_large` (413), `unsupported_media_type` (415), `validation_failed` (422), `precondition_required` (428), `too_many_requests` (429), `internal_error` (500), `service_unavailable` (503, with `Retry-After` when the wait is known, as during maintenance).",
             "enum": [
               "invalid_request",
               "unauthenticated",
@@ -1279,6 +1383,7 @@
               "not_found",
               "method_not_allowed",
               "not_acceptable",
+              "conflict",
               "precondition_failed",
               "content_too_large",
               "unsupported_media_type",
@@ -1339,38 +1444,6 @@
             }
           }
         ]
-      },
-      "Message": {
-        "type": "object",
-        "required": [
-          "message"
-        ],
-        "properties": {
-          "message": {
-            "type": "string"
-          }
-        }
-      },
-      "ValidationError": {
-        "type": "object",
-        "required": [
-          "message",
-          "errors"
-        ],
-        "properties": {
-          "message": {
-            "type": "string"
-          },
-          "errors": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        }
       }
     }
   }

@@ -18,6 +18,7 @@ enum ProblemCode: string
     case NotFound = 'not_found';
     case MethodNotAllowed = 'method_not_allowed';
     case NotAcceptable = 'not_acceptable';
+    case Conflict = 'conflict';
     case PreconditionFailed = 'precondition_failed';
     case ContentTooLarge = 'content_too_large';
     case UnsupportedMediaType = 'unsupported_media_type';
@@ -53,6 +54,7 @@ enum ProblemCode: string
             self::NotFound => Response::HTTP_NOT_FOUND,
             self::MethodNotAllowed => Response::HTTP_METHOD_NOT_ALLOWED,
             self::NotAcceptable => Response::HTTP_NOT_ACCEPTABLE,
+            self::Conflict => Response::HTTP_CONFLICT,
             self::PreconditionFailed => Response::HTTP_PRECONDITION_FAILED,
             self::ContentTooLarge => Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
             self::UnsupportedMediaType => Response::HTTP_UNSUPPORTED_MEDIA_TYPE,
@@ -92,6 +94,7 @@ enum ProblemCode: string
             self::NotFound => 'Nothing is at this URL.',
             self::MethodNotAllowed => 'The resource does not support this method; Allow lists the ones it does.',
             self::NotAcceptable => 'The API answers only application/json and application/problem+json.',
+            self::Conflict => "The request conflicts with the resource's current state.",
             self::PreconditionFailed => "If-Match does not match the resource's current ETag.",
             self::ContentTooLarge => 'The body is over the size the API accepts.',
             self::UnsupportedMediaType => 'The route does not accept a body of this Content-Type.',

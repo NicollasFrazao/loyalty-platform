@@ -40,6 +40,21 @@ it('lists every message of every invalid field', function (): void {
         ]);
 });
 
+it('adds its extension members after the standard ones', function (): void {
+    $problem = new Problem(ProblemCode::Conflict, extensions: ['allowed_from' => '2026-12-07T13:00:00+00:00']);
+
+    expect($problem->status())->toBe(409)
+        ->and($problem->toArray('req-1'))->toBe([
+            'type' => '/problems/conflict',
+            'title' => 'Conflict',
+            'status' => 409,
+            'detail' => "The request conflicts with the resource's current state.",
+            'code' => 'conflict',
+            'request_id' => 'req-1',
+            'allowed_from' => '2026-12-07T13:00:00+00:00',
+        ]);
+});
+
 it('converts a field in dot notation to a JSON Pointer', function (string $field, string $pointer): void {
     expect(Problem::pointer($field))->toBe($pointer);
 })->with([
@@ -62,6 +77,7 @@ it('gives each code its status, its type and its title', function (ProblemCode $
     [ProblemCode::NotFound, 404, '/problems/not-found', 'Not found'],
     [ProblemCode::MethodNotAllowed, 405, '/problems/method-not-allowed', 'Method not allowed'],
     [ProblemCode::NotAcceptable, 406, '/problems/not-acceptable', 'Not acceptable'],
+    [ProblemCode::Conflict, 409, '/problems/conflict', 'Conflict'],
     [ProblemCode::PreconditionFailed, 412, '/problems/precondition-failed', 'Precondition failed'],
     [ProblemCode::ContentTooLarge, 413, '/problems/content-too-large', 'Content too large'],
     [ProblemCode::UnsupportedMediaType, 415, '/problems/unsupported-media-type', 'Unsupported media type'],
@@ -73,5 +89,5 @@ it('gives each code its status, its type and its title', function (ProblemCode $
 ]);
 
 it('takes a status outside the list for an internal error', function (): void {
-    expect(ProblemCode::forStatus(409))->toBe(ProblemCode::InternalError);
+    expect(ProblemCode::forStatus(418))->toBe(ProblemCode::InternalError);
 });

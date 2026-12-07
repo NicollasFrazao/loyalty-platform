@@ -16,10 +16,13 @@ final readonly class Problem
      * @param  list<array{pointer: string, detail: string}>  $errors  The invalid fields, each with
      *                                                                its pointer; empty unless the
      *                                                                request failed validation.
+     * @param  array<string, string>  $extensions  Extension members (RFC 9457, section 3.2) the
+     *                                             problem adds, such as when to try again.
      */
     public function __construct(
         public ProblemCode $code,
         public array $errors = [],
+        public array $extensions = [],
     ) {}
 
     /**
@@ -64,9 +67,9 @@ final readonly class Problem
     }
 
     /**
-     * The document's members, with the id of the request it answers.
+     * The document's members, with the id of the request it answers, then its extension members.
      *
-     * @return array{type: string, title: string, status: int, detail: string, code: string, request_id: string, errors?: list<array{pointer: string, detail: string}>}
+     * @return array<string, mixed>
      */
     public function toArray(string $requestId): array
     {
@@ -83,6 +86,6 @@ final readonly class Problem
             $document['errors'] = $this->errors;
         }
 
-        return $document;
+        return $document + $this->extensions;
     }
 }

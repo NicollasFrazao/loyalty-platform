@@ -36,6 +36,7 @@ production yet.
     | `not_found` | 404 (an unknown route included) |
     | `method_not_allowed` | 405 |
     | `not_acceptable` | 406 |
+    | `conflict` | 409 (a check-in within the company's cooldown, with `allowed_from`) |
     | `precondition_failed` | 412 |
     | `content_too_large` | 413 (a body over PHP's `post_max_size`) |
     | `unsupported_media_type` | 415 |
