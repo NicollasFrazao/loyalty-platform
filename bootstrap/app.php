@@ -2,11 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnsureModuleEnabled;
+use App\Http\Middleware\NegotiateJson;
+use App\Http\Middleware\PrivateNoStore;
+use App\Http\Middleware\RateLimitHeaders;
+use App\Http\Problems\ProblemRenderer;
+use App\Http\Problems\ProblemResponse;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,6 +23,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(static function (Middleware $middleware): void {
+        // Global and first, so every answer carries X-Request-Id: a 404 for a route that does not exist too.
+        $middleware->prepend(AssignRequestId::class);
+        // The customer API answers JSON only, and reads JSON bodies unless a route names other types.
+        $middleware->appendToGroup('api', NegotiateJson::class);
+        // Laravel sorts the middleware it knows by priority, authentication and the throttle first:
+        // a request is negotiated and marked private before authentication, and the rate-limit
+        // headers wrap the throttle, so they see its answers, a 429 included.
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: NegotiateJson::class);
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: PrivateNoStore::class);
+        $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: RateLimitHeaders::class);
         // A guest is sent to the sign-in page, a signed-in staff member away from it.
         $middleware->redirectGuestsTo(static fn (): string => route('login'));
         $middleware->redirectUsersTo(static fn (): string => route('back-office'));
@@ -22,6 +40,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['module' => EnsureModuleEnabled::class]);
     })
     ->withExceptions(static function (Exceptions $exceptions): void {
+        // Every error of the customer API is a problem details document (ADR 0005); the back
+        // office keeps Laravel's rendering (ADR 0006).
+        $exceptions->render(
+            static fn (Throwable $error, Request $request): ?ProblemResponse => $request->is('api/*')
+                ? ProblemRenderer::render($error, $request)
+                : null,
+        );
         $exceptions->shouldRenderJsonWhen(
             static fn (Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );

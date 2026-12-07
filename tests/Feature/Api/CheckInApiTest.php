@@ -125,7 +125,7 @@ it('refuses a check-in within the cooldown, and accepts one after it', function 
     postJson("/api/v1/me/companies/{$company->id}/check-ins")->assertCreated();
     travel(59)->minutes();
 
-    postJson("/api/v1/me/companies/{$company->id}/check-ins")->assertConflict()
+    assertProblem(postJson("/api/v1/me/companies/{$company->id}/check-ins"), 409, 'conflict')
         ->assertJsonPath('allowed_from', '2026-11-25T13:00:00+00:00');
     travel(1)->minutes();
     postJson("/api/v1/me/companies/{$company->id}/check-ins")->assertCreated();
@@ -142,14 +142,15 @@ it('takes a check-in only from inside the geofence, and leaves it pending when s
         location: new Geofence(new Coordinates(-23.5616, -46.6559), 100),
     ));
 
-    postJson("/api/v1/me/companies/{$company->id}/check-ins")->assertUnprocessable()
-        ->assertJsonValidationErrors(['location' => 'only with the location of the phone']);
-    postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.6, 'longitude' => -46.6559]])
-        ->assertUnprocessable()->assertJsonValidationErrors(['location' => 'which accepts up to 100 meters']);
-    postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => 91, 'longitude' => -46.6559]])
-        ->assertUnprocessable()->assertJsonValidationErrors(['location.latitude']);
-    postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.5616]])
-        ->assertUnprocessable()->assertJsonValidationErrors(['location.longitude']);
+    $missing = invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins"));
+    $outside = invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.6, 'longitude' => -46.6559]]));
+
+    expect($missing['/location'][0] ?? '')->toContain('only with the location of the phone')
+        ->and($outside['/location'][0] ?? '')->toContain('which accepts up to 100 meters')
+        ->and(invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => 91, 'longitude' => -46.6559]])))
+        ->toHaveKey('/location/latitude')
+        ->and(invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.5616]])))
+        ->toHaveKey('/location/longitude');
     postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.5617, 'longitude' => -46.6559]])
         ->assertCreated()->assertJsonPath('status', 'pending');
 
@@ -171,8 +172,9 @@ it('lets a customer reach check-ins and levels only at an active company that ta
     getJson("/api/v1/me/companies/{$followed->id}/level")->assertOk();
 
     foreach ([$missing => 404, $suspended->id => 404, $withoutModule->id => 403, $notFollowed->id => 403] as $company => $status) {
-        postJson("/api/v1/me/companies/{$company}/check-ins")->assertStatus($status);
-        getJson("/api/v1/me/companies/{$company}/level")->assertStatus($status);
+        $code = $status === 404 ? 'not_found' : 'forbidden';
+        assertProblem(postJson("/api/v1/me/companies/{$company}/check-ins"), $status, $code);
+        assertProblem(getJson("/api/v1/me/companies/{$company}/level"), $status, $code);
     }
 
     expect(DB::table('check_ins')->pluck('company_id')->all())->toBe([$followed->id]);
@@ -181,6 +183,6 @@ it('lets a customer reach check-ins and levels only at an active company that ta
 it('asks for a signed-in customer', function (): void {
     $company = checkInCompany();
 
-    postJson("/api/v1/me/companies/{$company->id}/check-ins")->assertUnauthorized();
-    getJson("/api/v1/me/companies/{$company->id}/level")->assertUnauthorized();
+    assertProblem(postJson("/api/v1/me/companies/{$company->id}/check-ins"), 401, 'unauthenticated');
+    assertProblem(getJson("/api/v1/me/companies/{$company->id}/level"), 401, 'unauthenticated');
 });

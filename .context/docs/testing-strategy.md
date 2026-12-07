@@ -116,8 +116,20 @@ and L2's customers:
 - the contracts of `CustomerRepository`, `CodeChallenges` and `Following`;
 - the API over HTTP (`tests/Feature/Api/CustomerApiTest.php`): sign-up, follow and deletion; the
   code's expiry and both rate limits; each customer reaching only their own account; a staff session
-  not opening the API; and `OpenApiTest`, which keeps `docs/api/openapi.json` in step with the
-  routes;
+  not opening the API; `Cache-Control: private, no-store` on the customer's data; and `OpenApiTest`,
+  which keeps `docs/api/openapi.json` in step with the routes, every response naming `X-Request-Id`
+  and every error a problem document;
+- the API's errors (`tests/Feature/Api/ProblemDetailsTest.php`): 401, 404 (an unknown route
+  included), 405, 406, 415, 422 with a pointer per field, 429 with `Retry-After` and the `RateLimit`
+  headers only, and a 500 that shows nothing but the request id, even in debug mode; the
+  `X-Request-Id` kept when well formed, replaced when not, and set on back-office pages; `Problem`
+  and its pointers in `tests/Unit/Http/Problems/`;
+- **every response of the API feature tests is checked against `docs/api/openapi.json`**:
+  `Tests\TestCase::createTestResponse()` hands each `/api/v1` response to
+  `tests/Support/OpenApi/ResponseValidator`, which finds the operation and the status, resolves the
+  `$ref`s and validates the body and the required headers with `opis/json-schema` (JSON Schema
+  2020-12). An undocumented status, header or field fails the test that met it; a route that does
+  not exist must answer a `Problem`;
 
 and L3's check-in and levels:
 - the rules (`tests/Unit/Domain/CheckIn/`): the cooldown rejecting a repeated check-in until it is

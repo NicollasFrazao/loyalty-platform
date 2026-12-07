@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotAcceptableHttpException;
+use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
+
+/**
+ * The customer API's content negotiation: it answers JSON only, and reads a body only in the media
+ * types the route accepts, `application/json` unless the route names others
+ * (`NegotiateJson::class.':application/merge-patch+json'`).
+ */
+final readonly class NegotiateJson
+{
+    /**
+     * The `Accept` values a JSON answer satisfies.
+     */
+    private const array ANSWERABLE = ['application/json', 'application/problem+json', 'application/*', '*/*'];
+
+    /**
+     * The media type of a body when the route names none.
+     */
+    private const string DEFAULT_BODY = 'application/json';
+
+    /**
+     * Passes the request on, or refuses it with 406 or 415.
+     *
+     * @param  Closure(Request): Response  $next  The rest of the pipeline.
+     * @param  string  ...$bodyTypes  The media types the route reads a body in.
+     *
+     * @throws NotAcceptableHttpException when `Accept` excludes JSON.
+     * @throws UnsupportedMediaTypeHttpException when the body is in another media type.
+     */
+    public function handle(Request $request, Closure $next, string ...$bodyTypes): Response
+    {
+        $accepted = $request->getAcceptableContentTypes();
+
+        if (
+            $accepted !== []
+            && array_intersect(array_map(strtolower(...), $accepted), self::ANSWERABLE) === []
+        ) {
+            throw new NotAcceptableHttpException;
+        }
+
+        if (
+            $this->hasBody($request)
+            && ! in_array($this->bodyType($request), $bodyTypes === [] ? [self::DEFAULT_BODY] : $bodyTypes, true)
+        ) {
+            throw new UnsupportedMediaTypeHttpException;
+        }
+
+        return $next($request);
+    }
+
+    /**
+     * Whether the request carries a body, raw or parsed from a form.
+     */
+    private function hasBody(Request $request): bool
+    {
+        return $request->getContent() !== ''
+            || $request->request->count() > 0
+            || $request->files->count() > 0;
+    }
+
+    /**
+     * The body's media type, without its parameters (`charset`), in lower case.
+     */
+    private function bodyType(Request $request): string
+    {
+        $contentType = (string) $request->headers->get('Content-Type');
+
+        return strtolower(trim(explode(';', $contentType)[0]));
+    }
+}

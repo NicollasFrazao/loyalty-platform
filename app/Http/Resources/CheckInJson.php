@@ -31,14 +31,13 @@ final class CheckInJson
     }
 
     /**
-     * A check-in refused by the cooldown: why, and from when the next one is accepted.
+     * The extension members of a check-in refused by the cooldown: from when the next one is accepted.
      *
-     * @return array{message: string, allowed_from: string}
+     * @return array{allowed_from: string}
      */
     public static function tooSoon(CheckInTooSoon $tooSoon): array
     {
         return [
-            'message' => $tooSoon->getMessage(),
             'allowed_from' => $tooSoon->allowedFrom->format(DateTimeInterface::ATOM),
         ];
     }

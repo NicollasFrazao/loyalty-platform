@@ -11,18 +11,17 @@ use App\Domain\Shared\DomainError;
 use App\Domain\Tenancy\CompanyNotFound;
 use App\Domain\Tenancy\CompanySuspended;
 use App\Domain\Tenancy\ModuleDisabled;
+use App\Http\Problems\ProblemCode;
+use App\Http\Problems\ProblemException;
 use App\Http\Resources\CheckInJson;
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
 /**
  * Turns the refusals of check-ins and levels into HTTP errors: a company that is not there for
  * customers is not found (404), one that does not take this customer's check-ins is forbidden (403),
  * a location outside the geofence is a refused value (422), and a check-in within the cooldown is a
- * conflict (409) that says when the next one is accepted.
+ * conflict (409), a problem whose `allowed_from` says when the next one is accepted.
  */
 final class CheckInRefusal
 {
@@ -33,13 +32,11 @@ final class CheckInRefusal
     {
         return match (true) {
             $error instanceof CompanyNotFound,
-            $error instanceof CompanySuspended => new HttpException(JsonResponse::HTTP_NOT_FOUND, $error->getMessage(), $error),
+            $error instanceof CompanySuspended => new ProblemException(ProblemCode::NotFound, previous: $error),
             $error instanceof ModuleDisabled,
-            $error instanceof CompanyNotFollowed => new HttpException(JsonResponse::HTTP_FORBIDDEN, $error->getMessage(), $error),
+            $error instanceof CompanyNotFollowed => new ProblemException(ProblemCode::Forbidden, previous: $error),
             $error instanceof OutsideGeofence => ValidationException::withMessages(['location' => $error->getMessage()]),
-            $error instanceof CheckInTooSoon => new HttpResponseException(
-                response()->json(CheckInJson::tooSoon($error), JsonResponse::HTTP_CONFLICT),
-            ),
+            $error instanceof CheckInTooSoon => new ProblemException(ProblemCode::Conflict, CheckInJson::tooSoon($error), $error),
             default => $error,
         };
     }

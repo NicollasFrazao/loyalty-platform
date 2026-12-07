@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Testing\PendingCommand;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\ScratchRepository;
 use Tests\TestCase;
 
@@ -17,6 +19,48 @@ pest()->extend(TestCase::class)->in('Feature');
 afterEach(function (): void {
     ScratchRepository::deleteAll();
 });
+
+/**
+ * Asserts the response is a problem details document of the code, whose `request_id` is the
+ * response's `X-Request-Id`.
+ *
+ * @param  TestResponse<Response>  $response  The response of the API.
+ * @return TestResponse<Response>
+ */
+function assertProblem(TestResponse $response, int $status, string $code): TestResponse
+{
+    $response->assertStatus($status)
+        ->assertHeader('Content-Type', 'application/problem+json')
+        ->assertJsonPath('code', $code)
+        ->assertJsonPath('status', $status)
+        ->assertJsonPath('type', '/problems/'.str_replace('_', '-', $code))
+        ->assertJsonPath('request_id', $response->headers->get('X-Request-Id'));
+
+    expect($response->headers->get('X-Request-Id'))->toBeString()->toMatch('/^\S+$/');
+
+    return $response;
+}
+
+/**
+ * The invalid fields of a validation problem: each pointer with its messages.
+ *
+ * @param  TestResponse<Response>  $response  The response of the API.
+ * @return array<string, list<string>>
+ */
+function invalidFields(TestResponse $response): array
+{
+    assertProblem($response, 422, 'validation_failed');
+    $fields = [];
+
+    foreach ((array) $response->json('errors') as $error) {
+        $error = (array) $error;
+        $pointer = $error['pointer'] ?? null;
+        $detail = $error['detail'] ?? null;
+        $fields[is_string($pointer) ? $pointer : ''][] = is_string($detail) ? $detail : '';
+    }
+
+    return $fields;
+}
 
 /**
  * Runs an Artisan command with its output captured, so the test can assert on it.
