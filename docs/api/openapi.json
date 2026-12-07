@@ -209,6 +209,11 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/If-None-Match"
+          }
+        ],
         "responses": {
           "200": {
             "description": "The customer.",
@@ -222,6 +227,29 @@
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "304": {
+            "description": "The customer did not change since the client read it: `If-None-Match` names the current `ETag`. No body.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
               },
               "RateLimit": {
                 "$ref": "#/components/headers/RateLimit"
@@ -253,19 +281,38 @@
         "tags": [
           "Account"
         ],
-        "summary": "Replace the profile",
+        "summary": "Change the profile",
         "security": [
           {
             "bearer": []
           }
         ],
-        "description": "Sends the whole profile: a field left out, null or empty is erased.",
+        "description": "A JSON Merge Patch (RFC 7396) of the profile: a field left out keeps its value, and a field sent as null or empty is erased. `If-Match` must name the current `ETag` of `/me`, so a change made against a version the client did not see is refused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/If-Match"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "application/merge-patch+json": {
               "schema": {
                 "$ref": "#/components/schemas/Profile"
+              },
+              "examples": {
+                "birth_date_only": {
+                  "summary": "Sets the birth date; the name and the CPF keep their values",
+                  "value": {
+                    "birth_date": "1990-05-17"
+                  }
+                },
+                "erase_document": {
+                  "summary": "Erases the CPF",
+                  "value": {
+                    "document": null
+                  }
+                }
               }
             }
           }
@@ -292,6 +339,9 @@
               },
               "Cache-Control": {
                 "$ref": "#/components/headers/Cache-Control"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
               }
             }
           },
@@ -301,11 +351,17 @@
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
           },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
           "415": {
             "$ref": "#/components/responses/UnsupportedMediaType"
           },
           "422": {
             "$ref": "#/components/responses/ValidationFailed"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -733,6 +789,28 @@
         "description": "The token `POST /auth/tokens` returned. It lives sixty days."
       }
     },
+    "parameters": {
+      "If-None-Match": {
+        "name": "If-None-Match",
+        "in": "header",
+        "required": false,
+        "description": "The `ETag` of the customer the client holds, or a list of them; while it names the current one, the API answers `304` with no body.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "\"3f9a1c0e5b7d2a4c6e8f0a1b2c3d4e5f\""
+      },
+      "If-Match": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "description": "The `ETag` of the customer the patch was made against (strong comparison), or `*`. Missing, the API answers `428`; when it does not name the current `ETag`, `412`: read `/me` again and reapply the change.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "\"3f9a1c0e5b7d2a4c6e8f0a1b2c3d4e5f\""
+      }
+    },
     "headers": {
       "TokenLocation": {
         "description": "`auth/tokens/current`: the token, once the client signs its requests with it.",
@@ -812,6 +890,15 @@
         "schema": {
           "const": "Bearer"
         }
+      },
+      "ETag": {
+        "description": "A strong tag of the representation: a hash of the customer as `GET /me` answers it, which changes exactly when the representation does. Send it back as `If-None-Match` to read, or as `If-Match` to change the profile.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9a-f]{32}\"$"
+        },
+        "example": "\"3f9a1c0e5b7d2a4c6e8f0a1b2c3d4e5f\""
       }
     },
     "responses": {
@@ -938,8 +1025,35 @@
           }
         }
       },
+      "PreconditionFailed": {
+        "description": "`If-Match` does not name the current `ETag`: the resource changed since the client read it.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "precondition_failed": {
+                "value": {
+                  "type": "/problems/precondition-failed",
+                  "title": "Precondition failed",
+                  "status": 412,
+                  "detail": "If-Match does not match the resource's current ETag.",
+                  "code": "precondition_failed",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
+            }
+          }
+        }
+      },
       "UnsupportedMediaType": {
-        "description": "The body is not `application/json`.",
+        "description": "The body is not in a media type the route reads: `application/json`, or `application/merge-patch+json` on `PATCH /me`.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -998,6 +1112,33 @@
                       "detail": "The phone must be a mobile number in international form."
                     }
                   ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "PreconditionRequired": {
+        "description": "The request has no `If-Match`.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "precondition_required": {
+                "value": {
+                  "type": "/problems/precondition-required",
+                  "title": "Precondition required",
+                  "status": 428,
+                  "detail": "The request must send If-Match.",
+                  "code": "precondition_required",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
                 }
               }
             }

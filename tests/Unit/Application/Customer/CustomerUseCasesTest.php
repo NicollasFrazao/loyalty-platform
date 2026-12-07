@@ -6,6 +6,7 @@ use App\Application\Customer\ProfileInput;
 use App\Domain\Customer\CodePolicy;
 use App\Domain\Customer\CodeRefused;
 use App\Domain\Customer\Customer;
+use App\Domain\Customer\CustomerField;
 use App\Domain\Customer\CustomerId;
 use App\Domain\Customer\CustomerNotFound;
 use App\Domain\Customer\InvalidCustomerData;
@@ -99,18 +100,38 @@ it('makes codes of six digits that only their own hash matches', function (): vo
         ->and(new HmacOneTimeCodes('another key')->matches($issued->code, $issued->hash))->toBeFalse();
 });
 
-it('changes the profile, erasing what is left empty, and refuses an invalid value', function (): void {
+it('changes the profile, erasing what is sent empty or null, and refuses an invalid value', function (): void {
     $kit = new CustomerKit;
     $kit->signUp('+5511912345678');
     $me = new CustomerId(1);
+    $all = [CustomerField::Name, CustomerField::BirthDate, CustomerField::Document];
 
-    $changed = $kit->profile()->update($me, new ProfileInput('Maria', '1990-05-17', '529.982.247-25'));
-    $cleared = $kit->profile()->update($me, new ProfileInput('Maria', '', ''));
+    $changed = $kit->profile()->update($me, new ProfileInput('Maria', '1990-05-17', '529.982.247-25', $all));
+    $cleared = $kit->profile()->update($me, new ProfileInput('Maria', '', null, $all));
 
     expect($changed->profile->document?->digits)->toBe('52998224725')
         ->and($cleared->profile->birthDate)->toBeNull()
+        ->and($cleared->profile->document)->toBeNull()
         ->and($kit->profile()->show($me)->profile->name)->toEqual(Name::from('Maria'))
-        ->and(static fn (): Customer => $kit->profile()->update($me, new ProfileInput('', '', '123')))->toThrow(InvalidCustomerData::class);
+        ->and(static fn (): Customer => $kit->profile()->update($me, new ProfileInput(document: '123', present: [CustomerField::Document])))->toThrow(InvalidCustomerData::class);
+});
+
+it('merges a patch onto the profile: a field the patch does not send keeps its value', function (): void {
+    $kit = new CustomerKit;
+    $kit->signUp('+5511912345678');
+    $me = new CustomerId(1);
+    $kit->profile()->update($me, new ProfileInput('Maria', '1990-05-17', '529.982.247-25', [CustomerField::Name, CustomerField::BirthDate, CustomerField::Document]));
+
+    $birthDate = $kit->profile()->update($me, new ProfileInput(birthDate: '1991-06-18', present: [CustomerField::BirthDate]));
+    $untouched = $kit->profile()->update($me, new ProfileInput('Ignored', '', ''));
+    $erased = $kit->profile()->update($me, new ProfileInput(present: [CustomerField::Name]));
+
+    expect($birthDate->profile->name)->toEqual(Name::from('Maria'))
+        ->and($birthDate->profile->birthDate?->format('Y-m-d'))->toBe('1991-06-18')
+        ->and($birthDate->profile->document?->digits)->toBe('52998224725')
+        ->and($untouched->profile)->toEqual($birthDate->profile)
+        ->and($erased->profile->name)->toBeNull()
+        ->and($erased->profile->document?->digits)->toBe('52998224725');
 });
 
 it('follows active companies once each, in order, and unfollows them', function (): void {

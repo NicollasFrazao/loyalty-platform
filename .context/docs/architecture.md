@@ -114,7 +114,10 @@ for identifiers, money and the `DomainError` base).
   under `api/*` as problem details (`Problem`, its fixed `ProblemCode`s, `ProblemResponse`, and
   `ProblemRenderer`, registered in `bootstrap/app.php`); `Middleware/AssignRequestId` (global, first)
   gives every response an `X-Request-Id` and the logs its `request_id`; `NegotiateJson` (the `api`
-  group) answers 406 and 415; `PrivateNoStore` marks the signed-in routes
+  group) answers 406 and 415, and a route names the body types it reads as its parameter
+  (`PATCH /me` reads `application/merge-patch+json`); `Support/EntityTag` hashes a representation
+  into a strong `ETag`, which `GET /me` answers `304` to and `PATCH /me` requires as `If-Match`
+  (428 without it, 412 when stale); `PrivateNoStore` marks the signed-in routes
   `Cache-Control: private, no-store`; and `RateLimitHeaders` turns the throttle's headers into
   `RateLimit` and `RateLimit-Policy` for the named limiters `auth` and `customer`, which
   `AppServiceProvider` defines. `bootstrap/app.php` puts the three route middleware in Laravel's
