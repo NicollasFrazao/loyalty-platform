@@ -21,13 +21,13 @@ Route::pattern('company', '[1-9][0-9]{0,18}');
 Route::prefix('v1')->group(static function (): void {
     // Codes cost an SMS: besides the policy's limit per phone, ten requests a minute per address.
     Route::middleware([RateLimitHeaders::class.':auth', 'throttle:auth'])->group(static function (): void {
-        Route::post('/auth/code', [CodeController::class, 'store']);
-        Route::post('/auth/token', [TokenController::class, 'store']);
+        Route::post('/auth/codes', [CodeController::class, 'store']);
+        Route::post('/auth/tokens', [TokenController::class, 'store']);
     });
 
     Route::middleware([PrivateNoStore::class, 'auth:sanctum', RateLimitHeaders::class.':customer', 'throttle:customer'])
         ->group(static function (): void {
-            Route::delete('/auth/token', [TokenController::class, 'destroy']);
+            Route::delete('/auth/tokens/current', [TokenController::class, 'destroy'])->name('api.auth.tokens.current');
             Route::get('/me', [ProfileController::class, 'show']);
             Route::patch('/me', [ProfileController::class, 'update']);
             Route::delete('/me', [ProfileController::class, 'destroy']);

@@ -28,7 +28,8 @@ final readonly class CodeController
     public function __construct(private RequestCode $request) {}
 
     /**
-     * Sends the code; the answer is the same whether the phone has an account or not.
+     * Creates and sends the code; the answer is the same whether the phone has an account or not,
+     * so it has no body, and no `Location`: a code is never read back (ADR 0005).
      *
      * @throws ValidationException when the phone is not an international mobile number.
      * @throws TooManyRequestsHttpException when the phone asked for too many codes.
@@ -43,6 +44,6 @@ final readonly class CodeController
             throw new TooManyRequestsHttpException(self::RETRY_AFTER, $refused->getMessage(), $refused);
         }
 
-        return response()->noContent(Response::HTTP_ACCEPTED);
+        return response()->noContent(Response::HTTP_CREATED);
     }
 }

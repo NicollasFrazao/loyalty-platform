@@ -33,9 +33,9 @@ The seeders add two demo companies with their staff (see [ADR 0002](adr/0002-ten
 Customers sign up through the API; in development the one-time code is written to the log:
 
 ```bash
-curl -X POST localhost:8000/api/v1/auth/code -H 'Accept: application/json' -d phone=+5511912345678
+curl -X POST localhost:8000/api/v1/auth/codes -H 'Accept: application/json' -d phone=+5511912345678
 docker compose exec app sh -c 'grep "One-time code" storage/logs/laravel.log | tail -n 1'
-curl -X POST localhost:8000/api/v1/auth/token -H 'Accept: application/json' \
+curl -X POST localhost:8000/api/v1/auth/tokens -H 'Accept: application/json' \
   -d phone=+5511912345678 -d code=<the code> -d device=curl
 ```
 

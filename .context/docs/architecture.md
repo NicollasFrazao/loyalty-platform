@@ -130,8 +130,8 @@ for identifiers, money and the `DomainError` base).
   `CheckInServiceProvider` the storage of check-ins, standings and loyalty rules.
 - `routes/web.php` — the welcome page and the back office (`/back-office`, no route names a company);
   `/up` is Laravel's health route, used by the container's health check.
-- `routes/api.php` — the customer API under `/api/v1` (no route names a customer): `auth/code`,
-  `auth/token`, `me` and `me/companies`, throttled by the `auth` and `customer` limiters.
+- `routes/api.php` — the customer API under `/api/v1` (no route names a customer): `auth/codes`,
+  `auth/tokens` (`auth/tokens/current` to sign out), `me` and `me/companies`, throttled by the `auth` and `customer` limiters.
 
 ## Runtime
 
