@@ -33,7 +33,9 @@ final readonly class RecordCheckIn
 
     /**
      * Records the check-in: confirmed and counted at once, or waiting for a staff member when the
-     * company confirms its check-ins.
+     * company confirms its check-ins. Run it in a transaction: it holds the customer's standing at
+     * the company first, so two check-ins sent at once are recorded one after the other, and the
+     * second one meets the cooldown of the first.
      *
      * @param  Coordinates|null  $location  Where the phone was; null when the app sent no location.
      *
@@ -44,6 +46,7 @@ final readonly class RecordCheckIn
      */
     public function handle(CustomerId $customer, CompanyId $company, ?Coordinates $location = null): CheckIn
     {
+        $this->progression->hold($customer, $company);
         $rules = $this->gate->rulesFor($customer, $company);
         $visit = new Visit($customer, $company, $this->clock->now(), $location);
         $status = $rules->admit($visit, $this->checkIns->latest($customer, $company));

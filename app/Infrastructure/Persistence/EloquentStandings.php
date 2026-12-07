@@ -19,6 +19,30 @@ use UnexpectedValueException;
 final readonly class EloquentStandings implements Standings
 {
     /**
+     * Creates the pair's row when it is missing and locks it (`SELECT ... FOR UPDATE`) until the
+     * transaction ends.
+     *
+     * The row is locked rather than the latest check-in because it exists for every pair once
+     * created: a lock on a missing row is a gap lock, and gap locks do not block each other.
+     * `INSERT IGNORE` waits on the unique key while another transaction creates the same row, and
+     * turns a company that does not exist into a warning, which the gate then refuses.
+     */
+    public function hold(CustomerId $customer, CompanyId $company): void
+    {
+        StandingRecord::query()->insertOrIgnore([
+            'customer_id' => $customer->value,
+            'company_id' => $company->value,
+            'check_ins' => 0,
+            'spent_cents' => 0,
+        ]);
+        StandingRecord::query()
+            ->where('customer_id', $customer->value)
+            ->where('company_id', $company->value)
+            ->lockForUpdate()
+            ->first();
+    }
+
+    /**
      * The pair's row, or a fresh standing when there is none.
      *
      * @throws UnexpectedValueException when the row holds a negative amount.

@@ -24,7 +24,7 @@ final readonly class CheckInController
 {
     /**
      * Takes the use case, and the connection whose transaction keeps a check-in and the standing it
-     * moved together.
+     * moved together, and holds the standing's row lock until both are written.
      */
     public function __construct(
         private RecordCheckIn $record,

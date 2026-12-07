@@ -10,7 +10,7 @@ return new class extends Migration
 {
     /**
      * Each company's check-in rules and levels, the check-ins, and each customer's standing at each
-     * company (L3, #42). A level is never stored: it is computed from the standing.
+     * company (L3b, #42). A level is never stored: it is computed from the standing.
      */
     public function up(): void
     {

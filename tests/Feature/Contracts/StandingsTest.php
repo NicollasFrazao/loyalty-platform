@@ -52,3 +52,13 @@ it('keeps each pair\'s progress, and replaces it on the next save', function (St
         ->and($standings->of($other, new CompanyId(1)))->toEqual(new Standing($other, new CompanyId(1), 0, Money::fromCents(1_500)))
         ->and($standings->of($me, new CompanyId(2)))->toEqual(Standing::fresh($me, new CompanyId(2)));
 })->with('standings');
+
+it('holds a pair without moving it: a fresh pair stays fresh and a saved one keeps its progress', function (Standings $standings, CustomerId $me): void {
+    $standings->save(Standing::fresh($me, new CompanyId(1))->afterCheckIn());
+
+    $standings->hold($me, new CompanyId(1));
+    $standings->hold($me, new CompanyId(2));
+
+    expect($standings->of($me, new CompanyId(1)))->toEqual(new Standing($me, new CompanyId(1), 1, Money::zero()))
+        ->and($standings->of($me, new CompanyId(2)))->toEqual(Standing::fresh($me, new CompanyId(2)));
+})->with('standings');

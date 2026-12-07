@@ -13,6 +13,15 @@ use App\Domain\Tenancy\CompanyId;
 interface Standings
 {
     /**
+     * Holds the pair's standing until the surrounding transaction ends, so that a second check-in
+     * by the same customer at the same company waits for the first and then sees it.
+     *
+     * Call it before anything else in the transaction: a read made earlier may answer from a
+     * snapshot taken before the other transaction committed.
+     */
+    public function hold(CustomerId $customer, CompanyId $company): void;
+
+    /**
      * The customer's progress at the company; a fresh one when they have none yet.
      */
     public function of(CustomerId $customer, CompanyId $company): Standing;

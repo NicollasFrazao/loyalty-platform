@@ -34,6 +34,16 @@ final readonly class LevelProgression
     ) {}
 
     /**
+     * Holds the customer's standing at the company until the surrounding transaction ends, so that
+     * whatever counts there next runs one at a time ({@see Standings::hold()}). Call it first in
+     * the transaction.
+     */
+    public function hold(CustomerId $customer, CompanyId $company): void
+    {
+        $this->standings->hold($customer, $company);
+    }
+
+    /**
      * Counts a confirmed check-in.
      */
     public function countCheckIn(CheckIn $checkIn, DateTimeImmutable $at): void
