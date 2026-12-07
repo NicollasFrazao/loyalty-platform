@@ -13,7 +13,7 @@ scaffoldVersion: "2.0.0"
 One Laravel 13 application on PHP 8.4 and MySQL 8.4. Laravel lives at the edges: HTTP, persistence,
 queues, configuration. The rules of the problem (tenancy, levels, cashback, the wallet ledger,
 vouchers, memberships) are plain PHP that can be read and tested without the framework. The decision
-and its trade-offs are in [ADR 0001](/docs/adr/0001-layered-architecture.md).
+and its trade-offs are in [ADR 0001](adr/0001-layered-architecture.md).
 
 ## Layers
 
@@ -80,17 +80,17 @@ for identifiers, money and the `DomainError` base).
 - `app/Domain/Tenancy/` — L1 (#2): `Company` (a `Subscription` of a `Plan` and a `CompanyStatus`,
   and its `Module`s), `StaffMember` with a `Role`, the credentials (`EmailAddress`, `PlainPassword`,
   `HashedPassword`), the `CompanyRepository`, `StaffRepository` and `PasswordHasher` ports, and their
-  errors ([ADR 0002](/docs/adr/0002-tenancy.md)).
+  errors ([ADR 0002](adr/0002-tenancy.md)).
 - `app/Domain/Customer/` — L2 (#3): `Customer` with its `PhoneNumber` and `CustomerProfile`
   (`Document` is the CPF), the `CodePolicy` of one-time codes, the ports `CustomerRepository`,
   `CodeChallenges`, `OneTimeCodes`, `OtpSender`, `Following` and `AccessTokens`, and their errors
-  ([ADR 0003](/docs/adr/0003-customers.md)).
+  ([ADR 0003](adr/0003-customers.md)).
 - `app/Domain/CheckIn/` — L3 (#4): `Visit`, `CheckIn` and its `CheckInStatus`; a company's
   `CheckInRules` (cooldown, `Confirmation`, and a `LocationPolicy`: `AnyLocation` or `Geofence` with
   `Coordinates`); `Level`, `Levels` on a `LevelBasis`, `CashbackRate`; a customer's `Standing` and the
   `LevelCalculator` domain service; the events `CheckInRecorded` and `LevelReached`; the ports
   `CheckIns`, `Standings` and `LoyaltyRules`, and their errors
-  ([ADR 0004](/docs/adr/0004-check-in-and-levels.md)).
+  ([ADR 0004](adr/0004-check-in-and-levels.md)).
 - `app/Application/Tenancy/` — `ActingStaff` (the scope of every back-office use case),
   `IdentifyStaff`, `SignIn`, `ConfigureModules`, `ListStaff`, `AddStaffMember`, `RemoveStaffMember`.
 - `app/Application/Customer/` — `RequestCode`, `VerifyCode`, `CustomerSession`, `ManageProfile`,

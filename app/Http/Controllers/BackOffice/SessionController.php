@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Staff members signing in to the back office and out; failed sign-ins are limited per email and
@@ -70,7 +71,7 @@ final readonly class SessionController
         Auth::loginUsingId($id->value);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('back-office'));
+        return redirect()->intended(route('back-office'), Response::HTTP_SEE_OTHER);
     }
 
     /**
@@ -82,6 +83,6 @@ final readonly class SessionController
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login', status: Response::HTTP_SEE_OTHER);
     }
 }

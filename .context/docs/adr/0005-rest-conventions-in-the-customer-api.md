@@ -1,0 +1,91 @@
+# 0005. The customer API follows the REST conventions: problem details, request ids, IETF rate-limit headers, conditional merge-patch and cursors
+
+- Status: accepted
+- Date: 2026-12-06
+- Issue: [#46](https://github.com/NicollasFrazao/loyalty-platform/issues/46), part of [#45](https://github.com/NicollasFrazao/loyalty-platform/issues/45)
+
+## Context
+
+[api-conventions.md](../api-conventions.md) is now the normative standard for every HTTP route of
+this repository. The customer API (L2, [ADR 0003](0003-customers.md)) already has `/v1`, snake_case
+JSON and an OpenAPI 3.1 document, but it answers errors with Laravel's `{ message, errors }`, sends
+the `X-RateLimit-*` headers, has no request id, replaces the whole profile on `PATCH /me` without
+any precondition, and returns `/me/companies` in one unbounded list. Its OpenAPI test only checks
+that every route is described, not that the responses match the document.
+
+The guide leaves some choices to each repository: the base of the problem `type` URIs, the list of
+error codes, how a request id is accepted, how an `ETag` is computed, and the tool that validates
+responses. The `customers` table has no version column. The API is pre-release: no client is in
+production yet.
+
+## Decision
+
+- **Errors are problem details** (RFC 9457), `application/problem+json`, on every route under
+  `api/*`, with `type`, `title`, `status`, `detail`, `code` and `request_id`; validation failures add
+  `errors[]` of `{ pointer, detail }`, each pointer a JSON Pointer into the body (`/birth_date`).
+  - `type` is a relative URI under **one base, `/problems/`**, named after the code in kebab-case
+    (`/problems/validation-failed`). `docs/api/openapi.json` documents each one.
+  - `code` comes from a **fixed list**; a new one changes this record and the OpenAPI document in the
+    same pull request:
+
+    | `code` | Status |
+    | --- | --- |
+    | `invalid_request` | 400 |
+    | `unauthenticated` | 401 |
+    | `not_found` | 404 (an unknown route included) |
+    | `method_not_allowed` | 405 |
+    | `not_acceptable` | 406 |
+    | `precondition_failed` | 412 |
+    | `unsupported_media_type` | 415 |
+    | `validation_failed` | 422 (a refused one-time code included) |
+    | `precondition_required` | 428 |
+    | `too_many_requests` | 429 |
+    | `internal_error` | 500, with no message, trace or SQL, whatever `APP_DEBUG` says |
+
+  - The back office keeps Laravel's HTML rendering ([ADR 0006](0006-back-office-html-routes.md)).
+- **`X-Request-Id` on every response.** A client's id is kept when it is well formed (a UUID, or a
+  short token of printable ASCII within a length limit); otherwise the id is generated (UUIDv7). The
+  id goes into the log context and into problem details as `request_id`.
+- **Rate limits use the IETF httpapi headers** `RateLimit-Policy` and `RateLimit`, from named
+  limiters (`auth` on the sign-in routes, `customer` on the rest), instead of `X-RateLimit-*`; a
+  `429` keeps `Retry-After`.
+- **`PATCH /me` is a JSON Merge Patch** (`application/merge-patch+json`, RFC 7396): a field left out
+  keeps its value, `null` erases it. It **requires `If-Match`** (`428` without it, `412` when stale),
+  since it edits personal data by hand.
+  - The `ETag` is **strong and a hash of the representation** that `GET /me` returns: no version
+    column is added to `customers`. `GET /me` answers `304` on a matching `If-None-Match`.
+  - The check and the write are not atomic. The race is accepted: only the customer edits their own
+    profile.
+- **Collections use opaque cursor pagination**, as the guide sets it (`limit`, `cursor`,
+  `next_cursor`, `Link: rel="next"`): `/me/companies` first. Http owns the cursor's encoding; the
+  domain sees a position, never the string.
+- **Responses are validated against the OpenAPI document in the tests** with `opis/json-schema`
+  (JSON Schema 2020-12, the dialect of OpenAPI 3.1), as a development dependency behind a small test
+  helper in `tests/Support/` that finds the operation and status, resolves `$ref`s and checks the body
+  and the required headers. Every response of the API feature tests goes through it.
+- **The API stays at `/v1`** through these breaking changes (renamed routes, the error body,
+  merge-patch): no client is in production, so a `/v2` would only carry a dead `/v1`.
+
+## Alternatives considered
+
+- **Keeping Laravel's `{ message, errors }`.** It has no stable code to switch on and differs from
+  every other repository that follows the guide.
+- **Absolute `type` URIs on a public domain.** The API has no documentation site to resolve them;
+  relative URIs under one base are valid by RFC 9457 and documented in the OpenAPI document.
+- **Always generating the request id.** It breaks a trace that started in the app or a gateway; a
+  well-formed client id is kept, and a malformed one is never echoed.
+- **A version column (or `updated_at`) as the `ETag`.** It needs a migration, and `updated_at` has
+  one-second resolution; a hash of the representation changes exactly when what the client saw does.
+- **Offset pagination.** Pages shift when a company is followed or unfollowed between requests, and
+  a large offset scans what it skips.
+- **`league/openapi-psr7-validator`.** It supports OpenAPI 3.0 only; this document is 3.1.
+
+## Consequences
+
+- Clients switch on `code` and read `request_id` from any error; a new kind of error is a change to
+  this record.
+- Every route of the API must be described with its errors, headers and examples, or the response
+  validator fails the build.
+- Writing `/me` costs a read first (the `If-Match` check), and a client must `GET` before it patches.
+- The changes land in the sub-issues of [#45](https://github.com/NicollasFrazao/loyalty-platform/issues/45);
+  until they do, the API answers as [ADR 0003](0003-customers.md) describes.
