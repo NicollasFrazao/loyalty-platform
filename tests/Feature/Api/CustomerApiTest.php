@@ -143,7 +143,8 @@ it('signs a customer up by phone, follows a company and deletes the account', fu
         ->assertOk()->assertJsonPath('document', '52998224725');
     putJson("/api/v1/me/companies/{$bar->id}", [], bearer($token))->assertNoContent();
     putJson("/api/v1/me/companies/{$bar->id}", [], bearer($token))->assertNoContent();
-    getJson('/api/v1/me/companies', bearer($token))->assertOk()->assertExactJson(['data' => [['id' => $bar->id, 'name' => 'Corner Bar']]]);
+    getJson('/api/v1/me/companies', bearer($token))->assertOk()
+        ->assertExactJson(['data' => [['id' => $bar->id, 'name' => 'Corner Bar']], 'next_cursor' => null]);
 
     deleteJson('/api/v1/me', [], bearer($token))->assertNoContent();
 
@@ -269,8 +270,44 @@ it('keeps each customer to their own account', function (): void {
     patchMe($maria, ['name' => 'Maria'])->assertOk();
 
     getJson('/api/v1/me', bearer($joao))->assertJsonPath('name', null)->assertJsonPath('phone', '+5521987654321');
-    getJson('/api/v1/me/companies', bearer($joao))->assertExactJson(['data' => []]);
+    getJson('/api/v1/me/companies', bearer($joao))->assertExactJson(['data' => [], 'next_cursor' => null]);
 });
+
+it('pages the companies followed, with the next cursor in the body and in a Link header', function (): void {
+    $token = tokenFor('+5511912345678');
+    $companies = [CompanyRecord::factory()->create(), CompanyRecord::factory()->create(), CompanyRecord::factory()->create()];
+
+    foreach ($companies as $company) {
+        putJson("/api/v1/me/companies/{$company->id}", [], bearer($token))->assertNoContent();
+        travel(1)->minutes();
+    }
+
+    $first = getJson('/api/v1/me/companies?limit=2', bearer($token))->assertOk()
+        ->assertJsonPath('data.0.id', $companies[0]->id)
+        ->assertJsonPath('data.1.id', $companies[1]->id)
+        ->assertJsonCount(2, 'data');
+    $cursor = $first->json('next_cursor');
+    $cursor = is_string($cursor) ? $cursor : '';
+
+    expect($cursor)->toMatch('/^[A-Za-z0-9_-]+$/')
+        ->and($first->headers->get('Link'))->toBe('<'.url('/api/v1/me/companies').'?cursor='.$cursor.'&limit=2>; rel="next"');
+
+    $last = getJson("/api/v1/me/companies?limit=2&cursor={$cursor}", bearer($token))->assertOk()
+        ->assertExactJson(['data' => [['id' => $companies[2]->id, 'name' => $companies[2]->name]], 'next_cursor' => null]);
+
+    expect($last->headers->has('Link'))->toBeFalse();
+});
+
+it('refuses a limit or a cursor it cannot use, naming the parameter', function (string $query, string $pointer): void {
+    expect(invalidFields(getJson("/api/v1/me/companies?{$query}", bearer(tokenFor('+5511912345678')))))->toHaveKey($pointer);
+})->with([
+    'limit zero' => ['limit=0', '/limit'],
+    'limit over the maximum' => ['limit=201', '/limit'],
+    'limit not a number' => ['limit=two', '/limit'],
+    'cursor not base64url' => ['cursor=not%20a%20cursor', '/cursor'],
+    'cursor not a position' => ['cursor=bm90IGEgcG9zaXRpb24', '/cursor'],
+    'cursor naming company zero' => ['cursor=MTc5NTYwODAwMC4wMDAwMDA6MA', '/cursor'],
+]);
 
 it('keeps the customer data out of every cache', function (string $uri): void {
     $cacheControl = getJson($uri, bearer(tokenFor('+5511912345678')))->assertOk()->headers->get('Cache-Control');

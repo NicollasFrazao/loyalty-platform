@@ -5,19 +5,21 @@ declare(strict_types=1);
 namespace Tests\Support\Customer;
 
 use App\Domain\Customer\CustomerId;
+use App\Domain\Customer\FollowedPage;
 use App\Domain\Customer\Following;
+use App\Domain\Customer\FollowingCursor;
 use App\Domain\Tenancy\CompanyId;
 use DateTimeImmutable;
 
 /**
- * Keeps who follows which company in memory, in the order they followed.
+ * Keeps who follows which company in memory, with the moment each followed.
  */
 final class InMemoryFollowing implements Following
 {
     /**
      * The pairs, in the order they were made.
      *
-     * @var list<array{customer: int, company: int}>
+     * @var list<array{customer: int, company: int, at: DateTimeImmutable}>
      */
     private array $pairs = [];
 
@@ -26,13 +28,11 @@ final class InMemoryFollowing implements Following
      */
     public function follow(CustomerId $customer, CompanyId $company, DateTimeImmutable $at): void
     {
-        $pair = ['customer' => $customer->value, 'company' => $company->value];
-
-        if (in_array($pair, $this->pairs, true)) {
+        if ($this->follows($customer, $company)) {
             return;
         }
 
-        $this->pairs[] = $pair;
+        $this->pairs[] = ['customer' => $customer->value, 'company' => $company->value, 'at' => $at];
     }
 
     /**
@@ -42,28 +42,43 @@ final class InMemoryFollowing implements Following
     {
         $this->pairs = array_values(array_filter(
             $this->pairs,
-            static fn (array $pair): bool => $pair !== ['customer' => $customer->value, 'company' => $company->value],
+            static fn (array $pair): bool => $pair['customer'] !== $customer->value || $pair['company'] !== $company->value,
         ));
     }
 
     /**
-     * The companies of the customer.
-     *
-     * @return list<CompanyId>
+     * A page of the companies of the customer, by when they were followed, then by company id.
      */
-    public function companiesOf(CustomerId $customer): array
+    public function companiesOf(CustomerId $customer, int $limit, ?FollowingCursor $after): FollowedPage
     {
-        $companies = [];
+        $positions = [];
 
         foreach ($this->pairs as $pair) {
             if ($pair['customer'] !== $customer->value) {
                 continue;
             }
 
-            $companies[] = new CompanyId($pair['company']);
+            $positions[] = new FollowingCursor($pair['at'], new CompanyId($pair['company']));
         }
 
-        return $companies;
+        usort($positions, static fn (FollowingCursor $one, FollowingCursor $other): int => $one->isAfter($other) ? 1 : -1);
+
+        if ($after instanceof FollowingCursor) {
+            $positions = array_values(array_filter($positions, static fn (FollowingCursor $position): bool => $position->isAfter($after)));
+        }
+
+        return FollowedPage::cut(array_slice($positions, 0, $limit + 1), $limit);
+    }
+
+    /**
+     * Whether the pair is there.
+     */
+    public function follows(CustomerId $customer, CompanyId $company): bool
+    {
+        return array_any(
+            $this->pairs,
+            static fn (array $pair): bool => $pair['customer'] === $customer->value && $pair['company'] === $company->value,
+        );
     }
 
     /**

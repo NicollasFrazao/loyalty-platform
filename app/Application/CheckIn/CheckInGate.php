@@ -58,12 +58,7 @@ final readonly class CheckInGate
     {
         $this->companies->get($company)->ensureServes(Module::CheckIn);
 
-        $follows = array_any(
-            $this->following->companiesOf($customer),
-            static fn (CompanyId $followed): bool => $followed->value === $company->value,
-        );
-
-        if (! $follows) {
+        if (! $this->following->follows($customer, $company)) {
             throw CompanyNotFollowed::by($customer, $company);
         }
     }
