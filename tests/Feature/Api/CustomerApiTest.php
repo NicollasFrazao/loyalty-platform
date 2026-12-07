@@ -290,7 +290,7 @@ it('pages the companies followed, with the next cursor in the body and in a Link
     $cursor = is_string($cursor) ? $cursor : '';
 
     expect($cursor)->toMatch('/^[A-Za-z0-9_-]+$/')
-        ->and($first->headers->get('Link'))->toBe('<http://localhost/api/v1/me/companies?cursor='.$cursor.'&limit=2>; rel="next"');
+        ->and($first->headers->get('Link'))->toBe('<'.url('/api/v1/me/companies').'?cursor='.$cursor.'&limit=2>; rel="next"');
 
     $last = getJson("/api/v1/me/companies?limit=2&cursor={$cursor}", bearer($token))->assertOk()
         ->assertExactJson(['data' => [['id' => $companies[2]->id, 'name' => $companies[2]->name]], 'next_cursor' => null]);
