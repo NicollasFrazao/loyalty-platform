@@ -54,7 +54,10 @@ Checked by `composer check:architecture` (Deptrac, `deptrac.yaml`, run with `--f
 | Repository implementation (Eloquent adapter of a port) | `app/Infrastructure/Persistence/` |
 | Eloquent model, named `*Record` (the framework's `User` aside) | `app/Infrastructure/Persistence/Eloquent/` |
 | Adapter of an external service (one-time codes, payments, push, mail), with its development double | `app/Infrastructure/<Service>/` |
-| Controller, form request, resource | `app/Http/` |
+| Controller, form request, resource | `app/Http/Controllers/`, `app/Http/Requests/`, `app/Http/Resources/` |
+| HTTP middleware (request id, content negotiation, cache and rate-limit headers, module gate) | `app/Http/Middleware/`, registered in `bootstrap/app.php` or on the route |
+| Problem details: the fixed codes and how an exception of the API becomes `application/problem+json` | `app/Http/Problems/`; `ProblemRenderer` is the one place errors under `api/*` are rendered, hooked in `bootstrap/app.php` |
+| An HTTP-only encoding (an `ETag`, an opaque cursor) | `app/Http/Support/` |
 | Binding of an interface to its implementation | `app/Providers/` |
 
 `<Context>` is a folder per part of the domain, created when its first class arrives (planned:
@@ -136,7 +139,11 @@ for identifiers, money and the `DomainError` base).
 - `routes/web.php` — the welcome page and the back office (`/back-office`, no route names a company);
   `/up` is Laravel's health route, used by the container's health check.
 - `routes/api.php` — the customer API under `/api/v1` (no route names a customer): `auth/codes`,
-  `auth/tokens` (`auth/tokens/current` to sign out), `me` and `me/companies`, throttled by the `auth` and `customer` limiters.
+  `auth/tokens` (`auth/tokens/current` to sign out), `me`, `me/companies`, and a company's
+  `check-ins` and `level` under it, throttled by the `auth` and `customer` limiters. A request to
+  the API passes, in this order, `AssignRequestId` (global), `NegotiateJson`, `PrivateNoStore` (the
+  signed-in routes), Sanctum's authentication, `RateLimitHeaders` and the throttle; any exception on
+  the way out is rendered by `ProblemRenderer`.
 
 ## Runtime
 

@@ -36,9 +36,17 @@ scaffoldVersion: "2.0.0"
   fixed code with a fixed detail; a `500` carries only the request id, whatever `APP_DEBUG` says, and
   the exception goes to the log with the same `request_id`
   ([ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md)).
+- **A `500` never exposes internals.** Its body is the fixed `internal_error` problem: no exception
+  message, class, stack trace, SQL or file path, even with `APP_DEBUG=true` (`ProblemRenderer` never
+  reads the exception's message). The `request_id` is the only link to what happened; whoever
+  reports the error quotes it, and the log entry carries the same id.
+- **Every request has an id.** `AssignRequestId` runs first, globally, so every response, a back-office
+  page and a `404` for an unknown route included, carries `X-Request-Id`, and every log line written
+  during the request carries it as `request_id` (Laravel's `Context`).
 - **A client's `X-Request-Id` is echoed only when well formed** (1 to 128 characters of printable
   ASCII, no spaces); anything else is replaced with a UUIDv7, so a header never carries a client's
-  arbitrary bytes into a response or a log line.
+  arbitrary bytes into a response or a log line. A client's id is a correlation aid, never trusted
+  for anything else: it is not unique, and no decision is made on it.
 - **The customer's data is never cached**: the signed-in routes send `Cache-Control: private, no-store`.
 - CSRF protection on every state-changing web route; rate limits on sign-in and code requests.
 - Every query goes through Eloquent or the query builder with bindings; no SQL is built from strings.
@@ -55,6 +63,7 @@ scaffoldVersion: "2.0.0"
 | Dependency updates | Dependabot (Composer, npm, GitHub Actions, Docker), weekly |
 | Secrets pushed by mistake | GitHub secret scanning and push protection |
 | Code expiry, guesses, rate limits, one customer per token | `tests/Unit/Application/Customer/`, `tests/Feature/Api/CustomerApiTest.php` |
+| A `500` with nothing but the request id, even in debug mode; `X-Request-Id` kept or replaced | `tests/Feature/Api/ProblemDetailsTest.php` |
 
 CodeQL has no PHP analyser; the PHP code is covered by the static analysis above.
 

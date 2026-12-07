@@ -33,13 +33,53 @@ The seeders add two demo companies with their staff (see [ADR 0002](adr/0002-ten
 Customers sign up through the API; in development the one-time code is written to the log:
 
 ```bash
-curl -X POST localhost:8000/api/v1/auth/codes -H 'Accept: application/json' -d phone=+5511912345678
+curl -i -X POST localhost:8000/api/v1/auth/codes -H 'Content-Type: application/json' \
+  -d '{"phone": "+5511912345678"}'                         # 201, no body
 docker compose exec app sh -c 'grep "One-time code" storage/logs/laravel.log | tail -n 1'
-curl -X POST localhost:8000/api/v1/auth/tokens -H 'Accept: application/json' \
-  -d phone=+5511912345678 -d code=<the code> -d device=curl
+curl -i -X POST localhost:8000/api/v1/auth/tokens -H 'Content-Type: application/json' \
+  -d '{"phone": "+5511912345678", "code": "<the code>", "device": "curl"}'
+# 201 {"token": "loyalty_…", "token_type": "Bearer"}, Location: …/api/v1/auth/tokens/current
 ```
 
-The API is described in [`docs/api/openapi.json`](/docs/api/openapi.json).
+The API is described in [`docs/api/openapi.json`](/docs/api/openapi.json) and follows
+[api-conventions.md](api-conventions.md). A body is JSON (`Content-Type: application/json`, or
+`application/merge-patch+json` for `PATCH /me`); anything else is a `415`.
+
+### Try the signed-in routes
+
+```bash
+TOKEN=loyalty_…   # the token above
+AUTH="Authorization: Bearer $TOKEN"
+
+curl -i localhost:8000/api/v1/me -H "$AUTH"
+# 200, ETag: "…", Cache-Control: private, no-store, X-Request-Id, RateLimit, RateLimit-Policy
+curl -i localhost:8000/api/v1/me -H "$AUTH" -H 'If-None-Match: "<the etag>"'   # 304, no body
+
+# A JSON Merge Patch: a field left out keeps its value, null erases it. If-Match is required.
+curl -i -X PATCH localhost:8000/api/v1/me -H "$AUTH" \
+  -H 'Content-Type: application/merge-patch+json' -H 'If-Match: "<the etag>"' \
+  -d '{"name": "Ana", "document": null}'
+# 200 with the profile and its new ETag; 428 without If-Match, 412 with a stale one
+
+curl -i -X PUT localhost:8000/api/v1/me/companies/1 -H "$AUTH"            # 204: following company 1
+curl -i 'localhost:8000/api/v1/me/companies?limit=1' -H "$AUTH"
+# 200 {"data": [ … ], "next_cursor": "…"}, Link: <…/me/companies?cursor=…&limit=1>; rel="next"
+curl -i "localhost:8000/api/v1/me/companies?limit=1&cursor=<next_cursor>" -H "$AUTH"
+# the last page answers "next_cursor": null and no Link
+```
+
+Every error is a problem details document (`Content-Type: application/problem+json`,
+[ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md)). Send your own `X-Request-Id` to
+follow a request into the log; a malformed one is replaced:
+
+```bash
+curl -i -X PATCH localhost:8000/api/v1/me -H "$AUTH" -H 'X-Request-Id: my-trace-1' \
+  -H 'Content-Type: application/merge-patch+json' -H 'If-Match: "<the etag>"' \
+  -d '{"birth_date": "tomorrow"}'
+# 422 {"type": "/problems/validation-failed", "title": "Validation failed", "status": 422,
+#      "detail": "One or more fields are invalid; errors lists them.", "code": "validation_failed",
+#      "request_id": "my-trace-1", "errors": [{"pointer": "/birth_date", "detail": "…"}]}
+```
 
 Mailpit catches every e-mail the app sends: http://localhost:8025 (`FORWARD_MAILPIT_PORT`). The
 `queue` service runs `php artisan queue:work` once the app is healthy.

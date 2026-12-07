@@ -3,7 +3,7 @@
   "info": {
     "title": "Loyalty Platform customer API",
     "version": "1.0.0",
-    "description": "The API of the customer app (L2, and check-ins and levels from L3). A customer signs up and in with a one-time code sent to their phone and then signs every request with the bearer token it returns. No route names a customer: each acts on the signed-in customer's own account."
+    "description": "The API of the customer app (L2, and check-ins and levels from L3). A customer signs up and in with a one-time code sent to their phone and then signs every request with the bearer token it returns. No route names a customer: each acts on the signed-in customer's own account. The API follows the repository's API conventions; where it departs from them (integer ids, unknown request properties ignored, no `Idempotency-Key` yet), the reason is recorded ([ADR 0005](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0005-rest-conventions-in-the-customer-api.md#exceptions-that-remain))."
   },
   "servers": [
     {
@@ -555,7 +555,7 @@
             "bearer": []
           }
         ],
-        "description": "Makes the customer one of the company's customers; following it again changes nothing.",
+        "description": "Makes the customer one of the company's customers; following it again changes nothing. The answer is 204: following has no representation of its own ([ADR 0005](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0005-rest-conventions-in-the-customer-api.md#exceptions-that-remain)).",
         "responses": {
           "204": {
             "description": "The company is followed.",
@@ -632,7 +632,8 @@
           "500": {
             "$ref": "#/components/responses/InternalError"
           }
-        }
+        },
+        "description": "Stops following the company. The answer is 204 whether the customer followed it or not, since the state asked for holds either way ([ADR 0005](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0005-rest-conventions-in-the-customer-api.md#exceptions-that-remain))."
       }
     },
     "/me/companies/{company}/check-ins": {
@@ -658,7 +659,7 @@
             "bearer": []
           }
         ],
-        "description": "Records that the customer is at a company they follow, which is active and takes check-ins. The company's rules decide: a check-in within its cooldown (twelve hours unless it set another) is refused, a company with a geofence accepts one only with a location inside it, and a company whose staff confirm check-ins gets it pending. A confirmed check-in counts towards the customer's level at once.",
+        "description": "Records that the customer is at a company they follow, which is active and takes check-ins. The company's rules decide: a check-in within its cooldown (twelve hours unless it set another) is refused, a company with a geofence accepts one only with a location inside it, and a company whose staff confirm check-ins gets it pending. A confirmed check-in counts towards the customer's level at once. The answer has no `Location` and the route takes no `Idempotency-Key`: there is no route for one check-in yet, and the cooldown refuses a repeat ([ADR 0005](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0005-rest-conventions-in-the-customer-api.md#exceptions-that-remain)).",
         "requestBody": {
           "required": false,
           "content": {
@@ -784,7 +785,7 @@
             "bearer": []
           }
         ],
-        "description": "The customer's progress at a company they follow, the level it reaches with the thresholds the company has now, and the cashback that level sets.",
+        "description": "The customer's progress at a company they follow, the level it reaches with the thresholds the company has now, and the cashback that level sets. It carries no `ETag`: it is computed on every read ([ADR 0005](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0005-rest-conventions-in-the-customer-api.md#exceptions-that-remain)).",
         "responses": {
           "200": {
             "description": "The level.",
