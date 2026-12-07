@@ -6,8 +6,9 @@ namespace App\Application\Customer;
 
 use App\Domain\Customer\CustomerId;
 use App\Domain\Customer\Following;
+use App\Domain\Customer\FollowingCursor;
+use App\Domain\Customer\InvalidCursor;
 use App\Domain\Shared\Clock;
-use App\Domain\Tenancy\Company;
 use App\Domain\Tenancy\CompanyId;
 use App\Domain\Tenancy\CompanyNotFound;
 use App\Domain\Tenancy\CompanyRepository;
@@ -29,15 +30,24 @@ final readonly class FollowCompanies
     ) {}
 
     /**
-     * The companies the customer follows.
+     * A page of the companies the customer follows, in the order they followed them.
      *
-     * @return list<Company>
+     * @param  int  $limit  How many companies the page holds at most, at least 1.
+     * @param  string|null  $cursor  The position the previous page gave as its next one; null for
+     *                               the first page.
      *
+     * @throws InvalidCursor when the position is not one a page gave.
      * @throws CompanyNotFound when a followed company is gone, which the foreign keys prevent.
      */
-    public function list(CustomerId $customer): array
+    public function list(CustomerId $customer, int $limit, ?string $cursor): FollowedCompanies
     {
-        return array_map($this->companies->get(...), $this->following->companiesOf($customer));
+        $after = $cursor === null ? null : FollowingCursor::fromPosition($cursor);
+        $page = $this->following->companiesOf($customer, $limit, $after);
+
+        return new FollowedCompanies(
+            array_map($this->companies->get(...), $page->companies),
+            $page->next?->position(),
+        );
     }
 
     /**

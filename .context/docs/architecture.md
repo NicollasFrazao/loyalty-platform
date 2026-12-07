@@ -83,7 +83,8 @@ for identifiers, money and the `DomainError` base).
   errors ([ADR 0002](adr/0002-tenancy.md)).
 - `app/Domain/Customer/` — L2 (#3): `Customer` with its `PhoneNumber` and `CustomerProfile`
   (`Document` is the CPF), the `CodePolicy` of one-time codes, the ports `CustomerRepository`,
-  `CodeChallenges`, `OneTimeCodes`, `OtpSender`, `Following` and `AccessTokens`, and their errors
+  `CodeChallenges`, `OneTimeCodes`, `OtpSender`, `Following` (which answers a `FollowedPage` at a
+  time, after a `FollowingCursor`) and `AccessTokens`, and their errors
   ([ADR 0003](adr/0003-customers.md)).
 - `app/Domain/CheckIn/` — L3 (#4): `Visit`, `CheckIn` and its `CheckInStatus`; a company's
   `CheckInRules` (cooldown, `Confirmation`, and a `LocationPolicy`: `AnyLocation` or `Geofence` with
@@ -94,7 +95,7 @@ for identifiers, money and the `DomainError` base).
 - `app/Application/Tenancy/` — `ActingStaff` (the scope of every back-office use case),
   `IdentifyStaff`, `SignIn`, `ConfigureModules`, `ListStaff`, `AddStaffMember`, `RemoveStaffMember`.
 - `app/Application/Customer/` — `RequestCode`, `VerifyCode`, `CustomerSession`, `ManageProfile`,
-  `FollowCompanies`, `DeleteAccount`.
+  `FollowCompanies` (a page of `FollowedCompanies`), `DeleteAccount`.
 - `app/Application/CheckIn/` — `RecordCheckIn` (through the `CheckInGate`), `ReviewCheckIns`,
   `ConfigureLoyaltyRules`, `ShowLevel` (a `LevelStatus`), and `LevelProgression`, which moves a
   standing, recalculates the level and publishes the events.
@@ -117,8 +118,9 @@ for identifiers, money and the `DomainError` base).
   group) answers 406 and 415, and a route names the body types it reads as its parameter
   (`PATCH /me` reads `application/merge-patch+json`); `Support/EntityTag` hashes a representation
   into a strong `ETag`, which `GET /me` answers `304` to and `PATCH /me` requires as `If-Match`
-  (428 without it, 412 when stale); `PrivateNoStore` marks the signed-in routes
-  `Cache-Control: private, no-store`; and `RateLimitHeaders` turns the throttle's headers into
+  (428 without it, 412 when stale); `Support/OpaqueCursor` turns a collection's position into the
+  base64url cursor that `GET /me/companies` answers in `next_cursor` and in `Link: rel="next"`;
+  `PrivateNoStore` marks the signed-in routes `Cache-Control: private, no-store`; and `RateLimitHeaders` turns the throttle's headers into
   `RateLimit` and `RateLimit-Policy` for the named limiters `auth` and `customer`, which
   `AppServiceProvider` defines. `bootstrap/app.php` puts the three route middleware in Laravel's
   priority list, so negotiation runs before authentication and the headers wrap the throttle.

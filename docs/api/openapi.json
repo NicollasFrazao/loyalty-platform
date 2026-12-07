@@ -423,20 +423,30 @@
           "Companies"
         ],
         "summary": "The companies the customer follows",
+        "description": "Answers a page at a time, in the order the customer followed the companies (two followed in the same instant in the order of their ids), with cursor pagination: the next page's cursor is in `next_cursor` and in the `Link` header, and the last page has `next_cursor: null` and no `Link`.",
         "security": [
           {
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "The companies, in the order they were followed.",
+            "description": "A page of the companies, in the order they were followed.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "data"
+                    "data",
+                    "next_cursor"
                   ],
                   "properties": {
                     "data": {
@@ -444,6 +454,43 @@
                       "items": {
                         "$ref": "#/components/schemas/Company"
                       }
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The cursor of the next page, for `cursor`; null on the last page."
+                    }
+                  }
+                },
+                "examples": {
+                  "first_page": {
+                    "summary": "A page with another after it",
+                    "value": {
+                      "data": [
+                        {
+                          "id": 3,
+                          "name": "Corner Bar"
+                        },
+                        {
+                          "id": 7,
+                          "name": "Harbour Café"
+                        }
+                      ],
+                      "next_cursor": "MTc5NTYwODAwMC4wMDAwMDA6Nw"
+                    }
+                  },
+                  "last_page": {
+                    "summary": "The last page",
+                    "value": {
+                      "data": [
+                        {
+                          "id": 9,
+                          "name": "Bakery"
+                        }
+                      ],
+                      "next_cursor": null
                     }
                   }
                 }
@@ -461,6 +508,9 @@
               },
               "Cache-Control": {
                 "$ref": "#/components/headers/Cache-Control"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
               }
             }
           },
@@ -469,6 +519,9 @@
           },
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -809,6 +862,31 @@
           "type": "string"
         },
         "example": "\"3f9a1c0e5b7d2a4c6e8f0a1b2c3d4e5f\""
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "description": "How many items the page holds at most: 50 when left out, at most 200. Out of range or not a number, the API answers `422` with the pointer `/limit`.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50
+        },
+        "example": 20
+      },
+      "cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "Where the page starts: the `next_cursor` of the previous page, passed back as it came. It is opaque; one the API did not give is `422` with the pointer `/cursor`. Left out, the first page.",
+        "schema": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "example": "MTc5NTYwODAwMC4wMDAwMDA6Nw"
       }
     },
     "headers": {
@@ -899,6 +977,14 @@
           "pattern": "^\"[0-9a-f]{32}\"$"
         },
         "example": "\"3f9a1c0e5b7d2a4c6e8f0a1b2c3d4e5f\""
+      },
+      "Link": {
+        "description": "The URL of the next page, as `rel=\"next\"` (RFC 8288), with its `cursor` and `limit`; absent on the last page.",
+        "schema": {
+          "type": "string",
+          "pattern": "^<[^>]+>; rel=\"next\"$"
+        },
+        "example": "<http://localhost:8000/api/v1/me/companies?cursor=MTc5NTYwODAwMC4wMDAwMDA6Nw&limit=20>; rel=\"next\""
       }
     },
     "responses": {

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Customer\FollowedCompanies;
 use App\Application\Customer\ProfileInput;
 use App\Domain\Customer\CodePolicy;
 use App\Domain\Customer\CodeRefused;
@@ -9,6 +10,8 @@ use App\Domain\Customer\Customer;
 use App\Domain\Customer\CustomerField;
 use App\Domain\Customer\CustomerId;
 use App\Domain\Customer\CustomerNotFound;
+use App\Domain\Customer\FollowedPage;
+use App\Domain\Customer\InvalidCursor;
 use App\Domain\Customer\InvalidCustomerData;
 use App\Domain\Customer\TooManyCodes;
 use App\Domain\Shared\Name;
@@ -141,15 +144,35 @@ it('follows active companies once each, in order, and unfollows them', function 
     $following = $kit->followCompanies();
 
     $following->follow($me, new CompanyId(2));
+    $kit->clock->advance('PT1M');
     $following->follow($me, new CompanyId(1));
     $following->follow($me, new CompanyId(2));
 
-    expect(array_map(static fn (Company $company): string => $company->name->value, $following->list($me)))->toBe(['Harbour Café', 'Corner Bar']);
+    expect(array_map(static fn (Company $company): string => $company->name->value, $following->list($me, 10, null)->companies))->toBe(['Harbour Café', 'Corner Bar']);
 
     $following->unfollow($me, new CompanyId(2));
 
-    expect($following->list($me))->toHaveCount(1)
+    expect($following->list($me, 10, null)->companies)->toHaveCount(1)
         ->and(static fn () => $following->follow($me, new CompanyId(9)))->toThrow(CompanyNotFound::class);
+});
+
+it('lists the companies followed a page at a time, and refuses a cursor no page gave', function (): void {
+    $kit = new CustomerKit;
+    $kit->signUp('+5511912345678');
+    $me = new CustomerId(1);
+    $following = $kit->followCompanies();
+    $following->follow($me, new CompanyId(2));
+    $kit->clock->advance('PT1M');
+    $following->follow($me, new CompanyId(1));
+
+    $first = $following->list($me, 1, null);
+    $last = $following->list($me, 1, $first->next);
+
+    expect(array_map(static fn (Company $company): int => $company->id->value, $first->companies))->toBe([2])
+        ->and($first->next)->toBeString()
+        ->and(array_map(static fn (Company $company): int => $company->id->value, $last->companies))->toBe([1])
+        ->and($last->next)->toBeNull()
+        ->and(static fn (): FollowedCompanies => $following->list($me, 1, 'not a position'))->toThrow(InvalidCursor::class);
 });
 
 it('refuses to follow a suspended company', function (): void {
@@ -170,7 +193,7 @@ it('deletes an account: no data, no companies, no tokens, and the phone signs up
 
     expect(static fn (): Customer => $kit->profile()->show($me))->toThrow(CustomerNotFound::class)
         ->and(static fn () => $kit->deleteAccount()->handle($me))->toThrow(CustomerNotFound::class)
-        ->and($kit->following->companiesOf($me))->toBe([])
+        ->and($kit->following->companiesOf($me, 10, null))->toEqual(new FollowedPage([], null))
         ->and($kit->tokens->tokens)->toBe(['2|Test phone']);
 
     $kit->clock->advance('PT1H');

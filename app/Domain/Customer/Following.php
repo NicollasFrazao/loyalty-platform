@@ -24,11 +24,19 @@ interface Following
     public function unfollow(CustomerId $customer, CompanyId $company): void;
 
     /**
-     * The companies the customer follows, in the order they followed them.
+     * A page of the companies the customer follows, in the order they followed them (two companies
+     * followed in the same instant in the order of their ids).
      *
-     * @return list<CompanyId>
+     * @param  int  $limit  How many companies the page holds at most, at least 1.
+     * @param  FollowingCursor|null  $after  Where the page starts, as the previous page gave it;
+     *                                       null for the first page.
      */
-    public function companiesOf(CustomerId $customer): array;
+    public function companiesOf(CustomerId $customer, int $limit, ?FollowingCursor $after): FollowedPage;
+
+    /**
+     * Whether the customer follows the company.
+     */
+    public function follows(CustomerId $customer, CompanyId $company): bool;
 
     /**
      * Stops the customer following every company, when the account is deleted.
