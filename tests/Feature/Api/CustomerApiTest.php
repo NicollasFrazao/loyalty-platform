@@ -93,6 +93,35 @@ function bearer(string $token): array
     return ['Authorization' => "Bearer {$token}"];
 }
 
+/**
+ * The `ETag` of the customer's `/me`, as `GET /me` answers it now.
+ *
+ * @throws UnexpectedValueException when the answer carries none.
+ */
+function currentTag(string $token): string
+{
+    $tag = getJson('/api/v1/me', bearer($token))->assertOk()->headers->get('ETag');
+
+    return is_string($tag) ? $tag : throw new UnexpectedValueException('No ETag on /me.');
+}
+
+/**
+ * Sends a merge-patch of the customer's profile, with `If-Match` set to the current `ETag` unless
+ * the headers name another.
+ *
+ * @param  array<string, mixed>  $body  The patch.
+ * @param  array<string, string>  $headers  Headers to add or override (`If-Match`, `CONTENT_TYPE`).
+ * @return TestResponse<Response>
+ *
+ * @throws UnexpectedValueException when `GET /me` carries no `ETag`.
+ */
+function patchMe(string $token, array $body, array $headers = []): TestResponse
+{
+    $headers = ['CONTENT_TYPE' => 'application/merge-patch+json', 'If-Match' => $headers['If-Match'] ?? currentTag($token), ...$headers];
+
+    return patchJson('/api/v1/me', $body, [...bearer($token), ...$headers]);
+}
+
 it('signs a customer up by phone, follows a company and deletes the account', function (): void {
     $bar = CompanyRecord::factory()->create(['name' => 'Corner Bar']);
     $token = tokenOf(signUpByPhone('+55 11 91234-5678')->assertJsonPath('token_type', 'Bearer'));
@@ -110,7 +139,7 @@ it('signs a customer up by phone, follows a company and deletes the account', fu
         'birth_date' => null,
         'document' => null,
     ]);
-    patchJson('/api/v1/me', ['name' => 'Maria Souza', 'birth_date' => '1990-05-17', 'document' => '529.982.247-25'], bearer($token))
+    patchMe($token, ['name' => 'Maria Souza', 'birth_date' => '1990-05-17', 'document' => '529.982.247-25'])
         ->assertOk()->assertJsonPath('document', '52998224725');
     putJson("/api/v1/me/companies/{$bar->id}", [], bearer($token))->assertNoContent();
     putJson("/api/v1/me/companies/{$bar->id}", [], bearer($token))->assertNoContent();
@@ -177,8 +206,8 @@ it('refuses invalid input with the field that is wrong', function (): void {
     expect(invalidFields(postJson('/api/v1/auth/codes', ['phone' => '11 91234-5678'])))->toHaveKeys(['/phone'])
         ->and(invalidFields(postJson('/api/v1/auth/tokens', ['phone' => '+5511912345678', 'code' => '12ab56', 'device' => 'x'])))->toHaveKeys(['/code'])
         ->and(invalidFields(postJson('/api/v1/auth/tokens', ['phone' => '119', 'code' => '123456', 'device' => 'x'])))->toHaveKeys(['/phone'])
-        ->and(invalidFields(patchJson('/api/v1/me', ['birth_date' => '2030-01-01'], bearer($token))))->toHaveKeys(['/birth_date'])
-        ->and(invalidFields(patchJson('/api/v1/me', ['document' => '123.456.789-00'], bearer($token))))->toHaveKeys(['/document']);
+        ->and(invalidFields(patchMe($token, ['birth_date' => '2030-01-01'])))->toHaveKeys(['/birth_date'])
+        ->and(invalidFields(patchMe($token, ['document' => '123.456.789-00'])))->toHaveKeys(['/document']);
 });
 
 it('refuses to follow a company that does not exist or is suspended', function (): void {
@@ -191,7 +220,10 @@ it('refuses to follow a company that does not exist or is suspended', function (
 });
 
 it('answers 401 to a request without a token', function (string $method, string $uri): void {
-    assertProblem(json($method, $uri), 401, 'unauthenticated')
+    // A body in the route's own media type, so the request is not refused for it first.
+    $contentType = $method === 'PATCH' ? 'application/merge-patch+json' : 'application/json';
+
+    assertProblem(json($method, $uri, [], ['CONTENT_TYPE' => $contentType]), 401, 'unauthenticated')
         ->assertHeader('WWW-Authenticate', 'Bearer')
         ->assertJsonPath('detail', 'The request has no token, or its token is revoked or expired.');
 })->with([
@@ -234,7 +266,7 @@ it('keeps each customer to their own account', function (): void {
     $joao = tokenFor('+5521987654321');
 
     putJson("/api/v1/me/companies/{$bar->id}", [], bearer($maria))->assertNoContent();
-    patchJson('/api/v1/me', ['name' => 'Maria'], bearer($maria))->assertOk();
+    patchMe($maria, ['name' => 'Maria'])->assertOk();
 
     getJson('/api/v1/me', bearer($joao))->assertJsonPath('name', null)->assertJsonPath('phone', '+5521987654321');
     getJson('/api/v1/me/companies', bearer($joao))->assertExactJson(['data' => []]);
@@ -245,3 +277,55 @@ it('keeps the customer data out of every cache', function (string $uri): void {
 
     expect(explode(', ', (string) $cacheControl))->toEqualCanonicalizing(['private', 'no-store']);
 })->with(['/api/v1/me', '/api/v1/me/companies']);
+
+it('tags /me with an ETag, and answers 304 while it names the current one', function (): void {
+    $token = tokenFor('+5511912345678');
+    $tag = currentTag($token);
+
+    expect($tag)->toMatch('/^"[0-9a-f]{32}"$/');
+
+    $notModified = getJson('/api/v1/me', [...bearer($token), 'If-None-Match' => $tag])
+        ->assertStatus(304)
+        ->assertHeader('ETag', $tag);
+
+    expect($notModified->baseResponse->getContent())->toBe('')
+        ->and(explode(', ', (string) $notModified->headers->get('Cache-Control')))->toEqualCanonicalizing(['private', 'no-store']);
+    getJson('/api/v1/me', [...bearer($token), 'If-None-Match' => '"other", '.$tag])->assertStatus(304);
+
+    $changed = patchMe($token, ['name' => 'Maria'])->assertOk();
+    $newTag = (string) $changed->headers->get('ETag');
+
+    expect($newTag)->toMatch('/^"[0-9a-f]{32}"$/')
+        ->and($newTag)->not->toBe($tag)
+        ->and(currentTag($token))->toBe($newTag);
+    getJson('/api/v1/me', [...bearer($token), 'If-None-Match' => $tag])
+        ->assertOk()
+        ->assertHeader('ETag', $newTag)
+        ->assertJsonPath('name', 'Maria');
+});
+
+it('merges a patch onto the profile: a field left out keeps its value, null erases it', function (): void {
+    $token = tokenFor('+5511912345678');
+
+    patchMe($token, ['name' => 'Maria Souza'])->assertOk()->assertJsonPath('name', 'Maria Souza');
+    patchMe($token, ['birth_date' => '1990-05-17'])->assertOk()
+        ->assertJsonPath('name', 'Maria Souza')
+        ->assertJsonPath('birth_date', '1990-05-17');
+    patchMe($token, ['name' => null])->assertOk()
+        ->assertJsonPath('name', null)
+        ->assertJsonPath('birth_date', '1990-05-17');
+    patchMe($token, [], ['If-Match' => '*'])->assertOk()->assertJsonPath('birth_date', '1990-05-17');
+});
+
+it('refuses a patch without If-Match, with a stale one, or as plain JSON', function (): void {
+    $token = tokenFor('+5511912345678');
+    $stale = currentTag($token);
+    patchMe($token, ['name' => 'Maria'])->assertOk();
+
+    assertProblem(patchJson('/api/v1/me', ['name' => 'João'], [...bearer($token), 'CONTENT_TYPE' => 'application/merge-patch+json']), 428, 'precondition_required');
+    assertProblem(patchMe($token, ['name' => 'João'], ['If-Match' => $stale]), 412, 'precondition_failed');
+    assertProblem(patchMe($token, ['name' => 'João'], ['If-Match' => 'W/'.currentTag($token)]), 412, 'precondition_failed');
+    assertProblem(patchMe($token, ['name' => 'João'], ['CONTENT_TYPE' => 'application/json']), 415, 'unsupported_media_type');
+
+    getJson('/api/v1/me', bearer($token))->assertJsonPath('name', 'Maria');
+});

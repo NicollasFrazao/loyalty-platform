@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\Api\CodeController;
 use App\Http\Controllers\Api\FollowingController;
 use App\Http\Controllers\Api\LevelController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\TokenController;
+use App\Http\Middleware\NegotiateJson;
 use App\Http\Middleware\PrivateNoStore;
 use App\Http\Middleware\RateLimitHeaders;
 use Illuminate\Support\Facades\Route;
@@ -29,8 +31,9 @@ Route::prefix('v1')->group(static function (): void {
         ->group(static function (): void {
             Route::delete('/auth/tokens/current', [TokenController::class, 'destroy'])->name('api.auth.tokens.current');
             Route::get('/me', [ProfileController::class, 'show']);
-            Route::patch('/me', [ProfileController::class, 'update']);
-            Route::delete('/me', [ProfileController::class, 'destroy']);
+            Route::patch('/me', [ProfileController::class, 'update'])
+                ->middleware(NegotiateJson::class.':application/merge-patch+json');
+            Route::delete('/me', [AccountController::class, 'destroy']);
             Route::get('/me/companies', [FollowingController::class, 'index']);
             Route::put('/me/companies/{company}', [FollowingController::class, 'update']);
             Route::delete('/me/companies/{company}', [FollowingController::class, 'destroy']);

@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotAcceptableHttpException;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
@@ -13,7 +14,8 @@ use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 /**
  * The customer API's content negotiation: it answers JSON only, and reads a body only in the media
  * types the route accepts, `application/json` unless the route names others
- * (`NegotiateJson::class.':application/merge-patch+json'`).
+ * (`NegotiateJson::class.':application/merge-patch+json'`). The `api` group runs it with no types; on
+ * a route that names its own, that instance steps aside so the route's types apply.
  */
 final readonly class NegotiateJson
 {
@@ -38,6 +40,13 @@ final readonly class NegotiateJson
      */
     public function handle(Request $request, Closure $next, string ...$bodyTypes): Response
     {
+        if (
+            $bodyTypes === []
+            && $this->routeNamesBodyTypes($request)
+        ) {
+            return $next($request);
+        }
+
         $accepted = $request->getAcceptableContentTypes();
 
         if (
@@ -55,6 +64,23 @@ final readonly class NegotiateJson
         }
 
         return $next($request);
+    }
+
+    /**
+     * Whether the route runs this middleware with its own body types too.
+     */
+    private function routeNamesBodyTypes(Request $request): bool
+    {
+        $route = $request->route();
+
+        if (! $route instanceof Route) {
+            return false;
+        }
+
+        return array_any(
+            $route->gatherMiddleware(),
+            static fn (mixed $middleware): bool => is_string($middleware) && str_starts_with($middleware, self::class.':'),
+        );
     }
 
     /**

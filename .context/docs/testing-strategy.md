@@ -116,7 +116,10 @@ and L2's customers:
 - the contracts of `CustomerRepository`, `CodeChallenges` and `Following`;
 - the API over HTTP (`tests/Feature/Api/CustomerApiTest.php`): sign-up, follow and deletion; the
   code's expiry and both rate limits; each customer reaching only their own account; a staff session
-  not opening the API; `Cache-Control: private, no-store` on the customer's data; and `OpenApiTest`,
+  not opening the API; `Cache-Control: private, no-store` on the customer's data; `/me`'s `ETag`,
+  the `304` on `If-None-Match`, the merge-patch that keeps a field left out and erases a `null`, and
+  the 428, 412 and 415 of a patch without `If-Match`, with a stale one or as plain JSON (every patch
+  goes through the helper `patchMe()`, which sends the merge-patch type and the current tag); and `OpenApiTest`,
   which keeps `docs/api/openapi.json` in step with the routes, every response naming `X-Request-Id`
   and every error a problem document;
 - the API's errors (`tests/Feature/Api/ProblemDetailsTest.php`): 401, 404 (an unknown route
