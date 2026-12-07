@@ -25,9 +25,6 @@ account: the customer comes from the token, and no route names one. Its resource
 | `me` | The signed-in customer: read, changed with a merge patch, or deleted |
 | `me/companies/{company}` | A company the customer follows: `me/companies` lists them, `PUT` follows one, `DELETE` stops following |
 
-The two `auth` resources are still served as `/auth/code` and `/auth/token` until
-[#45](https://github.com/NicollasFrazao/loyalty-platform/issues/45) renames them.
-
 The decisions behind the API's error, tracing, rate-limit, concurrency and pagination rules are in
 [ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md). The back office is a set of HTML routes
 (see [HTML routes](#html-routes)); its exceptions are in [ADR 0006](adr/0006-back-office-html-routes.md).

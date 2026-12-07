@@ -44,7 +44,7 @@ it('answers 405 with the methods the resource allows', function (): void {
 });
 
 it('answers 422 with a pointer to each invalid field', function (): void {
-    $response = postJson('/api/v1/auth/code', ['phone' => '11 91234-5678']);
+    $response = postJson('/api/v1/auth/codes', ['phone' => '11 91234-5678']);
 
     assertProblem($response, 422, 'validation_failed')
         ->assertJsonPath('errors.0.pointer', '/phone');
@@ -54,13 +54,13 @@ it('answers 429 with Retry-After and the RateLimit headers only', function (): v
     freezeTime();
 
     foreach (range(1, 10) as $attempt) {
-        postJson('/api/v1/auth/code', ['phone' => "invalid {$attempt}"])
+        postJson('/api/v1/auth/codes', ['phone' => "invalid {$attempt}"])
             ->assertUnprocessable()
             ->assertHeader('RateLimit-Policy', '"auth";q=10;w=60')
             ->assertHeader('RateLimit', '"auth";r='.(10 - $attempt).';t=60');
     }
 
-    $response = postJson('/api/v1/auth/code', ['phone' => 'invalid']);
+    $response = postJson('/api/v1/auth/codes', ['phone' => 'invalid']);
 
     assertProblem($response, 429, 'too_many_requests')
         ->assertHeader('Retry-After', '60')
@@ -76,7 +76,7 @@ it('keeps the RateLimit reset when the throttle does not hash its keys', functio
     ThrottleRequests::shouldHashKeys(false);
 
     try {
-        postJson('/api/v1/auth/code', ['phone' => 'invalid'])
+        postJson('/api/v1/auth/codes', ['phone' => 'invalid'])
             ->assertUnprocessable()
             ->assertHeader('RateLimit', '"auth";r=9;t=60');
     } finally {
@@ -131,7 +131,7 @@ it('accepts any Accept that includes JSON', function (string $accept): void {
 ]);
 
 it('answers 415 to a body that is not JSON', function (): void {
-    $response = post('/api/v1/auth/code', ['phone' => '+5511912345678'], ['Accept' => 'application/json']);
+    $response = post('/api/v1/auth/codes', ['phone' => '+5511912345678'], ['Accept' => 'application/json']);
 
     assertProblem($response, 415, 'unsupported_media_type');
 });

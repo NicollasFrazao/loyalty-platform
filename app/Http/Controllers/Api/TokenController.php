@@ -25,7 +25,8 @@ final readonly class TokenController
     public function __construct(private CustomerSession $session) {}
 
     /**
-     * A token for the customer the code opens, signing them up the first time.
+     * A token for the customer the code opens, signing them up the first time; `Location` names
+     * `auth/tokens/current`, the token once the client signs with it.
      *
      * @throws ValidationException when the phone is not valid or the code is refused.
      */
@@ -39,7 +40,11 @@ final readonly class TokenController
             throw ValidationException::withMessages([CustomerField::Code->value => $refused->getMessage()]);
         }
 
-        return response()->json(['token' => $token, 'token_type' => 'Bearer'], Response::HTTP_CREATED);
+        return response()->json(
+            ['token' => $token, 'token_type' => 'Bearer'],
+            Response::HTTP_CREATED,
+            ['Location' => route('api.auth.tokens.current')],
+        );
     }
 
     /**

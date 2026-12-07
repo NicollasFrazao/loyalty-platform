@@ -52,21 +52,21 @@ function codeSentTo(string $phone): string
  */
 function signUpByPhone(string $phone): TestResponse
 {
-    postJson('/api/v1/auth/code', ['phone' => $phone])->assertAccepted();
+    postJson('/api/v1/auth/codes', ['phone' => $phone])->assertCreated();
 
-    return postJson('/api/v1/auth/token', ['phone' => $phone, 'code' => codeSentTo($phone), 'device' => 'Pixel 9']);
+    return postJson('/api/v1/auth/tokens', ['phone' => $phone, 'code' => codeSentTo($phone), 'device' => 'Pixel 9']);
 }
 
 /**
  * The token a session answer carries.
  *
- * @param  TestResponse<Response>  $response  The answer of `POST /api/v1/auth/token`.
+ * @param  TestResponse<Response>  $response  The answer of `POST /api/v1/auth/tokens`.
  *
  * @throws UnexpectedValueException when it carries none.
  */
 function tokenOf(TestResponse $response): string
 {
-    $token = $response->assertCreated()->json('token');
+    $token = $response->assertCreated()->assertHeader('Location', url('/api/v1/auth/tokens/current'))->json('token');
 
     return is_string($token) ? $token : throw new UnexpectedValueException('No token in the answer.');
 }
@@ -131,7 +131,7 @@ it('signs the same customer in again, and a deleted phone up as a new customer',
     $second = tokenFor('+5511912345678');
 
     getJson('/api/v1/me', bearer($second))->assertJsonPath('id', $id);
-    deleteJson('/api/v1/auth/token', [], bearer($first))->assertNoContent();
+    deleteJson('/api/v1/auth/tokens/current', [], bearer($first))->assertNoContent();
     getJson('/api/v1/me', bearer($first))->assertUnauthorized();
     deleteJson('/api/v1/me', [], bearer($second))->assertNoContent();
     travel(20)->minutes();
@@ -140,13 +140,13 @@ it('signs the same customer in again, and a deleted phone up as a new customer',
 });
 
 it('refuses a code once it expired, and a wrong code without telling why', function (): void {
-    postJson('/api/v1/auth/code', ['phone' => '+5511912345678'])->assertAccepted();
+    postJson('/api/v1/auth/codes', ['phone' => '+5511912345678'])->assertCreated();
     $code = codeSentTo('+5511912345678');
     $wrong = $code === '000000' ? '111111' : '000000';
 
-    $refused = invalidFields(postJson('/api/v1/auth/token', ['phone' => '+5511912345678', 'code' => $wrong, 'device' => 'Pixel 9']));
+    $refused = invalidFields(postJson('/api/v1/auth/tokens', ['phone' => '+5511912345678', 'code' => $wrong, 'device' => 'Pixel 9']));
     travel(5)->minutes();
-    $expired = invalidFields(postJson('/api/v1/auth/token', ['phone' => '+5511912345678', 'code' => $code, 'device' => 'Pixel 9']));
+    $expired = invalidFields(postJson('/api/v1/auth/tokens', ['phone' => '+5511912345678', 'code' => $code, 'device' => 'Pixel 9']));
 
     expect($refused)->toBe(['/code' => ['The code is wrong, expired or used up; ask for a new one.']])
         ->and($expired)->toBe($refused)
@@ -155,28 +155,28 @@ it('refuses a code once it expired, and a wrong code without telling why', funct
 
 it('sends a phone three codes in fifteen minutes', function (): void {
     for ($sent = 1; $sent <= 3; $sent++) {
-        postJson('/api/v1/auth/code', ['phone' => '+5511912345678'])->assertAccepted();
+        postJson('/api/v1/auth/codes', ['phone' => '+5511912345678'])->assertCreated();
     }
 
-    postJson('/api/v1/auth/code', ['phone' => '+5511912345678'])->assertTooManyRequests()->assertHeader('Retry-After', '900');
+    postJson('/api/v1/auth/codes', ['phone' => '+5511912345678'])->assertTooManyRequests()->assertHeader('Retry-After', '900');
     travel(15)->minutes();
-    postJson('/api/v1/auth/code', ['phone' => '+5511912345678'])->assertAccepted();
+    postJson('/api/v1/auth/codes', ['phone' => '+5511912345678'])->assertCreated();
 });
 
 it('limits the code requests of an address, whatever the phones', function (): void {
     foreach (range(1, 10) as $phone) {
-        postJson('/api/v1/auth/code', ['phone' => '+55119123456'.str_pad((string) $phone, 2, '0', STR_PAD_LEFT)])->assertAccepted();
+        postJson('/api/v1/auth/codes', ['phone' => '+55119123456'.str_pad((string) $phone, 2, '0', STR_PAD_LEFT)])->assertCreated();
     }
 
-    postJson('/api/v1/auth/code', ['phone' => '+5511912345699'])->assertTooManyRequests();
+    postJson('/api/v1/auth/codes', ['phone' => '+5511912345699'])->assertTooManyRequests();
 });
 
 it('refuses invalid input with the field that is wrong', function (): void {
     $token = tokenFor('+5511912345678');
 
-    expect(invalidFields(postJson('/api/v1/auth/code', ['phone' => '11 91234-5678'])))->toHaveKeys(['/phone'])
-        ->and(invalidFields(postJson('/api/v1/auth/token', ['phone' => '+5511912345678', 'code' => '12ab56', 'device' => 'x'])))->toHaveKeys(['/code'])
-        ->and(invalidFields(postJson('/api/v1/auth/token', ['phone' => '119', 'code' => '123456', 'device' => 'x'])))->toHaveKeys(['/phone'])
+    expect(invalidFields(postJson('/api/v1/auth/codes', ['phone' => '11 91234-5678'])))->toHaveKeys(['/phone'])
+        ->and(invalidFields(postJson('/api/v1/auth/tokens', ['phone' => '+5511912345678', 'code' => '12ab56', 'device' => 'x'])))->toHaveKeys(['/code'])
+        ->and(invalidFields(postJson('/api/v1/auth/tokens', ['phone' => '119', 'code' => '123456', 'device' => 'x'])))->toHaveKeys(['/phone'])
         ->and(invalidFields(patchJson('/api/v1/me', ['birth_date' => '2030-01-01'], bearer($token))))->toHaveKeys(['/birth_date'])
         ->and(invalidFields(patchJson('/api/v1/me', ['document' => '123.456.789-00'], bearer($token))))->toHaveKeys(['/document']);
 });
@@ -198,11 +198,29 @@ it('answers 401 to a request without a token', function (string $method, string 
     ['GET', '/api/v1/me'],
     ['PATCH', '/api/v1/me'],
     ['DELETE', '/api/v1/me'],
-    ['DELETE', '/api/v1/auth/token'],
+    ['DELETE', '/api/v1/auth/tokens/current'],
     ['GET', '/api/v1/me/companies'],
     ['PUT', '/api/v1/me/companies/1'],
     ['DELETE', '/api/v1/me/companies/1'],
 ]);
+
+it('answers 404 problem details on the auth paths of before the rename', function (string $method, string $uri): void {
+    assertProblem(json($method, $uri, ['phone' => '+5511912345678']), 404, 'not_found');
+})->with([
+    ['POST', '/api/v1/auth/code'],
+    ['POST', '/api/v1/auth/token'],
+    ['DELETE', '/api/v1/auth/token'],
+]);
+
+it('creates a code with the same empty answer whether the phone has an account or not', function (): void {
+    tokenFor('+5511912345678');
+
+    foreach (['+5511912345678', '+5511987654321'] as $phone) {
+        postJson('/api/v1/auth/codes', ['phone' => $phone])->assertCreated()
+            ->assertNoContent(201)
+            ->assertHeaderMissing('Location');
+    }
+});
 
 it('does not open the API to a staff member signed in to the back office', function (): void {
     $owner = User::factory()->withRole(Role::Owner)->create(['company_id' => CompanyRecord::factory()->create()->id]);

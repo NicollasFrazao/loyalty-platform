@@ -12,7 +12,7 @@
     }
   ],
   "paths": {
-    "/auth/code": {
+    "/auth/codes": {
       "post": {
         "operationId": "requestCode",
         "tags": [
@@ -26,13 +26,21 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CodeRequest"
+              },
+              "examples": {
+                "phone": {
+                  "summary": "A Brazilian mobile number",
+                  "value": {
+                    "phone": "+5511912345678"
+                  }
+                }
               }
             }
           }
         },
         "responses": {
-          "202": {
-            "description": "The code was sent.",
+          "201": {
+            "description": "The code was created and sent. The answer has no body and no `Location`, whether the phone has an account or not: a code is never read back ([ADR 0005](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0005-rest-conventions-in-the-customer-api.md)).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"
@@ -63,7 +71,7 @@
         }
       }
     },
-    "/auth/token": {
+    "/auth/tokens": {
       "post": {
         "operationId": "openSession",
         "tags": [
@@ -77,6 +85,16 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/TokenRequest"
+              },
+              "examples": {
+                "code": {
+                  "summary": "The code the phone received",
+                  "value": {
+                    "phone": "+5511912345678",
+                    "code": "482913",
+                    "device": "Pixel 9"
+                  }
+                }
               }
             }
           }
@@ -88,10 +106,28 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Token"
+                },
+                "examples": {
+                  "session": {
+                    "summary": "A new session",
+                    "value": {
+                      "token": "loyalty_1|q8Zb3TnYv0aXc2Wd7Le4Rf9Hs5Ku1Mj6Np0Bo3Gi",
+                      "token_type": "Bearer"
+                    }
+                  }
                 }
               }
             },
             "headers": {
+              "Location": {
+                "description": "`auth/tokens/current`: the token, once the client signs its requests with it.",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "example": "http://localhost:8000/api/v1/auth/tokens/current"
+              },
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"
               },
@@ -119,7 +155,9 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      },
+      }
+    },
+    "/auth/tokens/current": {
       "delete": {
         "operationId": "closeSession",
         "tags": [
@@ -698,7 +736,7 @@
       "bearer": {
         "type": "http",
         "scheme": "bearer",
-        "description": "The token `POST /auth/token` returned. It lives sixty days."
+        "description": "The token `POST /auth/tokens` returned. It lives sixty days."
       }
     },
     "headers": {

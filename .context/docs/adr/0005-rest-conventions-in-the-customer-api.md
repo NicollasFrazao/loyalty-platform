@@ -67,6 +67,13 @@ production yet.
   (JSON Schema 2020-12, the dialect of OpenAPI 3.1), as a development dependency behind a small test
   helper in `tests/Support/` that finds the operation and status, resolves `$ref`s and checks the body
   and the required headers. Every response of the API feature tests goes through it.
+- **The sign-in resources are `auth/codes` and `auth/tokens`.** `POST /auth/codes` answers `201`
+  with **no body and no `Location`**, an exception to the guide's "201 with `Location` and the
+  resource": a code is secret and never read back, so it has no URL, and any body about it could
+  tell whether the phone has an account. `POST /auth/tokens` answers `201` with the token and
+  `Location: …/auth/tokens/current`, the token once the client signs with it, which
+  `DELETE /auth/tokens/current` revokes. The old paths (`auth/code`, `auth/token`) answer `404`,
+  with no redirect or alias.
 - **The API stays at `/v1`** through these breaking changes (renamed routes, the error body,
   merge-patch): no client is in production, so a `/v2` would only carry a dead `/v1`.
 
