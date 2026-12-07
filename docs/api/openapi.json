@@ -120,13 +120,7 @@
             },
             "headers": {
               "Location": {
-                "description": "`auth/tokens/current`: the token, once the client signs its requests with it.",
-                "required": true,
-                "schema": {
-                  "type": "string",
-                  "format": "uri"
-                },
-                "example": "http://localhost:8000/api/v1/auth/tokens/current"
+                "$ref": "#/components/headers/TokenLocation"
               },
               "X-Request-Id": {
                 "$ref": "#/components/headers/X-Request-Id"
@@ -740,6 +734,15 @@
       }
     },
     "headers": {
+      "TokenLocation": {
+        "description": "`auth/tokens/current`: the token, once the client signs its requests with it.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        },
+        "example": "http://localhost:8000/api/v1/auth/tokens/current"
+      },
       "X-Request-Id": {
         "description": "The request's id: the client's own when it sent a well-formed one (printable ASCII, no spaces, at most 128 characters), a UUIDv7 otherwise. Problem details repeat it as `request_id`.",
         "required": true,
