@@ -3,7 +3,7 @@
   "info": {
     "title": "Loyalty Platform customer API",
     "version": "1.0.0",
-    "description": "The API of the customer app (L2). A customer signs up and in with a one-time code sent to their phone and then signs every request with the bearer token it returns. No route names a customer: each acts on the signed-in customer's own account."
+    "description": "The API of the customer app (L2, and check-ins and levels from L3). A customer signs up and in with a one-time code sent to their phone and then signs every request with the bearer token it returns. No route names a customer: each acts on the signed-in customer's own account."
   },
   "servers": [
     {
@@ -493,6 +493,144 @@
           }
         }
       }
+    },
+    "/me/companies/{company}/check-ins": {
+      "parameters": [
+        {
+          "name": "company",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "post": {
+        "operationId": "checkIn",
+        "tags": [
+          "Check-ins"
+        ],
+        "summary": "Check in at a company",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Records that the customer is at a company they follow, which is active and takes check-ins. The company's rules decide: a check-in within its cooldown (twelve hours unless it set another) is refused, a company with a geofence accepts one only with a location inside it, and a company whose staff confirm check-ins gets it pending. A confirmed check-in counts towards the customer's level at once.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The check-in, confirmed or pending.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckIn"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "description": "The company does not take check-ins, or the customer does not follow it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No active company has the id."
+          },
+          "409": {
+            "description": "The customer checked in here within the company's cooldown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInTooSoon"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The location is malformed, or the company has a geofence and the location is missing or outside it; `errors` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/companies/{company}/level": {
+      "parameters": [
+        {
+          "name": "company",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "operationId": "showLevel",
+        "tags": [
+          "Check-ins"
+        ],
+        "summary": "The customer's level and cashback at a company",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "The customer's progress at a company they follow, the level it reaches with the thresholds the company has now, and the cashback that level sets.",
+        "responses": {
+          "200": {
+            "description": "The level.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LevelStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "description": "The company does not take check-ins, or the customer does not follow it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No active company has the id."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -948,6 +1086,143 @@
           }
         }
       },
+      "CheckInRequest": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Where the phone is; a company with a geofence refuses a check-in without it.",
+            "required": [
+              "latitude",
+              "longitude"
+            ],
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "CheckIn": {
+        "type": "object",
+        "required": [
+          "id",
+          "company_id",
+          "status",
+          "checked_in_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "company_id": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "pending"
+            ],
+            "description": "`pending` until a staff member of a company that confirms check-ins answers it; only a confirmed check-in counts."
+          },
+          "checked_in_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CheckInTooSoon": {
+        "type": "object",
+        "required": [
+          "message",
+          "allowed_from"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "allowed_from": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the company accepts the customer's next check-in."
+          }
+        }
+      },
+      "LevelStatus": {
+        "type": "object",
+        "required": [
+          "company_id",
+          "basis",
+          "check_ins",
+          "spent_cents",
+          "level",
+          "cashback_basis_points"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "integer"
+          },
+          "basis": {
+            "enum": [
+              "check_ins",
+              "spend"
+            ],
+            "description": "What the company's thresholds count: confirmed check-ins, or cents spent."
+          },
+          "check_ins": {
+            "type": "integer",
+            "description": "Confirmed check-ins at the company."
+          },
+          "spent_cents": {
+            "type": "integer"
+          },
+          "level": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Null below every level.",
+            "required": [
+              "name",
+              "threshold",
+              "cashback_basis_points"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "threshold": {
+                "type": "integer",
+                "description": "In the unit of `basis`."
+              },
+              "cashback_basis_points": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000,
+                "description": "Hundredths of a percent: 250 is 2.5%."
+              }
+            }
+          },
+          "cashback_basis_points": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "The cashback the level sets, in hundredths of a percent; 0 below every level."
+          }
+        }
+      },
       "Problem": {
         "type": "object",
         "description": "A problem details document (RFC 9457), `application/problem+json`. Clients switch on `code`; `type` is the same identifier as a URI.",
@@ -1064,6 +1339,38 @@
             }
           }
         ]
+      },
+      "Message": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "required": [
+          "message",
+          "errors"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
       }
     }
   }

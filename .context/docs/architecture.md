@@ -97,17 +97,18 @@ for identifiers, money and the `DomainError` base).
   `FollowCompanies`, `DeleteAccount`.
 - `app/Application/CheckIn/` — `RecordCheckIn` (through the `CheckInGate`), `ReviewCheckIns`,
   `ConfigureLoyaltyRules`, `ShowLevel` (a `LevelStatus`), and `LevelProgression`, which moves a
-  standing, recalculates the level and publishes the events. Their storage adapters and routes are
-  TD-07.
+  standing, recalculates the level and publishes the events.
 - `app/Infrastructure/` — `Persistence/EloquentCompanyRepository` and `EloquentStaffRepository`
   (with `CompanyRows` and `StaffRows`), `Tenancy/FrameworkPasswordHasher`;
   `Persistence/EloquentCustomerRepository` (with `CustomerRows`), `EloquentCodeChallenges` and
-  `EloquentFollowing`; `Customer/HmacOneTimeCodes`, `LogOtpSender` (the development double of an
+  `EloquentFollowing`; `Persistence/EloquentCheckIns`, `EloquentStandings` and
+  `EloquentLoyaltyRules` (with `CheckInRows`, `CheckInRulesRows` and `LevelRows`); `Customer/HmacOneTimeCodes`, `LogOtpSender` (the development double of an
   SMS gateway) and `SanctumAccessTokens`; `Shared/SystemClock` and `Shared/LaravelDomainEvents` (domain events through
   Laravel's dispatcher).
 - `app/Http/` — the back office (`Controllers/BackOffice/`: sign-in, modules, staff) and the
   `module:<name>` middleware (`Middleware/EnsureModuleEnabled`); the customer API
-  (`Controllers/Api/`, `Requests/Api/`, `Resources/CustomerJson`), described in
+  (`Controllers/Api/`, `Requests/Api/`, `Resources/CustomerJson` and `Resources/CheckInJson`; the
+  check-in and level routes turn the gate's refusals into 404 and 403 through `CheckInRefusal`), described in
   [`docs/api/openapi.json`](/docs/api/openapi.json). The API's foundation
   ([ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md)): `Problems/` renders every error
   under `api/*` as problem details (`Problem`, its fixed `ProblemCode`s, `ProblemResponse`, and
@@ -125,7 +126,8 @@ for identifiers, money and the `DomainError` base).
   builds the `ActingStaff` from the session; `CustomerServiceProvider` binds the customers' storage
   and the clock, `OneTimeCodeServiceProvider` the codes and their sender, and
   `CustomerApiServiceProvider` the tokens and the `CustomerId` of the request's token;
-  `DomainEventServiceProvider` binds the domain events to Laravel's dispatcher.
+  `DomainEventServiceProvider` binds the domain events to Laravel's dispatcher, and
+  `CheckInServiceProvider` the storage of check-ins, standings and loyalty rules.
 - `routes/web.php` — the welcome page and the back office (`/back-office`, no route names a company);
   `/up` is Laravel's health route, used by the container's health check.
 - `routes/api.php` — the customer API under `/api/v1` (no route names a customer): `auth/code`,

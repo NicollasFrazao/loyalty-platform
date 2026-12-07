@@ -6,10 +6,12 @@ namespace App\Application\CheckIn;
 
 use App\Domain\CheckIn\CashbackRate;
 use App\Domain\CheckIn\Level;
+use App\Domain\CheckIn\LevelBasis;
 use App\Domain\CheckIn\Standing;
 
 /**
- * Where a customer stands at a company: their progress, their level and the cashback it sets.
+ * Where a customer stands at a company: their progress, what the company's thresholds count, their
+ * level and the cashback it sets.
  */
 final readonly class LevelStatus
 {
@@ -18,6 +20,7 @@ final readonly class LevelStatus
      */
     public function __construct(
         public Standing $standing,
+        public LevelBasis $basis,
         public ?Level $level,
         public CashbackRate $cashback,
     ) {}
