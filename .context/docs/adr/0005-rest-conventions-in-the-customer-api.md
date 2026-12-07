@@ -77,6 +77,31 @@ production yet.
 - **The API stays at `/v1`** through these breaking changes (renamed routes, the error body,
   merge-patch): no client is in production, so a `/v2` would only carry a dead `/v1`.
 
+### Exceptions that remain
+
+The audit that closed [#45](https://github.com/NicollasFrazao/loyalty-platform/issues/45)
+([#51](https://github.com/NicollasFrazao/loyalty-platform/issues/51), 2026-12-07) walked
+`routes/api.php` and `docs/api/openapi.json` against the guide. Everything else conforms; these
+departures stay, each for the reason given. Those with a `TD-` id are gaps meant to close, tracked in
+[tech-debt.md](../tech-debt.md); the others are kept on purpose.
+
+| Rule of the guide | What the API does | Why |
+| --- | --- | --- |
+| Ids are opaque strings | `id`, `company_id` and the path parameter `{company}` are integers | They are the table's keys and the domain's identifiers are integers; making them strings is a breaking change of every body for no client yet. TD-13 |
+| Money is `{ amount, currency }` in minor units | `GET …/level` answers `spent_cents`, an integer with no currency | A company's spend is counted in its one currency and the domain's `Money` has no currency yet; the wallet (L4, #5) brings one. TD-13 |
+| Requests are strict: an unknown property is a `422` | Unknown properties are ignored, except inside `location` of a check-in | Laravel's form requests validate the fields they name only. TD-14 |
+| A body that cannot be read is a `400` | A `Content-Type: application/json` body that is not valid JSON is read as an empty object, so it answers `422` for the missing fields, or is accepted where no field is required (a check-in) | Laravel parses the body before any middleware can see it fail. TD-14 |
+| `POST` that creates answers `201` with `Location` | `POST /auth/codes` answers `201` with no body and no `Location` | Recorded above: a code is secret and has no URL |
+| `POST` that creates answers `201` with `Location`, and accepts `Idempotency-Key` | `POST …/check-ins` answers `201` without `Location`, and no `POST` accepts `Idempotency-Key` | There is no `GET` of one check-in to point at. A repeated check-in is refused by the cooldown (`409`) under a row lock, a repeated code costs one of the phone's three codes, and a repeated token request finds its code used; no duplicate is costly yet. TD-09 |
+| `PUT` answers `200` or `201` with the resource | `PUT /me/companies/{company}` answers `204` | Following a company has no representation of its own: the company is read through `GET /me/companies` |
+| `DELETE` of an unknown id is `404` | `DELETE /me/companies/{company}` answers `204` for a company the customer does not follow | The customer asks for a state, "not following"; it holds either way, and the answer does not tell which companies exist |
+| A single resource carries an `ETag`; `PUT`, `PATCH`, `DELETE` honour `If-Match` | Only `/me` has an `ETag`; `GET …/level` has none, and `If-Match` is ignored on every `PUT` and `DELETE` | The follow and the token have no representation to tag; deleting the account erases whatever version it had; the level is computed on every read and cannot be changed, so a conditional `GET` saves only bytes. TD-15 for the level |
+| The OpenAPI document is served at `/api/v1/openapi.json` and the gate lints it | It is a file of the repository only; the gate checks it through `OpenApiTest` and the response validator, with no OpenAPI linter | No client fetches it yet. TD-16 |
+| Operational routes are outside `/v1` | `/up` | Conforms: Laravel's health route, outside `/v1` and outside the contract, used by the container's health check |
+
+A new route that departs from the guide adds its row here, and links this record from its OpenAPI
+description, in the pull request that adds it.
+
 ## Alternatives considered
 
 - **Keeping Laravel's `{ message, errors }`.** It has no stable code to switch on and differs from
@@ -98,5 +123,5 @@ production yet.
 - Every route of the API must be described with its errors, headers and examples, or the response
   validator fails the build.
 - Writing `/me` costs a read first (the `If-Match` check), and a client must `GET` before it patches.
-- The changes land in the sub-issues of [#45](https://github.com/NicollasFrazao/loyalty-platform/issues/45);
-  until they do, the API answers as [ADR 0003](0003-customers.md) describes.
+- The changes landed in the sub-issues of [#45](https://github.com/NicollasFrazao/loyalty-platform/issues/45)
+  (#47 to #51); where the API still departs from the guide is the table "Exceptions that remain".

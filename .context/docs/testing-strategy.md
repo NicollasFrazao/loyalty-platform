@@ -80,6 +80,17 @@ Unit tests never touch the database, so `tests/Unit/` runs without the stack.
   guessed (a one-time code is taken from `RecordingOtpSender`). A feature test starts from a clean
   database (`RefreshDatabase`) and sends mail to the array driver only. The suite has no slow or property-based tests today; one that is
   added sets its timeout, or its number of runs and its seed, so a failure reproduces.
+- **The API's responses are checked against the contract without asking.** Every response a
+  feature test gets from `/api/v1/…` goes through `tests/Support/OpenApi/ResponseValidator`, called
+  by `Tests\TestCase::createTestResponse()`: it finds the route's operation and the status in
+  `docs/api/openapi.json`, resolves the `$ref`s, validates the body against the schema of its media
+  type with `opis/json-schema` (JSON Schema 2020-12, the dialect of OpenAPI 3.1), and checks that
+  each header the document marks `required` is there and matches its schema
+  ([ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md)). A test of a new route or a new
+  status therefore fails until the document describes it; fix the document, never the helper. A
+  header a response documents is a `$ref` to `components/headers`, or the helper refuses it; a
+  response documented without `content` must have an empty body; and a route that does not exist
+  must answer a `Problem`.
 - Literal numbers and strings are fine in tests: they are the readable form of a case. Tests are
   exempt from the magic-number check, not from PHPStan or PHP_CodeSniffer.
 

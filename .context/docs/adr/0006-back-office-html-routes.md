@@ -29,6 +29,21 @@ and `logout`.
   in the session. The guide asks only that the form come back with its messages, and a `302` after a
   `POST` is followed with a `GET` by every browser.
 
+### Exceptions that remain
+
+The audit that closed [#45](https://github.com/NicollasFrazao/loyalty-platform/issues/45)
+([#51](https://github.com/NicollasFrazao/loyalty-platform/issues/51), 2026-12-07) walked
+`routes/web.php` against the guide's "HTML routes". The staff routes (`GET` and `POST /back-office/staff`,
+`DELETE /back-office/staff/{member}`) and `PUT /back-office/modules/{module}` conform; besides the
+session routes and the `302` above, one departure stays:
+
+| Rule of the guide | What the back office does | Why |
+| --- | --- | --- |
+| Pages follow the resource naming (`index` of a collection at its own path) | `GET /back-office` lists the company's modules, which `PUT /back-office/modules/{module}` switches; there is no `GET /back-office/modules` | `/back-office` is the home a staff member lands on after signing in (`redirectUsersTo`), and the modules are what it shows today. When the home gains more than the modules (L8, #9), the list moves to `GET /back-office/modules` |
+
+The `302` of a failed validation is listed in [tech-debt.md](../tech-debt.md) as TD-12, so it is
+revisited with the rest of the back office in L8.
+
 ## Alternatives considered
 
 - **A session resource** (`GET /back-office/session/create`, `POST /back-office/session`,
