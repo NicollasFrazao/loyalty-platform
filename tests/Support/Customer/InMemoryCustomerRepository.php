@@ -10,6 +10,7 @@ use App\Domain\Customer\CustomerNotFound;
 use App\Domain\Customer\CustomerProfile;
 use App\Domain\Customer\CustomerRepository;
 use App\Domain\Customer\PhoneNumber;
+use App\Domain\Shared\InvalidIdentifier;
 use DateTimeImmutable;
 
 /**
@@ -45,6 +46,8 @@ final class InMemoryCustomerRepository implements CustomerRepository
 
     /**
      * Adds a customer with an empty profile.
+     *
+     * @throws InvalidIdentifier when the next id is not positive, which it never is.
      */
     public function register(PhoneNumber $phone, DateTimeImmutable $verifiedAt): CustomerId
     {

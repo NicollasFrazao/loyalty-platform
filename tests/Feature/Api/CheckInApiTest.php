@@ -8,11 +8,13 @@ use App\Domain\CheckIn\CheckInRules;
 use App\Domain\CheckIn\Confirmation;
 use App\Domain\CheckIn\Coordinates;
 use App\Domain\CheckIn\Geofence;
+use App\Domain\CheckIn\InvalidCheckInRules;
 use App\Domain\CheckIn\Level;
 use App\Domain\CheckIn\LevelBasis;
 use App\Domain\CheckIn\LevelReached;
 use App\Domain\CheckIn\Levels;
 use App\Domain\CheckIn\LoyaltyRules;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Shared\Name;
 use App\Domain\Tenancy\CompanyId;
 use App\Domain\Tenancy\CompanyStatus;
@@ -72,6 +74,9 @@ function signedInCustomer(CompanyRecord ...$follows): CustomerRecord
 
 /**
  * The company's rules and levels, as its owner would set them.
+ *
+ * @throws InvalidIdentifier when the company has no stored id.
+ * @throws InvalidCheckInRules when the default levels are refused, which they never are.
  */
 function loyaltyRulesOf(CompanyRecord $company, CheckInRules $rules, ?Levels $levels = null): void
 {

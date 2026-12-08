@@ -12,8 +12,12 @@ use App\Application\CheckIn\ReviewCheckIns;
 use App\Application\CheckIn\ShowLevel;
 use App\Domain\CheckIn\LevelCalculator;
 use App\Domain\Customer\CustomerId;
+use App\Domain\Shared\InvalidIdentifier;
+use App\Domain\Shared\InvalidName;
 use App\Domain\Tenancy\CompanyId;
+use App\Domain\Tenancy\CompanyNotFound;
 use App\Domain\Tenancy\Module;
+use App\Domain\Tenancy\ModuleNotInPlan;
 use Tests\Support\Customer\CustomerKit;
 
 /**
@@ -49,6 +53,11 @@ final readonly class CheckInKit
 
     /**
      * Starts with no check-in and the default rules.
+     *
+     * @throws InvalidIdentifier when a fixed id is refused, which none is.
+     * @throws CompanyNotFound when a fixed company is missing from the tenancy kit, which none is.
+     * @throws ModuleNotInPlan when a plan of the tenancy kit lacks the check-in module, which none does.
+     * @throws InvalidName when a fixed name of the tenancy kit is refused, which none is.
      */
     public function __construct()
     {

@@ -10,6 +10,12 @@ use App\Application\Customer\FollowCompanies;
 use App\Application\Customer\ManageProfile;
 use App\Application\Customer\RequestCode;
 use App\Application\Customer\VerifyCode;
+use App\Domain\Customer\CodeRefused;
+use App\Domain\Customer\InvalidCustomerData;
+use App\Domain\Customer\TooManyCodes;
+use App\Domain\Shared\InvalidIdentifier;
+use App\Domain\Shared\InvalidName;
+use App\Domain\Tenancy\ModuleNotInPlan;
 use App\Infrastructure\Customer\HmacOneTimeCodes;
 use Tests\Support\Tenancy\TenancyKit;
 
@@ -56,6 +62,10 @@ final readonly class CustomerKit
 
     /**
      * Starts with no customer.
+     *
+     * @throws InvalidIdentifier when a fixed id of the tenancy kit is refused, which none is.
+     * @throws InvalidName when a fixed name of the tenancy kit is refused, which none is.
+     * @throws ModuleNotInPlan when a plan of the tenancy kit lacks a module, which none is given.
      */
     public function __construct()
     {
@@ -118,6 +128,10 @@ final readonly class CustomerKit
 
     /**
      * Signs the phone up with the code it receives, and returns its token.
+     *
+     * @throws InvalidCustomerData when the phone is refused.
+     * @throws TooManyCodes when the phone asked for too many codes.
+     * @throws CodeRefused when the code it received is refused.
      */
     public function signUp(string $phone): string
     {

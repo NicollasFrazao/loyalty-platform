@@ -31,7 +31,16 @@
     <rule ref="rulesets/design.xml/EvalExpression"/>
     <rule ref="rulesets/design.xml/GotoStatement"/>
     <rule ref="rulesets/design.xml/DevelopmentCodeFragment"/>
-    <rule ref="rulesets/design.xml/CouplingBetweenObjects"/>
+    <!--
+        PDepend counts every class a doc comment names, and the checked exceptions of
+        phpstan.neon.dist make each method name every domain error it lets escape in a @throws tag.
+        A tag is not a dependency of the code, so the limit is 15 instead of the default 13.
+    -->
+    <rule ref="rulesets/design.xml/CouplingBetweenObjects">
+        <properties>
+            <property name="maximum" value="15"/>
+        </properties>
+    </rule>
     <rule ref="rulesets/design.xml/DepthOfInheritance"/>
     <rule ref="rulesets/design.xml/EmptyCatchBlock"/>
     <rule ref="rulesets/cleancode.xml/BooleanArgumentFlag"/>

@@ -21,6 +21,15 @@ parameters:
     reportAnyTypeWideningInVarTag: true
     reportUnmatchedIgnoredErrors: true
 
+    # The exceptions the application defines are checked: a method that throws one, or lets one
+    # escape, declares it with @throws, and a @throws names nothing the method cannot throw.
+    exceptions:
+        checkedExceptionRegexes:
+            - '#^App\\#'
+        check:
+            missingCheckedExceptionInThrows: true
+            tooWideThrowType: true
+
     ignoreErrors:
         # Larastan describes every Query\Builder method an Eloquent builder forwards (orderBy,
         # whereIn, count, delete...) as static: Larastan\Reflection\EloquentBuilderMethodReflection::

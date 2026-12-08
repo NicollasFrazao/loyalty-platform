@@ -11,6 +11,7 @@ use App\Domain\CheckIn\CheckIns;
 use App\Domain\CheckIn\CheckInStatus;
 use App\Domain\CheckIn\Visit;
 use App\Domain\Customer\CustomerId;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 
 /**
@@ -27,6 +28,8 @@ final class InMemoryCheckIns implements CheckIns
 
     /**
      * Numbers and keeps the check-in.
+     *
+     * @throws InvalidIdentifier when the next id is not positive, which it never is.
      */
     public function add(Visit $visit, CheckInStatus $status): CheckIn
     {

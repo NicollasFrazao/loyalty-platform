@@ -6,14 +6,21 @@ namespace Tests\Support\Tenancy;
 
 use App\Application\Tenancy\ActingStaff;
 use App\Application\Tenancy\IdentifyStaff;
+use App\Domain\Shared\InvalidIdentifier;
+use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Name;
 use App\Domain\Tenancy\Company;
 use App\Domain\Tenancy\CompanyId;
+use App\Domain\Tenancy\CompanyNotFound;
 use App\Domain\Tenancy\CompanyStatus;
+use App\Domain\Tenancy\EmailTaken;
 use App\Domain\Tenancy\HashedPassword;
+use App\Domain\Tenancy\InvalidStaffData;
+use App\Domain\Tenancy\ModuleNotInPlan;
 use App\Domain\Tenancy\NewStaffMember;
 use App\Domain\Tenancy\Plan;
 use App\Domain\Tenancy\Role;
+use App\Domain\Tenancy\StaffMemberNotFound;
 use App\Domain\Tenancy\StaffProfile;
 use App\Domain\Tenancy\Subscription;
 
@@ -40,6 +47,10 @@ final readonly class TenancyKit
 
     /**
      * Starts with the two companies and no staff.
+     *
+     * @throws InvalidIdentifier when a fixed id is refused, which none is.
+     * @throws InvalidName when a fixed name is refused, which none is.
+     * @throws ModuleNotInPlan when a plan lacks a module, which none is given.
      */
     public function __construct()
     {
@@ -53,6 +64,12 @@ final readonly class TenancyKit
 
     /**
      * Adds a staff member (password "correct horse") to the company and acts as them.
+     *
+     * @throws EmailTaken when someone already signs in with the email.
+     * @throws InvalidIdentifier when the company id is not positive.
+     * @throws InvalidStaffData when the email is refused.
+     * @throws CompanyNotFound when no company has the id.
+     * @throws StaffMemberNotFound when the member just added is missing, which it never is.
      */
     public function actAs(int $company, Role $role, string $email): ActingStaff
     {

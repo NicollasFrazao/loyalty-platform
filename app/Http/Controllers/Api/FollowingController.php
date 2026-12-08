@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Application\Customer\FollowCompanies;
 use App\Domain\Customer\CustomerId;
 use App\Domain\Customer\InvalidCursor;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 use App\Domain\Tenancy\CompanyNotFound;
 use App\Domain\Tenancy\CompanySuspended;
@@ -33,6 +34,7 @@ final readonly class FollowingController
      * page in `next_cursor` and in a `Link` header; the last page has a null `next_cursor`.
      *
      * @throws ValidationException when `limit` or `cursor` is refused.
+     * @throws CompanyNotFound when a followed company is gone, which the foreign keys prevent.
      */
     public function index(FollowedCompaniesRequest $request, CustomerId $customer): JsonResponse
     {
@@ -59,6 +61,7 @@ final readonly class FollowingController
      * Follows the company; following it again changes nothing.
      *
      * @throws NotFoundHttpException when no active company has the id.
+     * @throws InvalidIdentifier when the company id in the path is not positive.
      */
     public function update(CustomerId $customer, int $company): Response
     {
@@ -73,6 +76,8 @@ final readonly class FollowingController
 
     /**
      * Stops following the company.
+     *
+     * @throws InvalidIdentifier when the company id in the path is not positive.
      */
     public function destroy(CustomerId $customer, int $company): Response
     {

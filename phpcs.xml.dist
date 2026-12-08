@@ -74,10 +74,25 @@
             <property name="linesCountBetweenDifferentAnnotationsTypes" value="1"/>
             <property name="annotationsGroups" type="array">
                 <element value="@template,@template-covariant,@extends,@implements,@use"/>
+                <element value="@property,@property-read,@property-write,@method"/>
                 <!-- @param and @return share a group, as in Pint's phpdoc_separation. -->
                 <element value="@var,@param,@return"/>
                 <element value="@throws"/>
-                <element value="@see,@example"/>
+                <element value="@see,@example,@deprecated"/>
+            </property>
+        </properties>
+    </rule>
+    <!-- Git and the LICENSE file say who wrote the code, under which licence and in which version. -->
+    <rule ref="SlevomatCodingStandard.Commenting.ForbiddenAnnotations">
+        <properties>
+            <property name="forbiddenAnnotations" type="array">
+                <element value="@author"/>
+                <element value="@category"/>
+                <element value="@copyright"/>
+                <element value="@license"/>
+                <element value="@package"/>
+                <element value="@subpackage"/>
+                <element value="@version"/>
             </property>
         </properties>
     </rule>
@@ -85,7 +100,10 @@
     <rule ref="SlevomatCodingStandard.Commenting.UselessInheritDocComment"/>
     <rule ref="SlevomatCodingStandard.Commenting.DeprecatedAnnotationDeclaration"/>
 
-    <!-- Comments say why: no commented-out code, and deferred work names its issue (TodoWithIssue). -->
+    <!--
+        Comments say why: no commented-out code. The local sniffs: a doc comment's summary is a
+        sentence (SummarySentence), and deferred work names its issue (TodoWithIssue).
+    -->
     <rule ref="Squiz.PHP.CommentedOutCode">
         <properties>
             <property name="maxPercentage" value="40"/>

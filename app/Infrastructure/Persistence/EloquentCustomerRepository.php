@@ -10,6 +10,7 @@ use App\Domain\Customer\CustomerNotFound;
 use App\Domain\Customer\CustomerProfile;
 use App\Domain\Customer\CustomerRepository;
 use App\Domain\Customer\PhoneNumber;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Infrastructure\Persistence\Eloquent\CustomerRecord;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,8 @@ final readonly class EloquentCustomerRepository implements CustomerRepository
 {
     /**
      * The customer who signs in with the phone, if any.
+     *
+     * @throws InvalidIdentifier when the row's key is not positive, which no row's is.
      */
     public function findByPhone(PhoneNumber $phone): ?CustomerId
     {
@@ -36,6 +39,7 @@ final readonly class EloquentCustomerRepository implements CustomerRepository
      *
      * @throws UniqueConstraintViolationException when the phone is taken and still not found, which
      *                                            no request does.
+     * @throws InvalidIdentifier when the row's key is not positive, which no row's is.
      */
     public function register(PhoneNumber $phone, DateTimeImmutable $verifiedAt): CustomerId
     {
@@ -55,6 +59,7 @@ final readonly class EloquentCustomerRepository implements CustomerRepository
      * Loads one customer.
      *
      * @throws CustomerNotFound when no customer has the id, or the account was deleted.
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
     public function get(CustomerId $id): Customer
     {

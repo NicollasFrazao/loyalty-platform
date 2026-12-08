@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Customer\InvalidCustomerData;
 use App\Domain\Customer\OtpSender;
 use App\Domain\Tenancy\Role;
 use App\Infrastructure\Persistence\Eloquent\CompanyRecord;
@@ -39,6 +40,8 @@ beforeEach(function (): void {
 
 /**
  * The code the phone received last.
+ *
+ * @throws InvalidCustomerData when the phone is refused.
  */
 function codeSentTo(string $phone): string
 {
@@ -49,6 +52,8 @@ function codeSentTo(string $phone): string
  * Asks for a code and opens a session with it.
  *
  * @return TestResponse<Response>
+ *
+ * @throws InvalidCustomerData when the phone is refused.
  */
 function signUpByPhone(string $phone): TestResponse
 {
@@ -75,6 +80,7 @@ function tokenOf(TestResponse $response): string
  * Signs the phone up, or in, and returns the session's token.
  *
  * @throws UnexpectedValueException when the answer carries no token.
+ * @throws InvalidCustomerData when the phone is refused.
  */
 function tokenFor(string $phone): string
 {

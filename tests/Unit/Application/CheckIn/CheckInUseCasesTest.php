@@ -16,12 +16,14 @@ use App\Domain\CheckIn\CompanyNotFollowed;
 use App\Domain\CheckIn\Confirmation;
 use App\Domain\CheckIn\Coordinates;
 use App\Domain\CheckIn\Geofence;
+use App\Domain\CheckIn\InvalidCheckInRules;
 use App\Domain\CheckIn\Level;
 use App\Domain\CheckIn\LevelBasis;
 use App\Domain\CheckIn\LevelReached;
 use App\Domain\CheckIn\Levels;
 use App\Domain\CheckIn\OutsideGeofence;
 use App\Domain\Customer\CustomerId;
+use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Money;
 use App\Domain\Shared\Name;
 use App\Domain\Tenancy\Company;
@@ -37,6 +39,9 @@ use Tests\Support\CheckIn\CheckInKit;
 
 /**
  * Bronze from 1 check-in (1%), Silver from 3 (2.5%), Gold from 5 (5%).
+ *
+ * @throws InvalidCheckInRules when the levels are refused, which these never are.
+ * @throws InvalidName when a name is refused, which none is.
  */
 function ladder(): Levels
 {

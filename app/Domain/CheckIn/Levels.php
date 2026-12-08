@@ -42,6 +42,8 @@ final readonly class Levels
 
     /**
      * The levels of a company that has not set any.
+     *
+     * @throws InvalidCheckInRules when the constructor refuses an empty list, which it never does.
      */
     public static function none(): self
     {

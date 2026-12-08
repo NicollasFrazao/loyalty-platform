@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Customer;
 
+use App\Domain\Customer\InvalidCustomerData;
 use App\Domain\Customer\OtpSender;
 use App\Domain\Customer\PhoneNumber;
 use LogicException;
@@ -33,6 +34,7 @@ final class RecordingOtpSender implements OtpSender
      * The last code the phone received, the phone typed in any form.
      *
      * @throws LogicException when it received none.
+     * @throws InvalidCustomerData when the phone is refused.
      */
     public function codeFor(string $phone): string
     {

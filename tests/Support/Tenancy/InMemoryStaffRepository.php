@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Tenancy;
 
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 use App\Domain\Tenancy\EmailAddress;
 use App\Domain\Tenancy\EmailTaken;
@@ -64,6 +65,7 @@ final class InMemoryStaffRepository implements StaffRepository
      * Adds the staff member under the next id.
      *
      * @throws EmailTaken when someone signs in with the address.
+     * @throws InvalidIdentifier when the next id is not positive, which it never is.
      */
     public function add(NewStaffMember $member): StaffMemberId
     {

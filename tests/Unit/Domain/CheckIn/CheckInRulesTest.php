@@ -15,10 +15,13 @@ use App\Domain\CheckIn\InvalidCheckInRules;
 use App\Domain\CheckIn\OutsideGeofence;
 use App\Domain\CheckIn\Visit;
 use App\Domain\Customer\CustomerId;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 
 /**
  * Customer 1's visit to company 1 at the moment, from the location given.
+ *
+ * @throws InvalidIdentifier when a fixed id is refused, which none is.
  */
 function visitAt(string $moment, ?Coordinates $location = null): Visit
 {
@@ -27,6 +30,8 @@ function visitAt(string $moment, ?Coordinates $location = null): Visit
 
 /**
  * A confirmed check-in of the visit.
+ *
+ * @throws InvalidIdentifier when the fixed id is refused, which it never is.
  */
 function checkedIn(Visit $visit, CheckInStatus $status = CheckInStatus::Confirmed): CheckIn
 {

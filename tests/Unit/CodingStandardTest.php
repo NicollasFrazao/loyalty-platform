@@ -45,3 +45,15 @@ it('reports a TODO or FIXME without an issue number', function (): void {
 it('accepts markers that name their issue, in comments and doc comments', function (): void {
     expect(sniffErrors('compliant.php'))->toBe([]);
 });
+
+it('reports a doc comment summary without a full stop, on the summary\'s last line', function (): void {
+    expect(sniffErrors('summary-violations.php'))->toBe([
+        '6:Loyalty.Commenting.SummarySentence.MissingFullStop',
+        '12:Loyalty.Commenting.SummarySentence.MissingFullStop',
+        '22:Loyalty.Commenting.SummarySentence.MissingFullStop',
+    ]);
+});
+
+it('accepts summaries that end with a full stop, on one line or over two, and tag-only doc comments', function (): void {
+    expect(sniffErrors('summary-compliant.php'))->toBe([]);
+});

@@ -16,9 +16,9 @@ scaffoldVersion: "2.0.0"
 | --- | --- | --- |
 | `lint` | `lint:pint` + `lint:phpcs` | |
 | `lint:pint` | `pint --test` | `pint.json` (Laravel preset + `declare_strict_types`, `strict_comparison`, `strict_param`, `void_return`) |
-| `lint:phpcs` | `phpcs` | `phpcs.xml.dist` (PEAR/Generic/Squiz comment sniffs, Slevomat) |
+| `lint:phpcs` | `phpcs` | `phpcs.xml.dist` (PEAR/Generic/Squiz comment sniffs, Slevomat, the local sniffs of `phpcs/Loyalty/`: `Loyalty.Commenting.SummarySentence` and `Loyalty.Commenting.TodoWithIssue`) |
 | `analyse` | the four below | |
-| `analyse:phpstan` | `phpstan analyse` | `phpstan.neon.dist` (Larastan `max`, strict rules, cognitive complexity 15, dead code) |
+| `analyse:phpstan` | `phpstan analyse` | `phpstan.neon.dist` (Larastan `max`, strict rules, cognitive complexity 15, dead code, the application's exceptions checked: a missing or too wide `@throws` fails) |
 | `analyse:phpmd` | `phpmd analyze --ruleset=phpmd.xml app database routes` | `phpmd.xml` (unused code, code size, selected design and clean-code rules) |
 | `analyse:magic-numbers` | `phpmnd app routes --extensions=all` | |
 | `analyse:rector` | `rector process --dry-run` | `rector.php` (PHP 8.4, dead code, code quality, types, privatization, early return) |

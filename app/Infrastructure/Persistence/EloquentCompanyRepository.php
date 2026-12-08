@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence;
 
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\Company;
 use App\Domain\Tenancy\CompanyId;
 use App\Domain\Tenancy\CompanyNotFound;
@@ -29,6 +30,7 @@ final readonly class EloquentCompanyRepository implements CompanyRepository
      *
      * @throws CompanyNotFound when no row has the id.
      * @throws UnexpectedValueException when the row holds a value no form writes.
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
     public function get(CompanyId $id): Company
     {
