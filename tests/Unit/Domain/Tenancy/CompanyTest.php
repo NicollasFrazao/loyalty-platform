@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domain\Shared\InvalidIdentifier;
+use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Name;
 use App\Domain\Tenancy\Company;
 use App\Domain\Tenancy\CompanyId;
@@ -19,6 +21,10 @@ use App\Domain\Tenancy\Subscription;
 
 /**
  * A company on the plan given, active unless said otherwise, with the modules given.
+ *
+ * @throws InvalidIdentifier when the fixed id is refused, which it never is.
+ * @throws InvalidName when the fixed name is refused, which it never is.
+ * @throws ModuleNotInPlan when the plan does not include a module given.
  */
 function company(Plan $plan, CompanyStatus $status = CompanyStatus::Active, Module ...$modules): Company
 {

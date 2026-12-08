@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domain\Shared\InvalidIdentifier;
+use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Name;
 use App\Domain\Tenancy\Company;
 use App\Domain\Tenancy\CompanyId;
@@ -9,6 +11,7 @@ use App\Domain\Tenancy\CompanyNotFound;
 use App\Domain\Tenancy\CompanyRepository;
 use App\Domain\Tenancy\CompanyStatus;
 use App\Domain\Tenancy\Module;
+use App\Domain\Tenancy\ModuleNotInPlan;
 use App\Domain\Tenancy\Plan;
 use App\Domain\Tenancy\Subscription;
 use App\Infrastructure\Persistence\Eloquent\CompanyRecord;
@@ -21,6 +24,10 @@ uses(RefreshDatabase::class);
 
 /**
  * Company 1 of the contract: Corner Bar, on the Growth plan, active, with no module.
+ *
+ * @throws InvalidIdentifier when the fixed id is refused, which it never is.
+ * @throws InvalidName when the fixed name is refused, which it never is.
+ * @throws ModuleNotInPlan when the plan does not include a module, which none is given.
  */
 function cornerBar(): Company
 {

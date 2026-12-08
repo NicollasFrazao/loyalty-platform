@@ -10,6 +10,7 @@ use App\Domain\Customer\CustomerProfile;
 use App\Domain\Customer\Document;
 use App\Domain\Customer\InvalidCustomerData;
 use App\Domain\Customer\PhoneNumber;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Name;
 use App\Infrastructure\Persistence\Eloquent\CustomerRecord;
@@ -26,6 +27,7 @@ final class CustomerRows
      * The customer a row stands for.
      *
      * @throws UnexpectedValueException when the row holds a value no form writes, or no verified phone.
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
     public static function toCustomer(CustomerRecord $record): Customer
     {

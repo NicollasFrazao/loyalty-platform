@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\CheckIn;
 
 use App\Domain\CheckIn\CheckInRules;
+use App\Domain\CheckIn\InvalidCheckInRules;
 use App\Domain\CheckIn\Levels;
 use App\Domain\CheckIn\LoyaltyRules;
 use App\Domain\Tenancy\CompanyId;
@@ -30,6 +31,8 @@ final class InMemoryLoyaltyRules implements LoyaltyRules
 
     /**
      * The company's rules, or the defaults.
+     *
+     * @throws InvalidCheckInRules when the defaults are refused, which they never are.
      */
     public function checkInRulesOf(CompanyId $company): CheckInRules
     {
@@ -38,6 +41,8 @@ final class InMemoryLoyaltyRules implements LoyaltyRules
 
     /**
      * The company's levels, or none.
+     *
+     * @throws InvalidCheckInRules when the empty default is refused, which it never is.
      */
     public function levelsOf(CompanyId $company): Levels
     {

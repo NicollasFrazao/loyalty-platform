@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence;
 
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Name;
 use App\Domain\Tenancy\CompanyId;
@@ -26,6 +27,7 @@ final class StaffRows
      * The staff member a row stands for.
      *
      * @throws UnexpectedValueException when the row holds a value no form writes.
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
     public static function toMember(User $user): StaffMember
     {

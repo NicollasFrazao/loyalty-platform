@@ -93,6 +93,9 @@ Unit tests never touch the database, so `tests/Unit/` runs without the stack.
   must answer a `Problem`.
 - Literal numbers and strings are fine in tests: they are the readable form of a case. Tests are
   exempt from the magic-number check, not from PHPStan or PHP_CodeSniffer.
+- PHPStan checks the application's exceptions in tests too: a named helper function or a method of
+  `tests/Support/` that throws one, or lets one escape, declares it with `@throws ... when ...`,
+  even when its fixed values never trigger it. Pest's closures are not named and need none.
 
 ## What each phase must test
 
@@ -111,7 +114,8 @@ Unit tests never touch the database, so `tests/Unit/` runs without the stack.
 ## Today
 
 The welcome page and the health route, the `context:*` commands and their classes, the local
-PHP_CodeSniffer sniff on its fixtures, and L1's tenancy:
+PHP_CodeSniffer sniffs on their fixtures (`tests/Unit/CodingStandardTest.php`: `TodoWithIssue` and
+`SummarySentence`), and L1's tenancy:
 - the domain's rules (plans, modules, roles) and the use cases on the in-memory adapters of
   `tests/Support/Tenancy/` (`TenancyKit` builds two companies);
 - the contracts of `CompanyRepository` and `StaffRepository`;

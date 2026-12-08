@@ -6,6 +6,7 @@ namespace App\Http\Controllers\BackOffice;
 
 use App\Application\Tenancy\ActingStaff;
 use App\Application\Tenancy\ConfigureModules;
+use App\Domain\Tenancy\CompanyNotFound;
 use App\Domain\Tenancy\Module;
 use App\Domain\Tenancy\ModuleNotInPlan;
 use App\Domain\Tenancy\NotAllowed;
@@ -40,6 +41,7 @@ final readonly class ModuleController
      *
      * @throws AccessDeniedHttpException when the role cannot configure the modules.
      * @throws ValidationException when the plan does not include the module.
+     * @throws CompanyNotFound when the acting staff member's company is gone.
      */
     public function update(Request $request, ActingStaff $acting, Module $module): RedirectResponse
     {

@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 use App\Domain\Tenancy\EmailAddress;
 use App\Domain\Tenancy\EmailTaken;
 use App\Domain\Tenancy\HashedPassword;
+use App\Domain\Tenancy\InvalidStaffData;
 use App\Domain\Tenancy\NewStaffMember;
 use App\Domain\Tenancy\Role;
 use App\Domain\Tenancy\StaffMember;
@@ -37,6 +39,9 @@ dataset('staff repositories', [
 /**
  * A new staff member of the company; the hash is a bcrypt one, as the user model keeps hashes it is
  * given and hashes anything else.
+ *
+ * @throws InvalidIdentifier when the company id is not positive.
+ * @throws InvalidStaffData when the name or the email is refused.
  */
 function newMember(int $company, string $name, string $email, Role $role = Role::Operator): NewStaffMember
 {

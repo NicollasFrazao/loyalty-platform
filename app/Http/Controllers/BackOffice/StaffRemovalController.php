@@ -6,6 +6,7 @@ namespace App\Http\Controllers\BackOffice;
 
 use App\Application\Tenancy\ActingStaff;
 use App\Application\Tenancy\RemoveStaffMember;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\NotAllowed;
 use App\Domain\Tenancy\StaffMemberId;
 use App\Domain\Tenancy\StaffMemberNotFound;
@@ -30,6 +31,7 @@ final readonly class StaffRemovalController
      *
      * @throws AccessDeniedHttpException when the role cannot manage the staff, or it is the acting one.
      * @throws NotFoundHttpException when no member of the company has the id.
+     * @throws InvalidIdentifier when the member id in the path is not positive.
      */
     public function destroy(ActingStaff $acting, int $member): RedirectResponse
     {

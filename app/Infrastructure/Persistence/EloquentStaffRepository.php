@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence;
 
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 use App\Domain\Tenancy\EmailAddress;
 use App\Domain\Tenancy\EmailTaken;
@@ -38,6 +39,7 @@ final readonly class EloquentStaffRepository implements StaffRepository
      * The company's staff member with the id.
      *
      * @throws StaffMemberNotFound when no member of the company has it.
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
     public function get(CompanyId $company, StaffMemberId $id): StaffMember
     {
@@ -48,6 +50,7 @@ final readonly class EloquentStaffRepository implements StaffRepository
      * Writes the staff member's row.
      *
      * @throws EmailTaken when the unique index finds the address taken.
+     * @throws InvalidIdentifier when the table gives a key that is not positive, which it never does.
      */
     public function add(NewStaffMember $member): StaffMemberId
     {
@@ -81,6 +84,8 @@ final readonly class EloquentStaffRepository implements StaffRepository
 
     /**
      * The staff member who signs in with the address, with their hash.
+     *
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
     public function credentialsFor(EmailAddress $email): ?StaffCredentials
     {
@@ -93,6 +98,7 @@ final readonly class EloquentStaffRepository implements StaffRepository
      * The staff member with the id, whatever their company.
      *
      * @throws StaffMemberNotFound when no row has the id.
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
     public function signedIn(StaffMemberId $id): StaffMember
     {

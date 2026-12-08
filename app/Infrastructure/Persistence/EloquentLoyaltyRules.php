@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Domain\CheckIn\CheckInRules;
+use App\Domain\CheckIn\InvalidCheckInRules;
 use App\Domain\CheckIn\Levels;
 use App\Domain\CheckIn\LoyaltyRules;
 use App\Domain\Tenancy\CompanyId;
@@ -28,6 +29,7 @@ final readonly class EloquentLoyaltyRules implements LoyaltyRules
      * The company's rules, or the defaults when it has not set any.
      *
      * @throws UnexpectedValueException when the row holds a value no form writes.
+     * @throws InvalidCheckInRules when the row holds a value out of its range, which no form writes.
      */
     public function checkInRulesOf(CompanyId $company): CheckInRules
     {
@@ -40,6 +42,7 @@ final readonly class EloquentLoyaltyRules implements LoyaltyRules
      * The company's levels, or none when it has not set any.
      *
      * @throws UnexpectedValueException when a row holds a value no form writes.
+     * @throws InvalidCheckInRules when the rows hold levels that break the rules, which no form writes.
      */
     public function levelsOf(CompanyId $company): Levels
     {

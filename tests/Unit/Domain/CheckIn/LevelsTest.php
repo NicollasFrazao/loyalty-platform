@@ -11,13 +11,18 @@ use App\Domain\CheckIn\LevelReached;
 use App\Domain\CheckIn\Levels;
 use App\Domain\CheckIn\Standing;
 use App\Domain\Customer\CustomerId;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Shared\InvalidMoney;
+use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Money;
 use App\Domain\Shared\Name;
 use App\Domain\Tenancy\CompanyId;
 
 /**
  * A level with the threshold and the cashback in basis points.
+ *
+ * @throws InvalidCheckInRules when the threshold or the basis points are out of range.
+ * @throws InvalidName when the name is refused.
  */
 function level(string $name, int $threshold, int $basisPoints): Level
 {
@@ -26,6 +31,9 @@ function level(string $name, int $threshold, int $basisPoints): Level
 
 /**
  * Bronze from the first check-in (1%), Silver from 5 (2.5%), Gold from 10 (5%), given out of order.
+ *
+ * @throws InvalidCheckInRules when the levels are refused, which these never are.
+ * @throws InvalidName when a name is refused, which none is.
  */
 function checkInLevels(): Levels
 {
@@ -34,6 +42,9 @@ function checkInLevels(): Levels
 
 /**
  * Customer 1's standing at company 1 after the check-ins and the spend.
+ *
+ * @throws InvalidIdentifier when a fixed id is refused, which none is.
+ * @throws InvalidMoney when the spend is negative.
  */
 function standing(int $checkIns, int $spentCents = 0): Standing
 {

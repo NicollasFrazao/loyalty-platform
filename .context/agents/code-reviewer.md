@@ -34,8 +34,9 @@ scaffoldVersion: "2.0.0"
    entry, never an update of a column. Money is integer cents in a value object, never a float.
 6. **A real external call in a test.** One-time codes, payments, push and mail go through their
    ports; tests use the development adapters.
-7. **Doc comments that repeat the signature.** The summary says what the method does for the caller;
-   `@param`/`@return` only add what the type does not say.
+7. **Doc comments that repeat the signature.** The summary says what the code does for the caller,
+   starting with a verb in the third person, and does not restate the name; parameter and return
+   tags only add what the type does not say.
 8. **An edited migration.** Once merged, a migration is never edited; a change is a new file.
 
 ## Tests to ask for

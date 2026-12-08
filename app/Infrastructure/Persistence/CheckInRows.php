@@ -11,6 +11,7 @@ use App\Domain\CheckIn\Coordinates;
 use App\Domain\CheckIn\InvalidCheckInRules;
 use App\Domain\CheckIn\Visit;
 use App\Domain\Customer\CustomerId;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 use App\Infrastructure\Persistence\Eloquent\CheckInRecord;
 use DateTimeImmutable;
@@ -26,6 +27,7 @@ final class CheckInRows
      * The check-in a row stands for.
      *
      * @throws UnexpectedValueException when the row holds a value no code writes.
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
     public static function toCheckIn(CheckInRecord $record): CheckIn
     {

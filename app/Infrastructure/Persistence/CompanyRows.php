@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence;
 
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Name;
 use App\Domain\Tenancy\Company;
@@ -28,6 +29,7 @@ final class CompanyRows
      * The company a row stands for.
      *
      * @throws UnexpectedValueException when the row holds a value no migration or form writes.
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
     public static function toCompany(CompanyRecord $record): Company
     {

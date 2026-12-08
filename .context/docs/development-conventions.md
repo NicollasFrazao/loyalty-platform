@@ -27,7 +27,7 @@ It runs, one after the other, exactly the CI jobs:
 | CI job | Command | Catches |
 | --- | --- | --- |
 | `pint` | `composer lint:pint` | formatting (Laravel preset + strict types, strict comparison) |
-| `phpcs` | `composer lint:phpcs` | missing or malformed doc comments, nesting, multi-line conditions, commented-out code, a `TODO` without an issue number |
+| `phpcs` | `composer lint:phpcs` | missing or malformed doc comments, a summary that is not a sentence, nesting, multi-line conditions, commented-out code, a `TODO` without an issue number |
 | `phpstan` | `composer analyse:phpstan` | Larastan at `max` + strict rules, cognitive complexity, dead code |
 | `phpmd` | `composer analyse:phpmd` | unused code, size and complexity limits, more than 4 parameters |
 | `magic-numbers` | `composer analyse:magic-numbers` | numeric literals in `app/` and `routes/` |
@@ -70,25 +70,41 @@ Enforced by Deptrac (`deptrac.yaml`). The reasoning is in [architecture.md](arch
 - A new Composer package used from `app/` is added to the `Vendor` layer in `deptrac.yaml` in the
   same change; otherwise Deptrac reports it as uncovered and fails.
 
-## Doc comments (PHPDoc)
+## Doc comments
+
+A doc comment is written for the caller, who reads it in the editor without opening the file. It
+says what the symbol does for them and what can go wrong; the code already says how.
 
 Enforced by PHP_CodeSniffer (`phpcs.xml.dist`: PEAR class and function comment sniffs, Generic doc
-comment, Slevomat doc comment spacing) and PHPStan.
+comment, the Slevomat commenting sniffs and the local sniffs in `phpcs/Loyalty/`) and PHPStan.
 
-- **Every class, interface, trait and enum, and every public method, has a doc comment** whose
-  first line is one summary sentence saying what it does for the caller. Properties and constants
-  that carry a doc comment start with a summary too.
+- **Every class, interface, trait and enum, and every public method, has a doc comment.**
+  Constructors are exempt; document their parameters with `@param` when the type does not say
+  enough. Properties and constants that carry a doc comment follow the same summary rules.
+- **The summary is one complete sentence**: a capital first letter
+  (`Generic.Commenting.DocComment.ShortNotCapital`) and a full stop at the end (local sniff
+  `Loyalty.Commenting.SummarySentence`). A method's summary starts with a verb in the third person
+  ("Reserves the amount…", "Returns…"); a type's or a constant's is a noun phrase ("A reservation
+  that…"). It does not repeat the name: `/** The user id. */` on `$userId` says nothing.
 - `@param` and `@return` only when they add something the type does not say (units, ranges, what
   `null` means, array shapes and generics Larastan needs). When present, `@param` has a description.
-- `@throws` for every exception a caller must handle, with "when ...": `@throws SourceMissing when
-  the index does not exist.`
+- **`@throws` for every exception the application defines that the method throws or lets escape**,
+  with "when ...": `@throws SourceMissing when the index does not exist.` PHPStan treats them as
+  checked exceptions (`exceptions.checkedExceptionRegexes: ['#^App\\#']`,
+  `missingCheckedExceptionInThrows`, `tooWideThrowType`), so a missing or too wide `@throws` fails
+  the gate.
 - Tag groups, separated by one blank line, in this order: generics (`@template`, `@extends`,
-  `@implements`, `@use`), then `@var` / `@param` / `@return`, then `@throws`, then `@see` /
-  `@example`. One blank line after the summary.
-- Comments explain **why**, not what. No commented-out code (`Squiz.PHP.CommentedOutCode`).
-- **`TODO` and `FIXME` name their issue**: `TODO(#12): ...` (the local sniff
-  `Loyalty.Commenting.TodoWithIssue`, in `phpcs/Loyalty/`). Deferred work without an issue is invisible to
-  planning; larger gaps go to [tech-debt.md](tech-debt.md) with their number.
+  `@implements`, `@use`), then `@property` / `@method`, then `@var` / `@param` / `@return`, then
+  `@throws`, then `@see` / `@example` / `@deprecated`. One blank line after the summary. No
+  `@author`, `@package`, `@category`, `@version`, `@copyright` or `@license`
+  (`SlevomatCodingStandard.Commenting.ForbiddenAnnotations`): git and the LICENSE file say it.
+- Private and protected code needs no doc comment. When it carries a comment, the comment says why.
+- Comments explain **why**, not what. No commented-out code
+  (`Squiz.PHP.CommentedOutCode`).
+- **`TODO` and `FIXME` name their issue**: `TODO(#12): ...`
+  (local sniff `Loyalty.Commenting.TodoWithIssue`).
+  Deferred work without an issue is invisible to planning; larger gaps go to
+  [tech-debt.md](tech-debt.md) with their number.
 
 ## Readability rules
 

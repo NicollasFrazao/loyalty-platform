@@ -11,6 +11,7 @@ use App\Domain\CheckIn\Coordinates;
 use App\Domain\CheckIn\Visit;
 use App\Domain\Customer\CustomerId;
 use App\Domain\Customer\PhoneNumber;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 use App\Infrastructure\Persistence\Eloquent\CompanyRecord;
 use App\Infrastructure\Persistence\EloquentCheckIns;
@@ -45,6 +46,8 @@ dataset('check-ins', [
 
 /**
  * The visit of the customer to the company, some minutes after noon of 2026-11-25.
+ *
+ * @throws InvalidIdentifier when the company id is not positive.
  */
 function storedVisit(CustomerId $customer, int $company, int $minutes, ?Coordinates $location = null): Visit
 {

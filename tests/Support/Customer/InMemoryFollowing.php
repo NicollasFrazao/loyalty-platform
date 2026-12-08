@@ -8,6 +8,7 @@ use App\Domain\Customer\CustomerId;
 use App\Domain\Customer\FollowedPage;
 use App\Domain\Customer\Following;
 use App\Domain\Customer\FollowingCursor;
+use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 use DateTimeImmutable;
 
@@ -48,6 +49,8 @@ final class InMemoryFollowing implements Following
 
     /**
      * A page of the companies of the customer, by when they were followed, then by company id.
+     *
+     * @throws InvalidIdentifier when a kept company id is not positive, which none is.
      */
     public function companiesOf(CustomerId $customer, int $limit, ?FollowingCursor $after): FollowedPage
     {
