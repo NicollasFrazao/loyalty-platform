@@ -30,8 +30,9 @@ final readonly class FollowingController
     public function __construct(private FollowCompanies $following) {}
 
     /**
-     * A page of the companies followed, in the order they were followed, with the cursor of the next
-     * page in `next_cursor` and in a `Link` header; the last page has a null `next_cursor`.
+     * Lists a page of the companies followed, in the order they were followed, with the cursor of
+     * the next page in `next_cursor` and in a `Link` header; the last page has a null
+     * `next_cursor`.
      *
      * @throws ValidationException when `limit` or `cursor` is refused.
      * @throws CompanyNotFound when a followed company is gone, which the foreign keys prevent.

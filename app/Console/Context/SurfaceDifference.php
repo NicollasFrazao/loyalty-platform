@@ -20,7 +20,7 @@ final readonly class SurfaceDifference
     public const string MISSING_FILE = '(file missing)';
 
     /**
-     * Describes one difference.
+     * Takes the surface, the line where it differs and the two versions of that line.
      *
      * @param  int  $line  1-based line number of the first difference.
      */

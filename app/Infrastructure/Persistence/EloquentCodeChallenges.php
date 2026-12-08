@@ -12,8 +12,9 @@ use App\Infrastructure\Persistence\Eloquent\OneTimeCodeRecord;
 use DateTimeImmutable;
 
 /**
- * The codes sent to phones, kept as hashes in `one_time_codes`. Only the latest code of a phone can
- * be used, so a new code replaces the ones before it.
+ * The codes sent to phones, kept as hashes in `one_time_codes`.
+ *
+ * Only the latest code of a phone can be used, so a new code replaces the ones before it.
  */
 final readonly class EloquentCodeChallenges implements CodeChallenges
 {
@@ -33,7 +34,7 @@ final readonly class EloquentCodeChallenges implements CodeChallenges
     }
 
     /**
-     * The latest code of the phone, unless it was used.
+     * Finds the latest code of the phone, unless it was used.
      */
     public function latest(PhoneNumber $phone): ?CodeChallenge
     {
@@ -66,7 +67,7 @@ final readonly class EloquentCodeChallenges implements CodeChallenges
     }
 
     /**
-     * How many codes the phone received since the moment.
+     * Counts the codes the phone received since the moment.
      */
     public function countSince(PhoneNumber $phone, DateTimeImmutable $since): int
     {

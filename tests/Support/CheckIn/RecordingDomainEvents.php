@@ -9,7 +9,7 @@ use App\Domain\Shared\DomainEvents;
 use LogicException;
 
 /**
- * Keeps the events published, in order, for the test to read.
+ * A recorder of the events published, in order, for the test to read.
  */
 final class RecordingDomainEvents implements DomainEvents
 {
@@ -29,7 +29,7 @@ final class RecordingDomainEvents implements DomainEvents
     }
 
     /**
-     * The events of the class, in order.
+     * Lists the events of the class, in order.
      *
      * @template T of DomainEvent
      *
@@ -42,7 +42,7 @@ final class RecordingDomainEvents implements DomainEvents
     }
 
     /**
-     * The first event of the class.
+     * Returns the first event of the class.
      *
      * @template T of DomainEvent
      *

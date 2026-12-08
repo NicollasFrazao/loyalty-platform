@@ -7,12 +7,13 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * Another staff member, of any company, signs in with the email address.
+ * The error raised when another staff member, of any company, already signs in with the email
+ * address.
  */
 final class EmailTaken extends DomainError
 {
     /**
-     * The error, without the address.
+     * Builds the error, which does not repeat the address.
      */
     public static function create(): self
     {

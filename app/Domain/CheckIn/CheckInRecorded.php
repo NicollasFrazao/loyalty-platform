@@ -8,12 +8,12 @@ use App\Domain\Shared\DomainEvent;
 use DateTimeImmutable;
 
 /**
- * A check-in was confirmed and now counts towards the customer's level (domain event).
+ * The domain event of a check-in that was confirmed and now counts towards the customer's level.
  */
 final readonly class CheckInRecorded implements DomainEvent
 {
     /**
-     * Describes the event.
+     * Takes the confirmed check-in and the moment it was confirmed.
      *
      * @param  DateTimeImmutable  $at  When it was confirmed: the visit itself, or the staff member's answer.
      */

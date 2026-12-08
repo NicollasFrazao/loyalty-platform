@@ -10,7 +10,7 @@ namespace App\Domain\CheckIn;
 final readonly class AnyLocation implements LocationPolicy
 {
     /**
-     * Always passes.
+     * Accepts a check-in from anywhere, with or without a location.
      */
     public function ensureAllows(?Coordinates $location): void
     {

@@ -19,8 +19,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
- * The staff of the acting staff member's own company: the list and a new member. No route names a
- * company.
+ * The staff of the acting staff member's own company: the list and a new member.
+ *
+ * No route names a company.
  */
 final readonly class StaffController
 {
@@ -33,7 +34,7 @@ final readonly class StaffController
     ) {}
 
     /**
-     * The staff, with the form to add one.
+     * Shows the staff, with the form to add one.
      */
     public function index(ActingStaff $acting): View
     {

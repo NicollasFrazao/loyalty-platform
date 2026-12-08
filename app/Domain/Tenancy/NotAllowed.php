@@ -7,13 +7,13 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * A staff member asked for something their role does not allow, or that would leave the company
- * without an owner.
+ * The error raised when a staff member asks for something their role does not allow, or that would
+ * leave the company without an owner.
  */
 final class NotAllowed extends DomainError
 {
     /**
-     * The role cannot do the action.
+     * Builds the error for a role that cannot do the action.
      */
     public static function forRole(Role $role, string $action): self
     {
@@ -21,7 +21,8 @@ final class NotAllowed extends DomainError
     }
 
     /**
-     * Removing yourself would leave the company to the others.
+     * Builds the error for a staff member removing themselves, which would leave the company to the
+     * others.
      */
     public static function removingYourself(): self
     {

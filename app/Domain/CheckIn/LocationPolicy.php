@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\CheckIn;
 
 /**
- * Where a company accepts check-ins from: the pluggable part of the check-in rules.
+ * The rule of where a company accepts check-ins from, the pluggable part of the check-in rules.
  */
 interface LocationPolicy
 {

@@ -26,7 +26,7 @@ final readonly class Problem
     ) {}
 
     /**
-     * A validation failure, from the messages of each field as the validator keys them.
+     * Builds a validation failure from the messages of each field, as the validator keys them.
      *
      * @param  array<array-key, mixed>  $messages  The messages by field, in dot notation
      *                                             (`birth_date`, `items.0.x`), as Laravel's
@@ -46,7 +46,7 @@ final readonly class Problem
     }
 
     /**
-     * The JSON Pointer (RFC 6901) of a field in dot notation: `items.0.x` is `/items/0/x`.
+     * Converts a field in dot notation to its JSON Pointer (RFC 6901): `items.0.x` is `/items/0/x`.
      */
     public static function pointer(string $field): string
     {
@@ -59,7 +59,7 @@ final readonly class Problem
     }
 
     /**
-     * The HTTP status the problem is answered with.
+     * Returns the HTTP status the problem is answered with.
      */
     public function status(): int
     {
@@ -67,7 +67,8 @@ final readonly class Problem
     }
 
     /**
-     * The document's members, with the id of the request it answers, then its extension members.
+     * Returns the document's members, with the id of the request it answers, then its extension
+     * members.
      *
      * @return array<string, mixed>
      */

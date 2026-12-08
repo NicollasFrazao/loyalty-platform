@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Tenancy;
 
 /**
- * Whether a company is open for business on the platform.
+ * The state that says whether a company is open for business on the platform.
  */
 enum CompanyStatus: string
 {

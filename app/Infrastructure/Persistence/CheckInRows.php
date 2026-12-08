@@ -19,12 +19,12 @@ use UnexpectedValueException;
 use ValueError;
 
 /**
- * Maps a row of `check_ins` to the domain's check-in, for {@see EloquentCheckIns}.
+ * The mapper from a row of `check_ins` to the domain's check-in, for {@see EloquentCheckIns}.
  */
 final class CheckInRows
 {
     /**
-     * The check-in a row stands for.
+     * Maps a row to the check-in it stands for.
      *
      * @throws UnexpectedValueException when the row holds a value no code writes.
      * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
@@ -48,7 +48,7 @@ final class CheckInRows
     }
 
     /**
-     * The point of two decimal columns; null when either is null.
+     * Builds the point of two decimal columns; null when either is null.
      *
      * @param  string|null  $latitude  The column's decimal, as MySQL returns it.
      * @param  string|null  $longitude  The column's decimal, as MySQL returns it.

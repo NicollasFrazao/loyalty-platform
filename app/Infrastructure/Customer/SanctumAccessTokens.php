@@ -16,7 +16,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 final readonly class SanctumAccessTokens implements AccessTokens
 {
     /**
-     * A new token named after the device.
+     * Issues a new token named after the device.
      *
      * @throws CustomerNotFound when the account was deleted.
      */

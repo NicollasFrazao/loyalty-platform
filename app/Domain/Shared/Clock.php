@@ -7,12 +7,12 @@ namespace App\Domain\Shared;
 use DateTimeImmutable;
 
 /**
- * Tells the time, so the use cases that depend on it can be tested at any moment (port).
+ * The source of the time, so the use cases that depend on it can be tested at any moment (port).
  */
 interface Clock
 {
     /**
-     * Now.
+     * Returns the current moment.
      */
     public function now(): DateTimeImmutable;
 }

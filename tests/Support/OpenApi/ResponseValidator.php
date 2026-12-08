@@ -16,9 +16,11 @@ use Symfony\Component\HttpFoundation\Response;
 use UnexpectedValueException;
 
 /**
- * Checks a response of the customer API against docs/api/openapi.json: the operation documents the
- * status, the body matches the schema of its media type, and every required header is there and
- * matches its schema. A response of a route that does not exist must be a `Problem`.
+ * The checker of a response of the customer API against docs/api/openapi.json: the operation
+ * documents the status, the body matches the schema of its media type, and every required header is
+ * there and matches its schema.
+ *
+ * A response of a route that does not exist must be a `Problem`.
  *
  * The schemas are JSON Schema 2020-12, the dialect of OpenAPI 3.1, checked by opis/json-schema.
  */
@@ -42,7 +44,7 @@ final readonly class ResponseValidator
     private function __construct(private array $document, private Validator $validator) {}
 
     /**
-     * The validator of the document at the path.
+     * Builds the validator of the document at the path.
      *
      * @throws JsonException when the document is not JSON.
      * @throws UnexpectedValueException when it is not an object.

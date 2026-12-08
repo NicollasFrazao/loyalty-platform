@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Route;
  */
 
 /**
- * The operations of the routes under api/v1, as "METHOD /path" with the document's base removed.
+ * Lists the operations of the routes under api/v1, as "METHOD /path" with the document's base
+ * removed.
  *
  * @return list<string>
  */
@@ -36,7 +37,7 @@ function apiRoutes(): array
 }
 
 /**
- * The decoded docs/api/openapi.json.
+ * Decodes docs/api/openapi.json.
  *
  * @return array<array-key, mixed>
  *
@@ -51,7 +52,8 @@ function openApiDocument(): array
 }
 
 /**
- * The object a local `$ref` of the document points at, or the node itself when it is not one.
+ * Follows a local `$ref` of the document to the object it points at, or returns the node itself
+ * when it is not one.
  *
  * @param  array<array-key, mixed>  $document  The document the reference points into.
  * @return array<array-key, mixed>
@@ -76,7 +78,7 @@ function dereference(array $document, mixed $node): array
 }
 
 /**
- * The paths of docs/api/openapi.json, each with its operations by lower-case method.
+ * Lists the paths of docs/api/openapi.json, each with its operations by lower-case method.
  *
  * @return array<string, array<string, mixed>>
  *
@@ -105,7 +107,7 @@ function openApiPaths(): array
 }
 
 /**
- * The operations the document describes, as "METHOD /path".
+ * Lists the operations the document describes, as "METHOD /path".
  *
  * @return list<string>
  *

@@ -14,7 +14,7 @@ use App\Domain\Shared\InvalidIdentifier;
 use DateTimeImmutable;
 
 /**
- * Keeps customers in memory, keyed by id; a deleted account is dropped, its id never reused.
+ * An in-memory store of customers, keyed by id; a deleted account is dropped, its id never reused.
  */
 final class InMemoryCustomerRepository implements CustomerRepository
 {
@@ -31,7 +31,7 @@ final class InMemoryCustomerRepository implements CustomerRepository
     private int $lastId = 0;
 
     /**
-     * The customer with the phone, if any.
+     * Finds the customer with the phone, if any.
      */
     public function findByPhone(PhoneNumber $phone): ?CustomerId
     {
@@ -58,7 +58,7 @@ final class InMemoryCustomerRepository implements CustomerRepository
     }
 
     /**
-     * The customer with the id.
+     * Returns the customer with the id.
      *
      * @throws CustomerNotFound when there is none.
      */

@@ -41,7 +41,7 @@ final readonly class Levels
     }
 
     /**
-     * The levels of a company that has not set any.
+     * Returns the levels of a company that has not set any.
      *
      * @throws InvalidCheckInRules when the constructor refuses an empty list, which it never does.
      */
@@ -51,7 +51,7 @@ final readonly class Levels
     }
 
     /**
-     * The levels, from the lowest threshold to the highest.
+     * Lists the levels, from the lowest threshold to the highest.
      *
      * @return list<Level>
      */

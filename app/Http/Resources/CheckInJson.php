@@ -16,7 +16,7 @@ use DateTimeInterface;
 final class CheckInJson
 {
     /**
-     * A check-in.
+     * Renders a check-in.
      *
      * @return array{id: int, company_id: int, status: string, checked_in_at: string}
      */
@@ -31,7 +31,8 @@ final class CheckInJson
     }
 
     /**
-     * The extension members of a check-in refused by the cooldown: from when the next one is accepted.
+     * Renders the extension members of a check-in refused by the cooldown: from when the next one
+     * is accepted.
      *
      * @return array{allowed_from: string}
      */
@@ -43,7 +44,8 @@ final class CheckInJson
     }
 
     /**
-     * A customer's level at a company, the progress it is computed from and the cashback it sets.
+     * Renders a customer's level at a company, the progress it is computed from and the cashback it
+     * sets.
      *
      * @return array{company_id: int, basis: string, check_ins: int, spent_cents: int, level: array{name: string, threshold: int, cashback_basis_points: int}|null, cashback_basis_points: int}
      */

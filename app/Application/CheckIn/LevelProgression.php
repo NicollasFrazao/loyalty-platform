@@ -18,8 +18,9 @@ use App\Domain\Tenancy\CompanyId;
 use DateTimeImmutable;
 
 /**
- * Moves a customer's standing when something that counts happens, recalculates their level, and
- * publishes what happened: `CheckInRecorded`, then `LevelReached` when they climbed.
+ * The service that moves a customer's standing when something that counts happens, recalculates
+ * their level, and publishes what happened: `CheckInRecorded`, then `LevelReached` when they
+ * climbed.
  */
 final readonly class LevelProgression
 {
@@ -35,8 +36,9 @@ final readonly class LevelProgression
 
     /**
      * Holds the customer's standing at the company until the surrounding transaction ends, so that
-     * whatever counts there next runs one at a time ({@see Standings::hold()}). Call it first in
-     * the transaction.
+     * whatever counts there next runs one at a time ({@see Standings::hold()}).
+     *
+     * Call it first in the transaction.
      */
     public function hold(CustomerId $customer, CompanyId $company): void
     {

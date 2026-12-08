@@ -19,7 +19,7 @@ final class FixedClock implements Clock
     public function __construct(private DateTimeImmutable $now = new DateTimeImmutable('2026-11-25 12:00:00')) {}
 
     /**
-     * The moment.
+     * Returns the moment the clock stands at.
      */
     public function now(): DateTimeImmutable
     {

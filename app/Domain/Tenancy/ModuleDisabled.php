@@ -7,12 +7,13 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * Something that belongs to a module was asked of a company that has not enabled it.
+ * The error raised when something that belongs to a module is asked of a company that has not
+ * enabled it.
  */
 final class ModuleDisabled extends DomainError
 {
     /**
-     * The error for the module and the company.
+     * Builds the error for the module the company has not enabled.
      */
     public static function of(Module $module, CompanyId $company): self
     {

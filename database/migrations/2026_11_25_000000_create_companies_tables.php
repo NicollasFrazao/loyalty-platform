@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Companies (the tenants), the modules each enabled, and the company and role of each staff member
-     * (the framework's `users`, who sign in to the back office).
+     * Creates the tables of companies (the tenants) and the modules each enabled, and adds the
+     * company and role of each staff member to the framework's `users`, who sign in to the back
+     * office.
      */
     public function up(): void
     {

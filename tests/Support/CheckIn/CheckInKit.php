@@ -27,17 +27,17 @@ use Tests\Support\Customer\CustomerKit;
 final readonly class CheckInKit
 {
     /**
-     * The customers, the companies and the clock.
+     * The kit of customers, companies and the clock the check-ins run on.
      */
     public CustomerKit $customers;
 
     /**
-     * The check-ins.
+     * The in-memory store the check-in use cases record into.
      */
     public InMemoryCheckIns $checkIns;
 
     /**
-     * The standings.
+     * The in-memory progress of each customer at each company.
      */
     public InMemoryStandings $standings;
 
@@ -47,7 +47,7 @@ final readonly class CheckInKit
     public InMemoryLoyaltyRules $rules;
 
     /**
-     * The events published.
+     * The recorder of the events the use cases publish.
      */
     public RecordingDomainEvents $events;
 
@@ -75,7 +75,7 @@ final readonly class CheckInKit
     }
 
     /**
-     * Records check-ins.
+     * Builds the use case that records check-ins.
      */
     public function recordCheckIn(): RecordCheckIn
     {
@@ -88,7 +88,7 @@ final readonly class CheckInKit
     }
 
     /**
-     * Answers pending check-ins.
+     * Builds the use case that answers pending check-ins.
      */
     public function reviewCheckIns(): ReviewCheckIns
     {
@@ -96,7 +96,7 @@ final readonly class CheckInKit
     }
 
     /**
-     * Sets rules and levels.
+     * Builds the use case that sets rules and levels.
      */
     public function configure(): ConfigureLoyaltyRules
     {
@@ -104,7 +104,7 @@ final readonly class CheckInKit
     }
 
     /**
-     * Shows levels.
+     * Builds the use case that shows levels.
      */
     public function showLevel(): ShowLevel
     {
@@ -112,7 +112,7 @@ final readonly class CheckInKit
     }
 
     /**
-     * Lets customers reach the companies' check-ins.
+     * Builds the gate that lets customers reach the companies' check-ins.
      */
     public function gate(): CheckInGate
     {
@@ -120,7 +120,7 @@ final readonly class CheckInKit
     }
 
     /**
-     * Moves standings.
+     * Builds the service that moves standings.
      */
     public function progression(): LevelProgression
     {

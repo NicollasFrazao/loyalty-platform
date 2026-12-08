@@ -20,7 +20,7 @@ use App\Domain\Tenancy\StaffProfile;
 use App\Domain\Tenancy\Subscription;
 
 /**
- * A company on the plan given, active unless said otherwise, with the modules given.
+ * Builds a company on the plan given, active unless said otherwise, with the modules given.
  *
  * @throws InvalidIdentifier when the fixed id is refused, which it never is.
  * @throws InvalidName when the fixed name is refused, which it never is.

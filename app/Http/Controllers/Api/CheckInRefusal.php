@@ -18,15 +18,17 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * Turns the refusals of check-ins and levels into HTTP errors: a company that is not there for
- * customers is not found (404), one that does not take this customer's check-ins is forbidden (403),
- * a location outside the geofence is a refused value (422), and a check-in within the cooldown is a
- * conflict (409), a problem whose `allowed_from` says when the next one is accepted.
+ * The translation of the refusals of check-ins and levels into HTTP errors: a company that is not
+ * there for customers is not found (404), one that does not take this customer's check-ins is
+ * forbidden (403), a location outside the geofence is a refused value (422), and a check-in within
+ * the cooldown is a conflict (409), a problem whose `allowed_from` says when the next one is
+ * accepted.
  */
 final class CheckInRefusal
 {
     /**
-     * The error to throw for a domain error: its HTTP error, or the error itself when it has none.
+     * Returns the error to throw for a domain error: its HTTP error, or the error itself when it
+     * has none.
      */
     public static function toHttp(DomainError $error): Throwable
     {

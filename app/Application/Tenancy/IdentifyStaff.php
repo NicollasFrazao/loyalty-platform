@@ -11,8 +11,8 @@ use App\Domain\Tenancy\StaffMemberNotFound;
 use App\Domain\Tenancy\StaffRepository;
 
 /**
- * Turns the staff member id the session keeps into the acting staff member with their company
- * (use case).
+ * The use case that turns the staff member id the session keeps into the acting staff member with
+ * their company.
  */
 final readonly class IdentifyStaff
 {
@@ -25,7 +25,7 @@ final readonly class IdentifyStaff
     ) {}
 
     /**
-     * The acting staff member.
+     * Returns the acting staff member the id names, with their company.
      *
      * @throws StaffMemberNotFound when no staff member has the id.
      * @throws CompanyNotFound when their company is gone.

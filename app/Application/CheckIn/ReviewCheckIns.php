@@ -16,8 +16,8 @@ use App\Domain\Tenancy\Module;
 use App\Domain\Tenancy\ModuleDisabled;
 
 /**
- * The staff of a company that confirms its check-ins answer the ones waiting, at the counter (use
- * case); every role may.
+ * The use case in which the staff of a company that confirms its check-ins answer the ones waiting,
+ * at the counter; every role may.
  */
 final readonly class ReviewCheckIns
 {
@@ -31,7 +31,7 @@ final readonly class ReviewCheckIns
     ) {}
 
     /**
-     * The check-ins of the acting staff member's company waiting for an answer, oldest first.
+     * Lists the check-ins of the acting staff member's company waiting for an answer, oldest first.
      *
      * @return list<CheckIn>
      *

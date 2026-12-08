@@ -9,7 +9,7 @@ use App\Domain\Shared\Name;
 use DateTimeImmutable;
 
 /**
- * What a customer tells about themselves, all optional: a name, a birth date and a CPF.
+ * The details a customer gives about themselves, all optional: a name, a birth date and a CPF.
  */
 final readonly class CustomerProfile
 {

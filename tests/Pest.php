@@ -42,7 +42,7 @@ function assertProblem(TestResponse $response, int $status, string $code): TestR
 }
 
 /**
- * The invalid fields of a validation problem: each pointer with its messages.
+ * Returns the invalid fields of a validation problem: each pointer with its messages.
  *
  * @param  TestResponse<Response>  $response  The response of the API.
  * @return array<string, list<string>>

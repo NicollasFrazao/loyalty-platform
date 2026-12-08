@@ -31,7 +31,7 @@ final class FollowedCompaniesRequest extends FormRequest
     private const int MAX_CURSOR_LENGTH = 200;
 
     /**
-     * The shape of the query string.
+     * Returns the shape of the query string.
      *
      * @return array<string, list<string>>
      */
@@ -44,7 +44,7 @@ final class FollowedCompaniesRequest extends FormRequest
     }
 
     /**
-     * How many companies the page holds.
+     * Returns how many companies the page holds.
      */
     public function limit(): int
     {
@@ -52,7 +52,7 @@ final class FollowedCompaniesRequest extends FormRequest
     }
 
     /**
-     * The position the cursor carries; null for the first page.
+     * Returns the position the cursor carries; null for the first page.
      *
      * @throws ValidationException when the cursor is not base64url.
      */
@@ -67,7 +67,7 @@ final class FollowedCompaniesRequest extends FormRequest
     }
 
     /**
-     * The validation failure of a cursor the API did not give.
+     * Builds the validation failure of a cursor the API did not give.
      */
     public static function invalidCursor(string $message): ValidationException
     {

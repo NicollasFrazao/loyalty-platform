@@ -15,7 +15,7 @@ use Illuminate\Foundation\Http\FormRequest;
 final class CheckInRequest extends FormRequest
 {
     /**
-     * The shape of the input: an optional `location` with both degrees.
+     * Returns the shape of the input: an optional `location` with both degrees.
      *
      * @return array<string, list<string>>
      */
@@ -29,7 +29,7 @@ final class CheckInRequest extends FormRequest
     }
 
     /**
-     * Where the phone was; null when the app sent no location.
+     * Returns where the phone was; null when the app sent no location.
      *
      * @throws InvalidCheckInRules when a degree is outside its range (the rules refuse it first).
      */

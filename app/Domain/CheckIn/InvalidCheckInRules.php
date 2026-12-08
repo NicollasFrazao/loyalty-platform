@@ -7,13 +7,13 @@ namespace App\Domain\CheckIn;
 use App\Domain\Shared\DomainError;
 
 /**
- * A company's check-in rules or levels were refused: a value is out of its range, or the levels
- * contradict each other.
+ * The error raised when a company's check-in rules or levels are refused: a value is out of its
+ * range, or the levels contradict each other.
  */
 final class InvalidCheckInRules extends DomainError
 {
     /**
-     * A number is outside the range it must fall in.
+     * Builds the error for a number outside the range it must fall in.
      */
     public static function outOfRange(string $what, int|float $value, int $min, int $max): self
     {
@@ -21,7 +21,7 @@ final class InvalidCheckInRules extends DomainError
     }
 
     /**
-     * Two levels share a threshold, so neither is above the other.
+     * Builds the error for two levels that share a threshold, so neither is above the other.
      */
     public static function sameThreshold(int $threshold): self
     {
@@ -29,7 +29,7 @@ final class InvalidCheckInRules extends DomainError
     }
 
     /**
-     * Two levels share a name, so a customer could not tell them apart.
+     * Builds the error for two levels that share a name, so a customer could not tell them apart.
      */
     public static function sameName(string $name): self
     {

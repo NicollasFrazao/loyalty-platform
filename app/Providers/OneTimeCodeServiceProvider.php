@@ -15,7 +15,8 @@ use Illuminate\Support\ServiceProvider;
 use Psr\Log\LoggerInterface;
 
 /**
- * Composition root of the one-time codes: how they are made and hashed, and how they reach a phone.
+ * The composition root of the one-time codes: how they are made and hashed, and how they reach a
+ * phone.
  */
 final class OneTimeCodeServiceProvider extends ServiceProvider
 {

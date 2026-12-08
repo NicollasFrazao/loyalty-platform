@@ -11,7 +11,8 @@ use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Fails when an agent surface is not a byte copy of `.context/docs/README.md` (`php artisan context:check`).
+ * The `php artisan context:check` command, which fails when an agent surface is not a byte copy of
+ * `.context/docs/README.md`.
  *
  * A failure means a surface drifted from its source, never that the content is wrong: the fix is
  * always `php artisan context:export`.

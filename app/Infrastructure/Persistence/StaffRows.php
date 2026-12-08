@@ -19,12 +19,13 @@ use UnexpectedValueException;
 use ValueError;
 
 /**
- * Maps a row of `users` to the domain's staff member, for {@see EloquentStaffRepository}.
+ * The mapper from a row of `users` to the domain's staff member, for {@see
+ * EloquentStaffRepository}.
  */
 final class StaffRows
 {
     /**
-     * The staff member a row stands for.
+     * Maps a row to the staff member it stands for.
      *
      * @throws UnexpectedValueException when the row holds a value no form writes.
      * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.

@@ -11,8 +11,8 @@ use App\Domain\Tenancy\ModuleNotInPlan;
 use App\Domain\Tenancy\NotAllowed;
 
 /**
- * Turns the modules of the acting staff member's own company on and off (use case); only owners and
- * managers may.
+ * The use case that turns the modules of the acting staff member's own company on and off; only
+ * owners and managers may.
  */
 final readonly class ConfigureModules
 {

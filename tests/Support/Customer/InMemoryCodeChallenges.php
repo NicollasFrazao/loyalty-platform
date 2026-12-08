@@ -12,7 +12,7 @@ use DateTimeImmutable;
 use LogicException;
 
 /**
- * Keeps the codes in memory, in the order they were sent.
+ * An in-memory store of the codes, in the order they were sent.
  */
 final class InMemoryCodeChallenges implements CodeChallenges
 {
@@ -38,7 +38,7 @@ final class InMemoryCodeChallenges implements CodeChallenges
     }
 
     /**
-     * The latest code of the phone, unless it was used.
+     * Finds the latest code of the phone, unless it was used.
      */
     public function latest(PhoneNumber $phone): ?CodeChallenge
     {
@@ -75,7 +75,7 @@ final class InMemoryCodeChallenges implements CodeChallenges
     }
 
     /**
-     * The codes the phone received after the moment.
+     * Counts the codes the phone received after the moment.
      */
     public function countSince(PhoneNumber $phone, DateTimeImmutable $since): int
     {

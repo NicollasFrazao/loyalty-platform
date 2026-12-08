@@ -16,7 +16,8 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Composition root of the tenancy: binds its ports (the acting staff member is BackOfficeServiceProvider's).
+ * The composition root of the tenancy, which binds its ports (the acting staff member is
+ * BackOfficeServiceProvider's).
  */
 final class TenancyServiceProvider extends ServiceProvider
 {

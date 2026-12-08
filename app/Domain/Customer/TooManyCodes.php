@@ -7,12 +7,12 @@ namespace App\Domain\Customer;
 use App\Domain\Shared\DomainError;
 
 /**
- * A phone asked for more codes than the policy allows in its window.
+ * The error raised when a phone asks for more codes than the policy allows in its window.
  */
 final class TooManyCodes extends DomainError
 {
     /**
-     * The error.
+     * Builds the error, which tells the phone to wait a few minutes.
      */
     public static function create(): self
     {

@@ -12,9 +12,9 @@ use App\Domain\Customer\Following;
 use App\Domain\Shared\Clock;
 
 /**
- * Deletes the signed-in customer's account as the LGPD asks: the personal data is erased, the
- * companies are unfollowed, the tokens revoked, and the anonymous row stays for the ledger (use
- * case).
+ * The use case that deletes the signed-in customer's account as the LGPD asks: the personal data is
+ * erased, the companies are unfollowed, the tokens revoked, and the anonymous row stays for the
+ * ledger.
  */
 final readonly class DeleteAccount
 {

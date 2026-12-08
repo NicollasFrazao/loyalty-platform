@@ -39,7 +39,7 @@ dataset('followings', [
 ]);
 
 /**
- * Every company the customer follows, read a page at a time.
+ * Reads every company the customer follows, a page at a time.
  *
  * @return list<int>
  */

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Shared;
 
 /**
- * Tells the rest of the platform what happened in the domain (port; implemented in Infrastructure).
+ * The channel that tells the rest of the platform what happened in the domain (port; implemented in
+ * Infrastructure).
  */
 interface DomainEvents
 {

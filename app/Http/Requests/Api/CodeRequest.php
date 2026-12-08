@@ -7,7 +7,7 @@ namespace App\Http\Requests\Api;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Asks for a one-time code: the phone, in international form.
+ * A request for a one-time code: the phone, in international form.
  */
 final class CodeRequest extends FormRequest
 {
@@ -17,7 +17,7 @@ final class CodeRequest extends FormRequest
     private const int MAX_LENGTH = 30;
 
     /**
-     * The shape of the input.
+     * Returns the shape of the input.
      *
      * @return array<string, list<string>>
      */
@@ -27,7 +27,7 @@ final class CodeRequest extends FormRequest
     }
 
     /**
-     * The phone as typed.
+     * Returns the phone as typed.
      */
     public function phone(): string
     {

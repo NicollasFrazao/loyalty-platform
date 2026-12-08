@@ -13,9 +13,9 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Resolves the acting staff member, the scope of every back-office use case, from the session alone:
- * a controller or middleware that takes `ActingStaff` acts on the signed-in staff member's company and
- * no other.
+ * The provider that resolves the acting staff member, the scope of every back-office use case, from
+ * the session alone: a controller or middleware that takes `ActingStaff` acts on the signed-in
+ * staff member's company and no other.
  */
 final class BackOfficeServiceProvider extends ServiceProvider
 {

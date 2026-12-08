@@ -45,7 +45,7 @@ dataset('check-ins', [
 ]);
 
 /**
- * The visit of the customer to the company, some minutes after noon of 2026-11-25.
+ * Builds the visit of the customer to the company, some minutes after noon of 2026-11-25.
  *
  * @throws InvalidIdentifier when the company id is not positive.
  */

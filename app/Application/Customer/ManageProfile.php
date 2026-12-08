@@ -32,7 +32,7 @@ final readonly class ManageProfile
     ) {}
 
     /**
-     * The customer.
+     * Returns the customer, profile included.
      *
      * @throws CustomerNotFound when the account was deleted.
      */

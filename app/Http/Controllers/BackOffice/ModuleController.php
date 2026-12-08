@@ -29,7 +29,7 @@ final readonly class ModuleController
     public function __construct(private ConfigureModules $modules) {}
 
     /**
-     * The company with every module and whether it is on.
+     * Shows the company with every module and whether it is on.
      */
     public function index(ActingStaff $acting): View
     {

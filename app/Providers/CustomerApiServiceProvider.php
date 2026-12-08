@@ -14,7 +14,9 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * The customer API's sessions: the tokens, and the signed-in customer resolved from the request's
- * token alone. A controller that takes a `CustomerId` acts on that customer and no other.
+ * token alone.
+ *
+ * A controller that takes a `CustomerId` acts on that customer and no other.
  */
 final class CustomerApiServiceProvider extends ServiceProvider
 {

@@ -11,7 +11,7 @@ use App\Domain\CheckIn\LoyaltyRules;
 use App\Domain\Tenancy\CompanyId;
 
 /**
- * Keeps each company's rules and levels in memory.
+ * An in-memory store of each company's rules and levels.
  */
 final class InMemoryLoyaltyRules implements LoyaltyRules
 {
@@ -30,7 +30,7 @@ final class InMemoryLoyaltyRules implements LoyaltyRules
     private array $levels = [];
 
     /**
-     * The company's rules, or the defaults.
+     * Returns the company's rules, or the defaults.
      *
      * @throws InvalidCheckInRules when the defaults are refused, which they never are.
      */
@@ -40,7 +40,7 @@ final class InMemoryLoyaltyRules implements LoyaltyRules
     }
 
     /**
-     * The company's levels, or none.
+     * Returns the company's levels, or none.
      *
      * @throws InvalidCheckInRules when the empty default is refused, which it never is.
      */

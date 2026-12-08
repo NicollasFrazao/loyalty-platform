@@ -13,7 +13,7 @@ use App\Domain\Tenancy\CompanyId;
 final readonly class FollowedPage
 {
     /**
-     * Holds the companies and the next position.
+     * Takes the companies of the page and where the next one starts.
      *
      * @param  list<CompanyId>  $companies  The companies of the page.
      * @param  FollowingCursor|null  $next  Where the next page starts; null on the last page.
@@ -24,8 +24,9 @@ final readonly class FollowedPage
     ) {}
 
     /**
-     * The page of the first positions, from positions read one past the size of the page: when that
-     * extra one is there, the page is not the last, and the next one starts after its last company.
+     * Builds the page of the first positions, from positions read one past the size of the page:
+     * when that extra one is there, the page is not the last, and the next one starts after its
+     * last company.
      *
      * @param  list<FollowingCursor>  $positions  The positions after the cursor, in order, at most
      *                                            one more than the page holds.

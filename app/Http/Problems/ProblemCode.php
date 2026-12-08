@@ -29,7 +29,7 @@ enum ProblemCode: string
     case ServiceUnavailable = 'service_unavailable';
 
     /**
-     * The problem of an HTTP status; a status outside the list is an internal error.
+     * Returns the problem of an HTTP status; a status outside the list is an internal error.
      */
     public static function forStatus(int $status): self
     {
@@ -43,7 +43,7 @@ enum ProblemCode: string
     }
 
     /**
-     * The HTTP status the problem is answered with.
+     * Returns the HTTP status the problem is answered with.
      */
     public function status(): int
     {
@@ -67,7 +67,7 @@ enum ProblemCode: string
     }
 
     /**
-     * The `type` URI: the code in kebab-case under the one base, `/problems/`.
+     * Returns the `type` URI: the code in kebab-case under the one base, `/problems/`.
      */
     public function type(): string
     {
@@ -75,7 +75,7 @@ enum ProblemCode: string
     }
 
     /**
-     * The short, human-readable summary of the problem, the same for every occurrence.
+     * Returns the short, human-readable summary of the problem, the same for every occurrence.
      */
     public function title(): string
     {
@@ -83,7 +83,7 @@ enum ProblemCode: string
     }
 
     /**
-     * What went wrong, for a client's developer; never an exception's message.
+     * Explains what went wrong, for a client's developer; never an exception's message.
      */
     public function detail(): string
     {

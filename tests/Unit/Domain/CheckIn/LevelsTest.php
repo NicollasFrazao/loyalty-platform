@@ -19,7 +19,7 @@ use App\Domain\Shared\Name;
 use App\Domain\Tenancy\CompanyId;
 
 /**
- * A level with the threshold and the cashback in basis points.
+ * Builds a level with the threshold and the cashback in basis points.
  *
  * @throws InvalidCheckInRules when the threshold or the basis points are out of range.
  * @throws InvalidName when the name is refused.
@@ -30,7 +30,8 @@ function level(string $name, int $threshold, int $basisPoints): Level
 }
 
 /**
- * Bronze from the first check-in (1%), Silver from 5 (2.5%), Gold from 10 (5%), given out of order.
+ * Builds Bronze from the first check-in (1%), Silver from 5 (2.5%) and Gold from 10 (5%), given out
+ * of order.
  *
  * @throws InvalidCheckInRules when the levels are refused, which these never are.
  * @throws InvalidName when a name is refused, which none is.
@@ -41,7 +42,7 @@ function checkInLevels(): Levels
 }
 
 /**
- * Customer 1's standing at company 1 after the check-ins and the spend.
+ * Builds customer 1's standing at company 1 after the check-ins and the spend.
  *
  * @throws InvalidIdentifier when a fixed id is refused, which none is.
  * @throws InvalidMoney when the spend is negative.

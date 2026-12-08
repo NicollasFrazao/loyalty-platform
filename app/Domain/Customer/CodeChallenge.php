@@ -12,7 +12,7 @@ use DateTimeImmutable;
 final readonly class CodeChallenge
 {
     /**
-     * Describes the challenge.
+     * Takes the challenge's id, the code's hash, the wrong guesses so far and when it expires.
      *
      * @param  int  $id  The storage's id of the challenge.
      * @param  string  $codeHash  The code's hash; the code itself is never kept.

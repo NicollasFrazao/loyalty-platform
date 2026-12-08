@@ -17,7 +17,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The signed-in customer checks in at a company they follow (`/me/companies/{company}/check-ins`).
+ * The endpoint where the signed-in customer checks in at a company they follow
+ * (`/me/companies/{company}/check-ins`).
  */
 final readonly class CheckInController
 {

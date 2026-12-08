@@ -9,8 +9,8 @@ use App\Domain\Shared\DomainEvents;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Publishes domain events through Laravel's event dispatcher, so a later phase reacts to one with an
- * ordinary listener of its class (queued when it implements `ShouldQueue`).
+ * The publisher of domain events through Laravel's event dispatcher, so a later phase reacts to one
+ * with an ordinary listener of its class (queued when it implements `ShouldQueue`).
  */
 final readonly class LaravelDomainEvents implements DomainEvents
 {

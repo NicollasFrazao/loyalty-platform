@@ -12,13 +12,15 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 /**
- * Turns any exception thrown while answering the customer API into a problem details response, so
- * a client never sees Laravel's error page, an exception's message or a stack trace.
+ * The renderer that turns any exception thrown while answering the customer API into a problem
+ * details response, so a client never sees Laravel's error page, an exception's message or a stack
+ * trace.
  */
 final readonly class ProblemRenderer
 {
     /**
-     * The problem response of the exception, or null for one that already carries its response.
+     * Renders the exception as a problem response, or returns null for one that already carries its
+     * response.
      */
     public static function render(Throwable $error, Request $request): ?ProblemResponse
     {

@@ -15,8 +15,8 @@ use App\Domain\Tenancy\CompanySuspended;
 use App\Domain\Tenancy\ModuleDisabled;
 
 /**
- * Tells a customer their level at a company and the cashback it sets (use case), at the companies
- * where they may check in.
+ * The use case that tells a customer their level at a company and the cashback it sets, at the
+ * companies where they may check in.
  */
 final readonly class ShowLevel
 {
@@ -31,7 +31,7 @@ final readonly class ShowLevel
     ) {}
 
     /**
-     * The customer's level at the company, computed from the thresholds the company has now.
+     * Computes the customer's level at the company from the thresholds the company has now.
      *
      * @throws CompanyNotFound when no company has the id.
      * @throws CompanySuspended when the company is suspended.

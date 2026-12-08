@@ -7,13 +7,13 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * The staff member does not exist, or works for another company: the two are the same answer, so a
- * company cannot learn who works elsewhere.
+ * The error raised when the staff member does not exist or works for another company: the two are
+ * the same answer, so a company cannot learn who works elsewhere.
  */
 final class StaffMemberNotFound extends DomainError
 {
     /**
-     * The error for the id.
+     * Builds the error for the staff member id that matched no one in the company.
      */
     public static function withId(StaffMemberId $id): self
     {

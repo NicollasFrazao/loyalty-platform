@@ -8,7 +8,8 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 
 /**
- * A deferred-work marker names the issue that tracks it: `TODO(#12): ...`, `FIXME(#12): ...`.
+ * The sniff that requires a deferred-work marker to name the issue that tracks it: `TODO(#12):
+ * ...`, `FIXME(#12): ...`.
  *
  * Deferred work without an issue is invisible to planning; the issue number makes it findable
  * and lets the comment go when the issue closes.
@@ -18,7 +19,7 @@ final class TodoWithIssueSniff implements Sniff
     private const string UNTRACKED_MARKER = '/\b(TODO|FIXME)\b(?!\(#\d+\))/';
 
     /**
-     * Comment tokens this sniff reads.
+     * Registers the comment tokens this sniff reads.
      *
      * @return list<int|string>
      */

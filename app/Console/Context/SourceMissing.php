@@ -7,7 +7,7 @@ namespace App\Console\Context;
 use RuntimeException;
 
 /**
- * The context index the surfaces copy does not exist.
+ * The error raised when the context index the surfaces copy does not exist.
  */
 final class SourceMissing extends RuntimeException
 {

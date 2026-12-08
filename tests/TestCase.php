@@ -13,9 +13,9 @@ use Override;
 use Tests\Support\OpenApi\ResponseValidator;
 
 /**
- * Base of every feature test: boots the application with the testing environment of phpunit.xml,
- * and checks every response of the customer API against docs/api/openapi.json (ADR 0005), so an
- * undocumented status, header or field fails the test that met it.
+ * The base of every feature test, which boots the application with the testing environment of
+ * phpunit.xml and checks every response of the customer API against docs/api/openapi.json (ADR
+ * 0005), so an undocumented status, header or field fails the test that met it.
  */
 abstract class TestCase extends BaseTestCase
 {

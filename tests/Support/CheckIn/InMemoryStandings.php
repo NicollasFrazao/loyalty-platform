@@ -10,7 +10,7 @@ use App\Domain\Customer\CustomerId;
 use App\Domain\Tenancy\CompanyId;
 
 /**
- * Keeps the standings in memory.
+ * An in-memory store of each customer's standing at each company.
  */
 final class InMemoryStandings implements Standings
 {
@@ -22,12 +22,12 @@ final class InMemoryStandings implements Standings
     private array $standings = [];
 
     /**
-     * Nothing to hold: one process owns the memory, so check-ins already run one at a time.
+     * Holds nothing: one process owns the memory, so check-ins already run one at a time.
      */
     public function hold(CustomerId $customer, CompanyId $company): void {}
 
     /**
-     * The pair's standing, or a fresh one.
+     * Returns the pair's standing, or a fresh one.
      */
     public function of(CustomerId $customer, CompanyId $company): Standing
     {

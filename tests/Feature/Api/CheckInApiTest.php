@@ -45,7 +45,7 @@ beforeEach(function (): void {
 });
 
 /**
- * An active company that takes check-ins.
+ * Creates an active company that takes check-ins.
  */
 function checkInCompany(): CompanyRecord
 {
@@ -56,7 +56,7 @@ function checkInCompany(): CompanyRecord
 }
 
 /**
- * A customer, signed in to the API, who follows the companies given.
+ * Creates a customer, signed in to the API, who follows the companies given.
  */
 function signedInCustomer(CompanyRecord ...$follows): CustomerRecord
 {
@@ -73,7 +73,7 @@ function signedInCustomer(CompanyRecord ...$follows): CustomerRecord
 }
 
 /**
- * The company's rules and levels, as its owner would set them.
+ * Sets the company's rules and levels, as its owner would.
  *
  * @throws InvalidIdentifier when the company has no stored id.
  * @throws InvalidCheckInRules when the default levels are refused, which they never are.

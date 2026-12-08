@@ -9,13 +9,13 @@ use App\Domain\Shared\DomainError;
 use App\Domain\Tenancy\CompanyId;
 
 /**
- * A customer tried to check in at a company they do not follow; a customer earns only at the
- * companies they follow.
+ * The error raised when a customer tries to check in at a company they do not follow; a customer
+ * earns only at the companies they follow.
  */
 final class CompanyNotFollowed extends DomainError
 {
     /**
-     * The error for the customer and the company.
+     * Builds the error for the customer and the company they do not follow.
      */
     public static function by(CustomerId $customer, CompanyId $company): self
     {

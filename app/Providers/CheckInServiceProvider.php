@@ -15,7 +15,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Composition root of check-ins and levels: binds their storage, so the use cases of
+ * The composition root of check-ins and levels, which binds their storage so the use cases of
  * `App\Application\CheckIn` resolve from the container.
  */
 final class CheckInServiceProvider extends ServiceProvider

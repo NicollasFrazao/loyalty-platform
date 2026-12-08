@@ -30,7 +30,7 @@ final readonly class FollowCompanies
     ) {}
 
     /**
-     * A page of the companies the customer follows, in the order they followed them.
+     * Lists a page of the companies the customer follows, in the order they followed them.
      *
      * @param  int  $limit  How many companies the page holds at most, at least 1.
      * @param  string|null  $cursor  The position the previous page gave as its next one; null for

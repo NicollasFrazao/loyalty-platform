@@ -7,12 +7,14 @@ namespace App\Domain\Customer;
 use DateTimeImmutable;
 
 /**
- * Where customers are kept (port; implemented in Infrastructure). A deleted account is never found.
+ * The store of customers (port; implemented in Infrastructure).
+ *
+ * A deleted account is never found.
  */
 interface CustomerRepository
 {
     /**
-     * The customer who signs in with the phone, if any.
+     * Finds the customer who signs in with the phone, if any.
      */
     public function findByPhone(PhoneNumber $phone): ?CustomerId;
 

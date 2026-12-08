@@ -34,7 +34,7 @@ final class CodePolicy
     public const string WINDOW = 'PT15M';
 
     /**
-     * When a code issued now stops working.
+     * Computes when a code issued at the moment stops working.
      */
     public static function expiryOf(DateTimeImmutable $issuedAt): DateTimeImmutable
     {
@@ -42,7 +42,7 @@ final class CodePolicy
     }
 
     /**
-     * Since when the codes of a phone count against the limit.
+     * Computes since when the codes of a phone count against the limit.
      */
     public static function windowStart(DateTimeImmutable $now): DateTimeImmutable
     {

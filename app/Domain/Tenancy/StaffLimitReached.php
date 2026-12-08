@@ -7,12 +7,12 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * The company has as many staff members as its plan allows.
+ * The error raised when the company already has as many staff members as its plan allows.
  */
 final class StaffLimitReached extends DomainError
 {
     /**
-     * The error for the plan.
+     * Builds the error for the plan whose staff limit was reached.
      */
     public static function of(Plan $plan): self
     {

@@ -23,7 +23,8 @@ final readonly class LevelController
     public function __construct(private ShowLevel $show) {}
 
     /**
-     * The customer's level at the company, the progress it is computed from and the cashback it sets.
+     * Shows the customer's level at the company, the progress it is computed from and the cashback
+     * it sets.
      *
      * @throws ProblemException with 404 when no active company has the id, or 403 when the company does
      *                          not take check-ins or the customer does not follow it.

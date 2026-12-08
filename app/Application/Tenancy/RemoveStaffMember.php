@@ -10,8 +10,8 @@ use App\Domain\Tenancy\StaffMemberNotFound;
 use App\Domain\Tenancy\StaffRepository;
 
 /**
- * Removes a staff member of the acting staff member's own company; only owners may, and nobody
- * removes themselves (use case).
+ * The use case that removes a staff member of the acting staff member's own company; only owners
+ * may, and nobody removes themselves.
  */
 final readonly class RemoveStaffMember
 {

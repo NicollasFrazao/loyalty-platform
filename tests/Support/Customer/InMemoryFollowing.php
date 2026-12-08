@@ -13,7 +13,7 @@ use App\Domain\Tenancy\CompanyId;
 use DateTimeImmutable;
 
 /**
- * Keeps who follows which company in memory, with the moment each followed.
+ * An in-memory record of who follows which company, with the moment each followed.
  */
 final class InMemoryFollowing implements Following
 {
@@ -48,7 +48,8 @@ final class InMemoryFollowing implements Following
     }
 
     /**
-     * A page of the companies of the customer, by when they were followed, then by company id.
+     * Lists a page of the companies of the customer, by when they were followed, then by company
+     * id.
      *
      * @throws InvalidIdentifier when a kept company id is not positive, which none is.
      */
@@ -74,7 +75,7 @@ final class InMemoryFollowing implements Following
     }
 
     /**
-     * Whether the pair is there.
+     * Tells whether the pair is there.
      */
     public function follows(CustomerId $customer, CompanyId $company): bool
     {

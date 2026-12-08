@@ -7,13 +7,14 @@ namespace App\Domain\Customer;
 use App\Domain\Shared\DomainError;
 
 /**
- * A code did not open the account: wrong, expired, used or out of attempts. The same error for all,
- * so a guess learns nothing.
+ * The error raised when a code does not open the account: wrong, expired, used or out of attempts.
+ *
+ * The same error for all, so a guess learns nothing.
  */
 final class CodeRefused extends DomainError
 {
     /**
-     * The error.
+     * Builds the error, the same for every reason a code is refused.
      */
     public static function create(): self
     {

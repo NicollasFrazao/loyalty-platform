@@ -8,7 +8,7 @@ use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Name;
 
 /**
- * Who a staff member is: their name and the email address they sign in with.
+ * The details that identify a staff member: their name and the email address they sign in with.
  */
 final readonly class StaffProfile
 {

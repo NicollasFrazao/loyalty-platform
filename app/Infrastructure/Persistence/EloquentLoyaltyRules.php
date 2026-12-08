@@ -26,7 +26,7 @@ final readonly class EloquentLoyaltyRules implements LoyaltyRules
     public function __construct(private ConnectionInterface $connection) {}
 
     /**
-     * The company's rules, or the defaults when it has not set any.
+     * Returns the company's rules, or the defaults when it has not set any.
      *
      * @throws UnexpectedValueException when the row holds a value no form writes.
      * @throws InvalidCheckInRules when the row holds a value out of its range, which no form writes.
@@ -39,7 +39,7 @@ final readonly class EloquentLoyaltyRules implements LoyaltyRules
     }
 
     /**
-     * The company's levels, or none when it has not set any.
+     * Returns the company's levels, or none when it has not set any.
      *
      * @throws UnexpectedValueException when a row holds a value no form writes.
      * @throws InvalidCheckInRules when the rows hold levels that break the rules, which no form writes.

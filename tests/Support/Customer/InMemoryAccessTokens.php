@@ -13,14 +13,14 @@ use App\Domain\Customer\CustomerId;
 final class InMemoryAccessTokens implements AccessTokens
 {
     /**
-     * The tokens alive.
+     * The tokens not yet revoked, each as "customer|device".
      *
      * @var list<string>
      */
     public private(set) array $tokens = [];
 
     /**
-     * A token for the customer's device.
+     * Issues a token for the customer's device.
      */
     public function issue(CustomerId $customer, string $device): string
     {

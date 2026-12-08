@@ -8,8 +8,10 @@ use App\Infrastructure\Persistence\Eloquent\CompanyRecord;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeds a fresh database with the demo data: two companies and their staff (L1). The app container
- * runs it on every start (`migrate --seed`), so it does nothing once a company exists.
+ * The seeder of a fresh database with the demo data: two companies and their staff (L1).
+ *
+ * The app container runs it on every start (`migrate --seed`), so it does nothing once a company
+ * exists.
  */
 final class DatabaseSeeder extends Seeder
 {

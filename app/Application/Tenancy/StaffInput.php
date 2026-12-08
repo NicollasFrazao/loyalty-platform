@@ -13,7 +13,7 @@ use SensitiveParameter;
 final readonly class StaffInput
 {
     /**
-     * Holds the values as typed.
+     * Takes the name, the email address, the role and the password, as typed.
      */
     public function __construct(
         public string $name,

@@ -16,8 +16,8 @@ use App\Domain\Shared\Clock;
 use SensitiveParameter;
 
 /**
- * Opens the account of a phone with the code sent to it: signs the customer in, or up the first time
- * (use case).
+ * The use case that opens the account of a phone with the code sent to it, signing the customer in,
+ * or up the first time.
  */
 final readonly class VerifyCode
 {
@@ -32,7 +32,7 @@ final readonly class VerifyCode
     ) {}
 
     /**
-     * The customer the code opens; a wrong guess counts against the code.
+     * Checks the code and returns the customer it opens; a wrong guess counts against the code.
      *
      * @throws InvalidCustomerData when the phone is not an international mobile number.
      * @throws CodeRefused when the code is wrong, expired, used or out of attempts.

@@ -12,12 +12,12 @@ use App\Domain\Tenancy\CompanyId;
 interface LoyaltyRules
 {
     /**
-     * The company's check-in rules; the defaults when it has not set any.
+     * Returns the company's check-in rules; the defaults when it has not set any.
      */
     public function checkInRulesOf(CompanyId $company): CheckInRules;
 
     /**
-     * The company's levels; none when it has not set any.
+     * Returns the company's levels; none when it has not set any.
      */
     public function levelsOf(CompanyId $company): Levels;
 

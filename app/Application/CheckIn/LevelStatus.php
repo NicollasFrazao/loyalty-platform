@@ -10,13 +10,14 @@ use App\Domain\CheckIn\LevelBasis;
 use App\Domain\CheckIn\Standing;
 
 /**
- * Where a customer stands at a company: their progress, what the company's thresholds count, their
- * level and the cashback it sets.
+ * The position of a customer at a company: their progress, what the company's thresholds count,
+ * their level and the cashback it sets.
  */
 final readonly class LevelStatus
 {
     /**
-     * Describes it; the level is null below every level.
+     * Takes the progress, the basis the thresholds count, the level (null below every level) and
+     * its cashback.
      */
     public function __construct(
         public Standing $standing,

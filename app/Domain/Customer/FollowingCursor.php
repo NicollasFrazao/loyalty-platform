@@ -11,7 +11,9 @@ use DateTimeZone;
 
 /**
  * A position in the companies a customer follows: when they followed the company, and the company,
- * which orders two companies followed in the same instant. A page starts after it.
+ * which orders two companies followed in the same instant.
+ *
+ * A page starts after it.
  */
 final readonly class FollowingCursor
 {
@@ -21,7 +23,7 @@ final readonly class FollowingCursor
     private const string POSITION = '/^(?<at>\d{1,12}\.\d{6}):(?<company>[1-9]\d{0,17})$/D';
 
     /**
-     * Holds the moment and the company.
+     * Takes when the customer followed the company, and the company.
      */
     public function __construct(
         public DateTimeImmutable $followedAt,
@@ -29,7 +31,7 @@ final readonly class FollowingCursor
     ) {}
 
     /**
-     * The position its text form names.
+     * Reads the position its text form names.
      *
      * @throws InvalidCursor when the text is not the form {@see FollowingCursor::position()} writes.
      */
@@ -53,7 +55,7 @@ final readonly class FollowingCursor
     }
 
     /**
-     * The text form of the position, which {@see FollowingCursor::fromPosition()} reads back.
+     * Writes the position as text, which {@see FollowingCursor::fromPosition()} reads back.
      */
     public function position(): string
     {
@@ -61,7 +63,7 @@ final readonly class FollowingCursor
     }
 
     /**
-     * Whether this position comes after the other one in the order of the list.
+     * Tells whether this position comes after the other one in the order of the list.
      */
     public function isAfter(self $other): bool
     {

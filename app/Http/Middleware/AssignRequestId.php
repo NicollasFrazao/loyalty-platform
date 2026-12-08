@@ -11,9 +11,11 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Gives every request an id, sent back in `X-Request-Id` and shared with the logs: the client's own
- * when it is well formed, so a trace that started in the app or a gateway goes on, a UUIDv7
- * otherwise. A malformed id is never echoed.
+ * The middleware that gives every request an id, sent back in `X-Request-Id` and shared with the
+ * logs: the client's own when it is well formed, so a trace that started in the app or a gateway
+ * goes on, a UUIDv7 otherwise.
+ *
+ * A malformed id is never echoed.
  */
 final readonly class AssignRequestId
 {
@@ -28,7 +30,8 @@ final readonly class AssignRequestId
     private const string KEY = 'request_id';
 
     /**
-     * A client's id is kept when it is a short token of printable ASCII, without spaces; a UUID is one.
+     * The pattern of a client id worth keeping: a short token of printable ASCII, without spaces,
+     * as a UUID is.
      */
     private const string WELL_FORMED = '/\A[\x21-\x7E]{1,128}\z/';
 
@@ -49,7 +52,7 @@ final readonly class AssignRequestId
     }
 
     /**
-     * The request's id, assigned the first time it is asked for.
+     * Returns the request's id, assigned the first time it is asked for.
      */
     public static function of(Request $request): string
     {

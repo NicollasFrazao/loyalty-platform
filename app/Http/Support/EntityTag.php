@@ -26,7 +26,7 @@ final readonly class EntityTag
     private function __construct(public string $value) {}
 
     /**
-     * The tag of a representation.
+     * Computes the tag of a representation.
      *
      * @param  array<array-key, mixed>  $representation  The JSON the resource answers with.
      *
@@ -59,8 +59,9 @@ final readonly class EntityTag
     }
 
     /**
-     * Whether an `If-Match` header lets a change through: `*`, or a list naming this tag. The
-     * comparison is strong, so a weak tag (`W/"…"`) never matches.
+     * Whether an `If-Match` header lets a change through: `*`, or a list naming this tag.
+     *
+     * The comparison is strong, so a weak tag (`W/"…"`) never matches.
      */
     private function isMatchedBy(string $ifMatch): bool
     {

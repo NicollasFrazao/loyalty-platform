@@ -18,7 +18,7 @@ final readonly class PlainPassword
     private const int MIN_LENGTH = 8;
 
     /**
-     * The bytes bcrypt reads.
+     * The most bytes of a password bcrypt reads.
      */
     private const int MAX_BYTES = 72;
 

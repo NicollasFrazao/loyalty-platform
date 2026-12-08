@@ -14,7 +14,8 @@ use App\Domain\Customer\TooManyCodes;
 use App\Domain\Shared\Clock;
 
 /**
- * Sends a one-time code to a phone, to sign up or sign in, within the policy's limit (use case).
+ * The use case that sends a one-time code to a phone, to sign up or sign in, within the policy's
+ * limit.
  */
 final readonly class RequestCode
 {

@@ -23,7 +23,7 @@ use App\Domain\Tenancy\StaffMemberNotFound;
 use Tests\Support\Tenancy\TenancyKit;
 
 /**
- * The emails of the staff members.
+ * Lists the emails of the staff members.
  *
  * @param  list<StaffMember>  $members  The members to read.
  * @return list<string>

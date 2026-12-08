@@ -7,7 +7,8 @@ namespace App\Domain\CheckIn;
 use DateTimeImmutable;
 
 /**
- * Computes a customer's level from their standing and the company's thresholds (domain service).
+ * The domain service that computes a customer's level from their standing and the company's
+ * thresholds.
  *
  * The level is never stored: it is computed again every time the standing changes, so it always
  * follows the thresholds the company has now.
@@ -15,7 +16,7 @@ use DateTimeImmutable;
 final readonly class LevelCalculator
 {
     /**
-     * The highest level whose threshold the standing meets; null when it meets none.
+     * Finds the highest level whose threshold the standing meets; null when it meets none.
      */
     public function levelOf(Levels $levels, Standing $standing): ?Level
     {
@@ -34,7 +35,7 @@ final readonly class LevelCalculator
     }
 
     /**
-     * The cashback the standing earns: its level's, or none below every level.
+     * Returns the cashback the standing earns: its level's, or none below every level.
      */
     public function cashbackOf(Levels $levels, Standing $standing): CashbackRate
     {
@@ -42,8 +43,8 @@ final readonly class LevelCalculator
     }
 
     /**
-     * The event of the customer climbing to a higher level between the two standings; null when the
-     * level stayed the same.
+     * Returns the event of the customer climbing to a higher level between the two standings; null
+     * when the level stayed the same.
      */
     public function climb(Levels $levels, Standing $before, Standing $after, DateTimeImmutable $at): ?LevelReached
     {
