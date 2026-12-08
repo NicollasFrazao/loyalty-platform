@@ -26,7 +26,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 final readonly class EloquentStaffRepository implements StaffRepository
 {
     /**
-     * The company's staff, by name.
+     * Lists the company's staff, by name.
      *
      * @return list<StaffMember>
      */
@@ -36,7 +36,7 @@ final readonly class EloquentStaffRepository implements StaffRepository
     }
 
     /**
-     * The company's staff member with the id.
+     * Returns the company's staff member with the id.
      *
      * @throws StaffMemberNotFound when no member of the company has it.
      * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
@@ -83,7 +83,7 @@ final readonly class EloquentStaffRepository implements StaffRepository
     }
 
     /**
-     * The staff member who signs in with the address, with their hash.
+     * Finds the staff member who signs in with the address, with their hash.
      *
      * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
@@ -95,7 +95,7 @@ final readonly class EloquentStaffRepository implements StaffRepository
     }
 
     /**
-     * The staff member with the id, whatever their company.
+     * Returns the staff member with the id, whatever their company.
      *
      * @throws StaffMemberNotFound when no row has the id.
      * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.

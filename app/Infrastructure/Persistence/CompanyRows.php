@@ -20,13 +20,13 @@ use UnexpectedValueException;
 use ValueError;
 
 /**
- * Maps a row of `companies` and its modules to the domain's company, for
- * {@see EloquentCompanyRepository}.
+ * The mapper from a row of `companies` and its modules to the domain's company, for {@see
+ * EloquentCompanyRepository}.
  */
 final class CompanyRows
 {
     /**
-     * The company a row stands for.
+     * Maps a row and its modules to the company it stands for.
      *
      * @throws UnexpectedValueException when the row holds a value no migration or form writes.
      * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.

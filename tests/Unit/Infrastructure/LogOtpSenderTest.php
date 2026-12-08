@@ -10,7 +10,7 @@ it('writes the code to the log, where the developer reads it', function (): void
     $log = new class extends AbstractLogger
     {
         /**
-         * The lines written.
+         * The lines written to the log, in order.
          *
          * @var list<string>
          */

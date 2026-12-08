@@ -30,7 +30,8 @@ final readonly class ProfileController
     public function __construct(private ManageProfile $profile) {}
 
     /**
-     * The customer, tagged with its `ETag`; `304` with no body when `If-None-Match` names the tag.
+     * Shows the customer, tagged with its `ETag`; `304` with no body when `If-None-Match` names the
+     * tag.
      *
      * @throws AuthenticationException when the account was deleted.
      * @throws JsonException when the customer cannot be encoded.
@@ -49,9 +50,10 @@ final readonly class ProfileController
     }
 
     /**
-     * Merges a patch onto the profile, once `If-Match` names the current `ETag`. The check and the
-     * write are not atomic: the race is accepted, since only the customer edits their own profile
-     * (ADR 0005).
+     * Merges a patch onto the profile, once `If-Match` names the current `ETag`.
+     *
+     * The check and the write are not atomic: the race is accepted, since only the customer edits
+     * their own profile (ADR 0005).
      *
      * @throws ProblemException when `If-Match` is missing (428) or stale (412).
      * @throws ValidationException when a value is refused.

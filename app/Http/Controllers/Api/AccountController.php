@@ -11,7 +11,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Response;
 
 /**
- * Deleting the signed-in customer's own account (`DELETE /me`).
+ * The endpoint that deletes the signed-in customer's own account (`DELETE /me`).
  */
 final readonly class AccountController
 {

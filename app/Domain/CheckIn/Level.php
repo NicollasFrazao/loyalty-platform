@@ -13,7 +13,7 @@ use App\Domain\Shared\Name;
 final readonly class Level
 {
     /**
-     * Describes the level.
+     * Takes the level's name, its threshold and the cashback it sets.
      *
      * @param  int  $threshold  What the customer must reach, in the unit of the company's basis:
      *                          confirmed check-ins, or cents spent. Zero for a level every customer has.

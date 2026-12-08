@@ -12,7 +12,7 @@ use App\Domain\Tenancy\Company;
 final readonly class FollowedCompanies
 {
     /**
-     * Holds the companies and the next position.
+     * Takes the companies of the page and the position of the next one.
      *
      * @param  list<Company>  $companies  The companies of the page, in the order they were followed.
      * @param  string|null  $next  The position of the next page, as {@see FollowCompanies::list()}

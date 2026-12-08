@@ -7,7 +7,8 @@ use App\Http\Problems\ProblemException;
 use App\Http\Support\EntityTag;
 
 /**
- * The code of the problem `If-Match` raises against the tag, or null when it lets the change through.
+ * Returns the code of the problem `If-Match` raises against the tag, or null when it lets the
+ * change through.
  */
 function ifMatchProblem(EntityTag $tag, ?string $ifMatch): ?ProblemCode
 {

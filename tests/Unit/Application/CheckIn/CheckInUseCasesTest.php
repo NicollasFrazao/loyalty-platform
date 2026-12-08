@@ -38,7 +38,7 @@ use App\Domain\Tenancy\Subscription;
 use Tests\Support\CheckIn\CheckInKit;
 
 /**
- * Bronze from 1 check-in (1%), Silver from 3 (2.5%), Gold from 5 (5%).
+ * Builds a ladder of Bronze from 1 check-in (1%), Silver from 3 (2.5%) and Gold from 5 (5%).
  *
  * @throws InvalidCheckInRules when the levels are refused, which these never are.
  * @throws InvalidName when a name is refused, which none is.
@@ -54,7 +54,7 @@ function ladder(): Levels
 }
 
 /**
- * The names of the levels reached, in the order the events were published.
+ * Lists the names of the levels reached, in the order the events were published.
  *
  * @return list<string>
  */

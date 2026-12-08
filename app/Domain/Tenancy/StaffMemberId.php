@@ -7,6 +7,6 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\Identifier;
 
 /**
- * The identity of a staff member of a company.
+ * The stored key a staff member is found by.
  */
 final readonly class StaffMemberId extends Identifier {}

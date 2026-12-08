@@ -23,7 +23,7 @@ use Tests\Support\Tenancy\InMemoryCompanyRepository;
 uses(RefreshDatabase::class);
 
 /**
- * Company 1 of the contract: Corner Bar, on the Growth plan, active, with no module.
+ * Builds company 1 of the contract: Corner Bar, on the Growth plan, active, with no module.
  *
  * @throws InvalidIdentifier when the fixed id is refused, which it never is.
  * @throws InvalidName when the fixed name is refused, which it never is.

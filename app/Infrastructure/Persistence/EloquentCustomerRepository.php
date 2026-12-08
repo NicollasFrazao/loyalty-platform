@@ -23,7 +23,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 final readonly class EloquentCustomerRepository implements CustomerRepository
 {
     /**
-     * The customer who signs in with the phone, if any.
+     * Finds the customer who signs in with the phone, if any.
      *
      * @throws InvalidIdentifier when the row's key is not positive, which no row's is.
      */

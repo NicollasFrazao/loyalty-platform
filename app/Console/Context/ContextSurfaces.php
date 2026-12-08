@@ -8,7 +8,7 @@ use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Keeps the agent surfaces byte-for-byte equal to the context index.
+ * The agent surfaces, kept byte-for-byte equal to the context index.
  *
  * The index (`.context/docs/README.md`) tells an agent to read the conventions before editing; the
  * rules themselves are not copied, so copying the file is the whole generation step and there is a

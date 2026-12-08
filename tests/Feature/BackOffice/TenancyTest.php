@@ -21,7 +21,7 @@ use function Pest\Laravel\seed;
 uses(RefreshDatabase::class);
 
 /**
- * A staff member of the company with the role, signing in with the password "password".
+ * Creates a staff member of the company with the role, signing in with the password "password".
  */
 function staffOf(CompanyRecord $company, Role $role, string $email): User
 {
@@ -29,7 +29,7 @@ function staffOf(CompanyRecord $company, Role $role, string $email): User
 }
 
 /**
- * Two companies with an owner each: A on the Starter plan, B on the Complete one.
+ * Creates two companies with an owner each: A on the Starter plan, B on the Complete one.
  *
  * @return array{User, User}
  */

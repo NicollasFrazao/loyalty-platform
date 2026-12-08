@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 /**
- * Sends a one-time code to a phone, the first step of signing up or in.
+ * The endpoint that sends a one-time code to a phone, the first step of signing up or in.
  */
 final readonly class CodeController
 {

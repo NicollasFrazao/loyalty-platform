@@ -26,37 +26,37 @@ use Tests\Support\Tenancy\TenancyKit;
 final readonly class CustomerKit
 {
     /**
-     * The customers.
+     * The in-memory accounts the use cases sign in and change.
      */
     public InMemoryCustomerRepository $customers;
 
     /**
-     * The codes sent.
+     * The in-memory store of the codes sent.
      */
     public InMemoryCodeChallenges $challenges;
 
     /**
-     * Who follows which company.
+     * The in-memory record of who follows which company.
      */
     public InMemoryFollowing $following;
 
     /**
-     * The tokens.
+     * The in-memory sessions, one token per device.
      */
     public InMemoryAccessTokens $tokens;
 
     /**
-     * The codes as the phones receive them.
+     * The recorder of the codes as the phones receive them.
      */
     public RecordingOtpSender $sender;
 
     /**
-     * The time.
+     * The clock every use case reads, which stands still until the test moves it.
      */
     public FixedClock $clock;
 
     /**
-     * The companies and their staff.
+     * The kit of companies and their staff.
      */
     public TenancyKit $tenancy;
 
@@ -79,7 +79,7 @@ final readonly class CustomerKit
     }
 
     /**
-     * Sends codes.
+     * Builds the use case that sends codes.
      */
     public function requestCode(): RequestCode
     {
@@ -87,7 +87,7 @@ final readonly class CustomerKit
     }
 
     /**
-     * Checks codes.
+     * Builds the use case that checks codes.
      */
     public function verifyCode(): VerifyCode
     {
@@ -95,7 +95,7 @@ final readonly class CustomerKit
     }
 
     /**
-     * Opens and closes sessions.
+     * Builds the use case that opens and closes sessions.
      */
     public function session(): CustomerSession
     {
@@ -103,7 +103,7 @@ final readonly class CustomerKit
     }
 
     /**
-     * Reads and changes profiles.
+     * Builds the use case that reads and changes profiles.
      */
     public function profile(): ManageProfile
     {
@@ -111,7 +111,7 @@ final readonly class CustomerKit
     }
 
     /**
-     * Deletes accounts.
+     * Builds the use case that deletes accounts.
      */
     public function deleteAccount(): DeleteAccount
     {
@@ -119,7 +119,7 @@ final readonly class CustomerKit
     }
 
     /**
-     * Follows companies.
+     * Builds the use case that follows companies.
      */
     public function followCompanies(): FollowCompanies
     {

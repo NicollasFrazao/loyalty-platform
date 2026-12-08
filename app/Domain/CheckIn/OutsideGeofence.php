@@ -7,12 +7,12 @@ namespace App\Domain\CheckIn;
 use App\Domain\Shared\DomainError;
 
 /**
- * A check-in was refused because it was not sent from the company's premises.
+ * The error raised when a check-in is refused because it was not sent from the company's premises.
  */
 final class OutsideGeofence extends DomainError
 {
     /**
-     * The company asks for a location and the app sent none.
+     * Builds the error for a company that asks for a location when the app sent none.
      */
     public static function locationMissing(): self
     {
@@ -20,7 +20,7 @@ final class OutsideGeofence extends DomainError
     }
 
     /**
-     * The phone was too far from the company.
+     * Builds the error for a phone that was too far from the company.
      *
      * @param  float  $distance  How far the phone was, in meters.
      * @param  int  $radius  How far the company accepts, in meters.

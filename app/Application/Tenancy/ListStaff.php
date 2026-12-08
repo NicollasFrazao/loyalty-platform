@@ -18,7 +18,7 @@ final readonly class ListStaff
     public function __construct(private StaffRepository $staff) {}
 
     /**
-     * The company's staff, by name.
+     * Lists the company's staff, by name.
      *
      * @return list<StaffMember>
      */

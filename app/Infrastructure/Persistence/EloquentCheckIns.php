@@ -43,7 +43,7 @@ final readonly class EloquentCheckIns implements CheckIns
     }
 
     /**
-     * The customer's newest check-in at the company that was not rejected.
+     * Finds the customer's newest check-in at the company that was not rejected.
      *
      * @throws UnexpectedValueException when the row holds a value no code writes.
      * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
@@ -61,7 +61,7 @@ final readonly class EloquentCheckIns implements CheckIns
     }
 
     /**
-     * The company's check-in with the id.
+     * Returns the company's check-in with the id.
      *
      * @throws CheckInNotFound when no check-in of the company has the id.
      * @throws UnexpectedValueException when the row holds a value no code writes.
@@ -73,7 +73,7 @@ final readonly class EloquentCheckIns implements CheckIns
     }
 
     /**
-     * The company's pending check-ins, oldest first.
+     * Lists the company's pending check-ins, oldest first.
      *
      * @return list<CheckIn>
      *

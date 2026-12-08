@@ -10,12 +10,12 @@ use App\Domain\Tenancy\CompanyId;
 use DateTimeImmutable;
 
 /**
- * A customer climbed to a higher level at a company, with its cashback (domain event).
+ * The domain event of a customer climbing to a higher level at a company, with its cashback.
  */
 final readonly class LevelReached implements DomainEvent
 {
     /**
-     * Describes the event.
+     * Takes the customer, the company, the level reached and when it was reached.
      */
     public function __construct(
         public CustomerId $customer,

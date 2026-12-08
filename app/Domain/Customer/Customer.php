@@ -13,7 +13,7 @@ use DateTimeImmutable;
 final readonly class Customer
 {
     /**
-     * Describes the customer.
+     * Takes the customer's id, phone, profile and when the phone was verified.
      */
     public function __construct(
         public CustomerId $id,

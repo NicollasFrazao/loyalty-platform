@@ -7,12 +7,12 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * No company has the id asked for.
+ * The error raised when no company has the id asked for.
  */
 final class CompanyNotFound extends DomainError
 {
     /**
-     * The error for the id.
+     * Builds the error for the company id that matched nothing.
      */
     public static function withId(CompanyId $company): self
     {

@@ -11,7 +11,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Composition root of the domain events: they travel through Laravel's dispatcher.
+ * The composition root of the domain events, which travel through Laravel's dispatcher.
  */
 final class DomainEventServiceProvider extends ServiceProvider
 {

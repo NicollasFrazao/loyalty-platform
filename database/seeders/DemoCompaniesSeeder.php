@@ -13,8 +13,9 @@ use App\Infrastructure\Persistence\Eloquent\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeds two companies, each with an owner, a manager and an operator who sign in with the password
- * `password`: `owner@corner-bar.example` and so on, and `owner@harbour-cafe.example` and so on.
+ * The seeder of two companies, each with an owner, a manager and an operator who sign in with the
+ * password `password`: `owner@corner-bar.example` and so on, and `owner@harbour-cafe.example` and
+ * so on.
  */
 final class DemoCompaniesSeeder extends Seeder
 {

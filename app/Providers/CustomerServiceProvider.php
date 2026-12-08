@@ -15,8 +15,8 @@ use App\Infrastructure\Shared\SystemClock;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Composition root of the customers' storage, and of the clock every use case reads (the codes are
- * OneTimeCodeServiceProvider's, the API's session CustomerApiServiceProvider's).
+ * The composition root of the customers' storage, and of the clock every use case reads (the codes
+ * are OneTimeCodeServiceProvider's, the API's session CustomerApiServiceProvider's).
  */
 final class CustomerServiceProvider extends ServiceProvider
 {

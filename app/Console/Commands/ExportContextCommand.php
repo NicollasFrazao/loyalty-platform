@@ -10,7 +10,8 @@ use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Writes the agent surfaces as copies of `.context/docs/README.md` (`php artisan context:export`).
+ * The `php artisan context:export` command, which writes the agent surfaces as copies of
+ * `.context/docs/README.md`.
  */
 final class ExportContextCommand extends Command
 {

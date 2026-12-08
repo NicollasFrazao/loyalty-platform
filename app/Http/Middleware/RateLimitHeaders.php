@@ -12,9 +12,11 @@ use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Rewrites the `X-RateLimit-*` headers of Laravel's throttle into the IETF httpapi ones, named after
- * the limiter: `RateLimit-Policy: "auth";q=10;w=60` and `RateLimit: "auth";r=7;t=42`. A 429 keeps
- * its `Retry-After`.
+ * The middleware that rewrites the `X-RateLimit-*` headers of Laravel's throttle into the IETF
+ * httpapi ones, named after the limiter: `RateLimit-Policy: "auth";q=10;w=60` and `RateLimit:
+ * "auth";r=7;t=42`.
+ *
+ * A 429 keeps its `Retry-After`.
  *
  * It goes before `throttle:<policy>` in the route's middleware, so it sees the response, a 429
  * included, after the throttle has set its headers.

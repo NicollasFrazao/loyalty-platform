@@ -28,7 +28,7 @@ final class CompanyRecord extends Model
     use HasFactory;
 
     /**
-     * The modules the company enabled, in the order they were enabled.
+     * Relates the company to the modules it enabled, in the order they were enabled.
      *
      * @return HasMany<CompanyModuleRecord, $this>
      */

@@ -15,7 +15,7 @@ use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Who follows which company, kept in `company_customers`.
+ * The record of who follows which company, kept in `company_customers`.
  */
 final readonly class EloquentFollowing implements Following
 {
@@ -40,8 +40,8 @@ final readonly class EloquentFollowing implements Following
     }
 
     /**
-     * A page of the customer's companies by keyset over (`followed_at`, `company_id`): it reads one
-     * row past the page to know whether another page follows.
+     * Reads a page of the customer's companies by keyset over (`followed_at`, `company_id`): it
+     * reads one row past the page to know whether another page follows.
      */
     public function companiesOf(CustomerId $customer, int $limit, ?FollowingCursor $after): FollowedPage
     {
@@ -66,7 +66,7 @@ final readonly class EloquentFollowing implements Following
     }
 
     /**
-     * Whether the pair is there.
+     * Tells whether the pair is there.
      */
     public function follows(CustomerId $customer, CompanyId $company): bool
     {
@@ -82,8 +82,10 @@ final readonly class EloquentFollowing implements Following
     }
 
     /**
-     * Keeps only the rows after the position. The moment is compared in the application's time zone,
-     * the one the column's values are written in.
+     * Keeps only the rows after the position.
+     *
+     * The moment is compared in the application's time zone, the one the column's values are
+     * written in.
      *
      * @param  Builder<CompanyCustomerRecord>  $query  The customer's rows.
      */

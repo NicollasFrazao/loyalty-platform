@@ -18,13 +18,13 @@ use DateTimeImmutable;
 use UnexpectedValueException;
 
 /**
- * Maps a row of `customers` to the domain's customer, and the profile back to columns, for
- * {@see EloquentCustomerRepository}.
+ * The mapper from a row of `customers` to the domain's customer, and from the profile back to
+ * columns, for {@see EloquentCustomerRepository}.
  */
 final class CustomerRows
 {
     /**
-     * The customer a row stands for.
+     * Maps a row to the customer it stands for.
      *
      * @throws UnexpectedValueException when the row holds a value no form writes, or no verified phone.
      * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
@@ -48,7 +48,7 @@ final class CustomerRows
     }
 
     /**
-     * The columns of a profile.
+     * Maps a profile to its columns.
      *
      * @return array{name: string|null, birth_date: string|null, document: string|null}
      */

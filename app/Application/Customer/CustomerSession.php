@@ -24,7 +24,7 @@ final readonly class CustomerSession
     ) {}
 
     /**
-     * The token of a new session on the device, for the customer the code opens.
+     * Opens a session on the device for the customer the code opens, and returns its token.
      *
      * @throws InvalidCustomerData when the phone is not an international mobile number.
      * @throws CodeRefused when the code is wrong, expired, used or out of attempts.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Shared;
 
 /**
- * An identifier was built from a value that cannot be a stored key.
+ * The error raised when an identifier is built from a value that cannot be a stored key.
  */
 final class InvalidIdentifier extends DomainError
 {

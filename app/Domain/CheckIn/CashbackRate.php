@@ -21,7 +21,7 @@ final readonly class CashbackRate
     private function __construct(public int $basisPoints) {}
 
     /**
-     * The rate.
+     * Builds a rate from basis points, once they are within range.
      *
      * @param  int  $basisPoints  From 0 to MAX_BASIS_POINTS.
      *
@@ -40,7 +40,7 @@ final readonly class CashbackRate
     }
 
     /**
-     * No cashback: the rate of a customer below every level.
+     * Returns the rate of no cashback, the one of a customer below every level.
      */
     public static function none(): self
     {

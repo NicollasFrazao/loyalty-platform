@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Shared;
 
 /**
- * An amount of money was built from a value no amount can have.
+ * The error raised when an amount of money is built from a value no amount can have.
  */
 final class InvalidMoney extends DomainError
 {

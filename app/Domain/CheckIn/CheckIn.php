@@ -10,7 +10,7 @@ namespace App\Domain\CheckIn;
 final readonly class CheckIn
 {
     /**
-     * Describes the check-in.
+     * Takes the check-in's id, the visit it records and its status.
      */
     public function __construct(
         public CheckInId $id,
@@ -19,7 +19,7 @@ final readonly class CheckIn
     ) {}
 
     /**
-     * The same check-in, confirmed by a staff member.
+     * Returns the same check-in, confirmed by a staff member.
      *
      * @throws CheckInAlreadyReviewed when it is not waiting for a staff member.
      */
@@ -29,7 +29,7 @@ final readonly class CheckIn
     }
 
     /**
-     * The same check-in, turned down by a staff member.
+     * Returns the same check-in, turned down by a staff member.
      *
      * @throws CheckInAlreadyReviewed when it is not waiting for a staff member.
      */

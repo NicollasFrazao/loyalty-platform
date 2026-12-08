@@ -13,7 +13,7 @@ use App\Domain\Customer\CustomerField;
 final readonly class ProfileInput
 {
     /**
-     * Holds the values as typed and the fields the patch sends.
+     * Takes the values as typed and the fields the patch sends.
      *
      * @param  list<CustomerField>  $present  The fields the patch sends; the others keep their value.
      */
@@ -25,7 +25,7 @@ final readonly class ProfileInput
     ) {}
 
     /**
-     * Whether the patch sends the field, a null included.
+     * Tells whether the patch sends the field, a null included.
      */
     public function sends(CustomerField $field): bool
     {

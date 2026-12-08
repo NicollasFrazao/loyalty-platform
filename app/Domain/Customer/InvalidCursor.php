@@ -7,12 +7,13 @@ namespace App\Domain\Customer;
 use App\Domain\Shared\DomainError;
 
 /**
- * A cursor names no position in a list: it was not given by the list, or was changed on the way.
+ * The error raised when a cursor names no position in a list: it was not given by the list, or was
+ * changed on the way.
  */
 final class InvalidCursor extends DomainError
 {
     /**
-     * The error for a cursor that cannot be read.
+     * Builds the error for a cursor that cannot be read.
      */
     public static function unreadable(): self
     {

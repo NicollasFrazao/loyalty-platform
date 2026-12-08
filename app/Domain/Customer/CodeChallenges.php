@@ -17,7 +17,7 @@ interface CodeChallenges
     public function open(PhoneNumber $phone, string $codeHash, DateTimeImmutable $issuedAt): void;
 
     /**
-     * The latest unused code of the phone, if any.
+     * Finds the latest unused code of the phone, if any.
      */
     public function latest(PhoneNumber $phone): ?CodeChallenge;
 
@@ -32,7 +32,7 @@ interface CodeChallenges
     public function close(CodeChallenge $challenge, DateTimeImmutable $usedAt): void;
 
     /**
-     * How many codes the phone received since the moment.
+     * Counts the codes the phone received since the moment.
      */
     public function countSince(PhoneNumber $phone, DateTimeImmutable $since): int;
 }

@@ -7,8 +7,8 @@ namespace App\Domain\Customer;
 use SensitiveParameter;
 
 /**
- * Delivers a one-time code to a phone (port; the development adapter writes it to the log, a
- * production one would send an SMS).
+ * The channel that delivers a one-time code to a phone (port; the development adapter writes it to
+ * the log, a production one would send an SMS).
  */
 interface OtpSender
 {

@@ -11,8 +11,8 @@ use App\Domain\CheckIn\LoyaltyRules;
 use App\Domain\Tenancy\NotAllowed;
 
 /**
- * Sets the check-in rules and the levels of the acting staff member's own company (use case); only
- * owners and managers may.
+ * The use case that sets the check-in rules and the levels of the acting staff member's own
+ * company; only owners and managers may.
  */
 final readonly class ConfigureLoyaltyRules
 {

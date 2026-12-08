@@ -11,8 +11,9 @@ use Illuminate\Validation\Rule;
 use UnexpectedValueException;
 
 /**
- * The new-staff-member form: a name, an email address, a role and the first password, twice. The
- * company is the acting staff member's, never a field.
+ * The new-staff-member form: a name, an email address, a role and the first password, twice.
+ *
+ * The company is the acting staff member's, never a field.
  */
 final class StaffRequest extends FormRequest
 {
@@ -22,7 +23,7 @@ final class StaffRequest extends FormRequest
     private const int MAX_LENGTH = 255;
 
     /**
-     * The shape of the input.
+     * Returns the shape of the input.
      *
      * @return array<string, list<mixed>>
      */
@@ -37,7 +38,7 @@ final class StaffRequest extends FormRequest
     }
 
     /**
-     * The input of the use case.
+     * Builds the input of the use case.
      *
      * @throws UnexpectedValueException when the validated role is missing.
      */

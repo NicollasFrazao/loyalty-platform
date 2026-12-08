@@ -17,13 +17,13 @@ use UnexpectedValueException;
 use ValueError;
 
 /**
- * Maps the rows of `level_bases` and `levels` to a company's levels and back, for
- * {@see EloquentLoyaltyRules}.
+ * The mapper between the rows of `level_bases` and `levels` and a company's levels, for {@see
+ * EloquentLoyaltyRules}.
  */
 final class LevelRows
 {
     /**
-     * The levels the rows stand for, on the basis the company counts them.
+     * Maps the rows to the levels they stand for, on the basis the company counts them.
      *
      * @param  string  $basis  The company's row of `level_bases`.
      * @param  iterable<LevelRecord>  $records  The company's rows of `levels`.
@@ -50,7 +50,7 @@ final class LevelRows
     }
 
     /**
-     * The rows of the company's levels.
+     * Maps the company's levels to their rows.
      *
      * @return list<array{company_id: int, name: string, threshold: int, cashback_basis_points: int}>
      */

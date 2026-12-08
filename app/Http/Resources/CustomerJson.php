@@ -14,7 +14,7 @@ use DateTimeInterface;
 final class CustomerJson
 {
     /**
-     * A customer.
+     * Renders a customer.
      *
      * @return array{id: int, phone: string, phone_verified_at: string, name: string|null, birth_date: string|null, document: string|null}
      */
@@ -31,7 +31,7 @@ final class CustomerJson
     }
 
     /**
-     * A company a customer follows.
+     * Renders a company a customer follows.
      *
      * @return array{id: int, name: string}
      */

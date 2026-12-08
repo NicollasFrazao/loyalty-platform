@@ -15,7 +15,7 @@ use App\Domain\Tenancy\CompanyId;
 final readonly class Standing
 {
     /**
-     * Describes the progress.
+     * Takes the customer, the company, the confirmed check-ins and the amount spent.
      *
      * @param  int  $checkIns  Confirmed check-ins.
      */
@@ -27,7 +27,8 @@ final readonly class Standing
     ) {}
 
     /**
-     * The progress of a customer who has not checked in or spent anything at the company yet.
+     * Starts the progress of a customer who has not checked in or spent anything at the company
+     * yet.
      */
     public static function fresh(CustomerId $customer, CompanyId $company): self
     {
@@ -35,7 +36,7 @@ final readonly class Standing
     }
 
     /**
-     * The same progress with one more confirmed check-in.
+     * Returns the same progress with one more confirmed check-in.
      */
     public function afterCheckIn(): self
     {
@@ -43,7 +44,7 @@ final readonly class Standing
     }
 
     /**
-     * The same progress with the amount spent added.
+     * Returns the same progress with the amount spent added.
      */
     public function afterSpending(Money $amount): self
     {
@@ -51,7 +52,7 @@ final readonly class Standing
     }
 
     /**
-     * The number the company's thresholds are compared with: check-ins, or cents spent.
+     * Returns the number the company's thresholds are compared with: check-ins, or cents spent.
      */
     public function measuredBy(LevelBasis $basis): int
     {

@@ -6,7 +6,9 @@ namespace App\Domain\Customer;
 
 /**
  * A customer's CPF, the Brazilian taxpayer number: eleven digits whose last two are check digits of
- * the first nine. Optional on the profile; kept as the digits only.
+ * the first nine.
+ *
+ * Optional on the profile; kept as the digits only.
  */
 final readonly class Document
 {
@@ -26,7 +28,7 @@ final readonly class Document
     private const int MODULUS = 11;
 
     /**
-     * A remainder of ten is written as the digit zero.
+     * The remainder that is written as the digit zero.
      */
     private const int TEN = 10;
 

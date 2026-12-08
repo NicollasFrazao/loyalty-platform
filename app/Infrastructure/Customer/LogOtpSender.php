@@ -10,7 +10,9 @@ use Psr\Log\LoggerInterface;
 use SensitiveParameter;
 
 /**
- * The development double of an SMS gateway: writes the code to the log, where the developer reads it.
+ * The development double of an SMS gateway, which writes the code to the log where the developer
+ * reads it.
+ *
  * No production gateway exists yet (tech debt TD-06).
  */
 final readonly class LogOtpSender implements OtpSender

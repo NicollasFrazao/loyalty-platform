@@ -7,12 +7,12 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * A sign-in failed; the same error for an unknown email and a wrong password.
+ * The error raised when a sign-in fails; the same error for an unknown email and a wrong password.
  */
 final class InvalidCredentials extends DomainError
 {
     /**
-     * The error, without saying which was wrong.
+     * Builds the error, which does not say whether the email or the password was wrong.
      */
     public static function create(): self
     {

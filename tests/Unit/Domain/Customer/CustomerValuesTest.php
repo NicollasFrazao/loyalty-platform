@@ -11,7 +11,7 @@ use App\Domain\Customer\InvalidCustomerData;
 use App\Domain\Customer\PhoneNumber;
 
 /**
- * The field the call refuses, or null when it accepts the value.
+ * Returns the field the call refuses, or null when it accepts the value.
  *
  * @param  Closure(): mixed  $call  Reads a value.
  */

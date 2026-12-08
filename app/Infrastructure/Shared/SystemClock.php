@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
 final readonly class SystemClock implements Clock
 {
     /**
-     * Now.
+     * Returns the current moment, which a feature test may travel.
      */
     public function now(): CarbonImmutable
     {

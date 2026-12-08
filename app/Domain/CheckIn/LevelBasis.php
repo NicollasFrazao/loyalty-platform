@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\CheckIn;
 
 /**
- * What a company's level thresholds count: confirmed check-ins, or cents spent.
+ * The quantity a company's level thresholds count: confirmed check-ins, or cents spent.
  */
 enum LevelBasis: string
 {

@@ -14,7 +14,7 @@ use DateTimeImmutable;
 final readonly class Visit
 {
     /**
-     * Describes the visit; the location is null when the app did not send one.
+     * Takes who visited, where and when; the location is null when the app did not send one.
      */
     public function __construct(
         public CustomerId $customer,

@@ -16,13 +16,15 @@ use UnexpectedValueException;
 use ValueError;
 
 /**
- * Maps a row of `check_in_rules` to a company's check-in rules and back, for
- * {@see EloquentLoyaltyRules}. A geofence is three columns, all null when the company has none.
+ * The mapper between a row of `check_in_rules` and a company's check-in rules, for {@see
+ * EloquentLoyaltyRules}.
+ *
+ * A geofence is three columns, all null when the company has none.
  */
 final class CheckInRulesRows
 {
     /**
-     * The rules a row stands for.
+     * Maps a row to the rules it stands for.
      *
      * @throws UnexpectedValueException when the row holds a value no form writes.
      */
@@ -40,7 +42,7 @@ final class CheckInRulesRows
     }
 
     /**
-     * The columns of the rules.
+     * Maps the rules to their columns.
      *
      * @return array{cooldown_minutes: int, confirmation: string, geofence_latitude: float|null, geofence_longitude: float|null, geofence_radius_meters: int|null}
      */

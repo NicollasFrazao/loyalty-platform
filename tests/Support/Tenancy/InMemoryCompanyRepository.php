@@ -10,7 +10,7 @@ use App\Domain\Tenancy\CompanyNotFound;
 use App\Domain\Tenancy\CompanyRepository;
 
 /**
- * Keeps companies in memory, keyed by id.
+ * An in-memory store of companies, keyed by id.
  */
 final class InMemoryCompanyRepository implements CompanyRepository
 {
@@ -32,7 +32,7 @@ final class InMemoryCompanyRepository implements CompanyRepository
     }
 
     /**
-     * The company with the id.
+     * Returns the company with the id.
      *
      * @throws CompanyNotFound when there is none.
      */

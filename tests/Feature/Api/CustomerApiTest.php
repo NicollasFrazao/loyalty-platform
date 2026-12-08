@@ -39,7 +39,7 @@ beforeEach(function (): void {
 });
 
 /**
- * The code the phone received last.
+ * Returns the code the phone received last.
  *
  * @throws InvalidCustomerData when the phone is refused.
  */
@@ -63,7 +63,7 @@ function signUpByPhone(string $phone): TestResponse
 }
 
 /**
- * The token a session answer carries.
+ * Returns the token a session answer carries.
  *
  * @param  TestResponse<Response>  $response  The answer of `POST /api/v1/auth/tokens`.
  *
@@ -88,7 +88,8 @@ function tokenFor(string $phone): string
 }
 
 /**
- * The bearer header of a token, for the next request; the guards forget the last request's customer.
+ * Builds the bearer header of a token, for the next request; the guards forget the last request's
+ * customer.
  *
  * @return array{Authorization: string}
  */
@@ -100,7 +101,7 @@ function bearer(string $token): array
 }
 
 /**
- * The `ETag` of the customer's `/me`, as `GET /me` answers it now.
+ * Returns the `ETag` of the customer's `/me`, as `GET /me` answers it now.
  *
  * @throws UnexpectedValueException when the answer carries none.
  */

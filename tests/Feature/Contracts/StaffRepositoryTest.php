@@ -37,8 +37,8 @@ dataset('staff repositories', [
 ]);
 
 /**
- * A new staff member of the company; the hash is a bcrypt one, as the user model keeps hashes it is
- * given and hashes anything else.
+ * Builds a new staff member of the company; the hash is a bcrypt one, as the user model keeps
+ * hashes it is given and hashes anything else.
  *
  * @throws InvalidIdentifier when the company id is not positive.
  * @throws InvalidStaffData when the name or the email is refused.

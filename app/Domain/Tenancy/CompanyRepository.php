@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Tenancy;
 
 /**
- * Where companies are kept (port; implemented in Infrastructure).
+ * The store of companies (port; implemented in Infrastructure).
  */
 interface CompanyRepository
 {

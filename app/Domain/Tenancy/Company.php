@@ -30,7 +30,8 @@ final readonly class Company
     private array $modules;
 
     /**
-     * Describes the company; a module its plan does not allow is refused.
+     * Takes the company's id, name, subscription and enabled modules, refusing a module its plan
+     * does not allow.
      *
      * @throws ModuleNotInPlan when a module is not in the plan.
      */
@@ -56,7 +57,7 @@ final readonly class Company
     }
 
     /**
-     * The same company with the module enabled.
+     * Returns the same company with the module enabled.
      *
      * @throws ModuleNotInPlan when the plan does not include it.
      */
@@ -66,7 +67,7 @@ final readonly class Company
     }
 
     /**
-     * The same company with the module disabled.
+     * Returns the same company with the module disabled.
      */
     public function disable(Module $module): self
     {
@@ -85,7 +86,7 @@ final readonly class Company
     }
 
     /**
-     * The enabled modules, in the order they were enabled.
+     * Lists the enabled modules, in the order they were enabled.
      *
      * @return list<Module>
      */

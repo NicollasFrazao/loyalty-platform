@@ -16,8 +16,8 @@ use App\Domain\Tenancy\StaffProfile;
 use App\Domain\Tenancy\StaffRepository;
 
 /**
- * Adds a staff member to the acting staff member's own company, within the plan's limit; only
- * owners may (use case).
+ * The use case that adds a staff member to the acting staff member's own company, within the plan's
+ * limit; only owners may.
  */
 final readonly class AddStaffMember
 {

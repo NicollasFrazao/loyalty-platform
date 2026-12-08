@@ -10,7 +10,7 @@ namespace App\Domain\Tenancy;
 final readonly class NewStaffMember
 {
     /**
-     * Describes the staff member.
+     * Takes the company, the profile, the role and the password's hash of the member to add.
      */
     public function __construct(
         public CompanyId $company,

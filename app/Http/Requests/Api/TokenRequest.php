@@ -7,7 +7,8 @@ namespace App\Http\Requests\Api;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Opens a session: the phone, the code sent to it, and a name for the device the token is for.
+ * A request that opens a session: the phone, the code sent to it, and a name for the device the
+ * token is for.
  */
 final class TokenRequest extends FormRequest
 {
@@ -22,7 +23,7 @@ final class TokenRequest extends FormRequest
     private const int MAX_DEVICE = 100;
 
     /**
-     * The shape of the input.
+     * Returns the shape of the input.
      *
      * @return array<string, list<string>>
      */
@@ -36,7 +37,7 @@ final class TokenRequest extends FormRequest
     }
 
     /**
-     * The phone as typed.
+     * Returns the phone as typed.
      */
     public function phone(): string
     {
@@ -44,7 +45,7 @@ final class TokenRequest extends FormRequest
     }
 
     /**
-     * The code as typed.
+     * Returns the code as typed.
      */
     public function code(): string
     {
@@ -52,7 +53,7 @@ final class TokenRequest extends FormRequest
     }
 
     /**
-     * The device's name.
+     * Returns the name the app gives the device.
      */
     public function device(): string
     {

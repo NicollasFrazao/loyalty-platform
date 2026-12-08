@@ -11,7 +11,7 @@ namespace App\Domain\Customer;
 interface AccessTokens
 {
     /**
-     * A new token for the customer's device; only this answer ever shows it.
+     * Issues a new token for the customer's device; only this answer ever shows it.
      */
     public function issue(CustomerId $customer, string $device): string;
 

@@ -31,17 +31,17 @@ use App\Domain\Tenancy\Subscription;
 final readonly class TenancyKit
 {
     /**
-     * The companies.
+     * The in-memory store of the two companies.
      */
     public InMemoryCompanyRepository $companies;
 
     /**
-     * The staff.
+     * The in-memory store of the companies' staff members.
      */
     public InMemoryStaffRepository $staff;
 
     /**
-     * The hasher.
+     * The test hasher every password goes through.
      */
     public PrefixHasher $hasher;
 

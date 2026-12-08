@@ -43,7 +43,7 @@ final readonly class EloquentStandings implements Standings
     }
 
     /**
-     * The pair's row, or a fresh standing when there is none.
+     * Returns the pair's row, or a fresh standing when there is none.
      *
      * @throws UnexpectedValueException when the row holds a negative amount.
      */

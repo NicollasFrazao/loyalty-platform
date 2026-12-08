@@ -16,8 +16,8 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Removing a staff member of the acting staff member's own company; one of another company is not
- * found.
+ * The endpoint that removes a staff member of the acting staff member's own company; one of another
+ * company is not found.
  */
 final readonly class StaffRemovalController
 {

@@ -16,7 +16,7 @@ final readonly class OpaqueCursor
     private const string ALPHABET = '/^[A-Za-z0-9_-]+$/D';
 
     /**
-     * The cursor of a position.
+     * Encodes a position as a cursor.
      */
     public static function encode(string $position): string
     {
@@ -24,7 +24,7 @@ final readonly class OpaqueCursor
     }
 
     /**
-     * The position a cursor carries, or null when it is not base64url.
+     * Decodes the position a cursor carries, or returns null when it is not base64url.
      */
     public static function decode(string $cursor): ?string
     {

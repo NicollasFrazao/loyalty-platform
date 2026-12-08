@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Sanctum's API tokens, which the customer app sends with every request (L2).
+     * Creates the table of Sanctum's API tokens, which the customer app sends with every request
+     * (L2).
      */
     public function up(): void
     {

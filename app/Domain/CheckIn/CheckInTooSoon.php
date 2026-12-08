@@ -9,7 +9,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 
 /**
- * A customer checked in at a company again before the company's cooldown was over.
+ * The error raised when a customer checks in at a company again before the company's cooldown is
+ * over.
  */
 final class CheckInTooSoon extends DomainError
 {
@@ -25,7 +26,7 @@ final class CheckInTooSoon extends DomainError
     }
 
     /**
-     * The error, with the moment the next check-in is accepted.
+     * Builds the error, with the moment the next check-in is accepted.
      */
     public static function until(DateTimeImmutable $allowedFrom): self
     {

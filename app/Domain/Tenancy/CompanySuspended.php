@@ -7,12 +7,12 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * A suspended company was asked to do business.
+ * The error raised when a suspended company is asked to do business.
  */
 final class CompanySuspended extends DomainError
 {
     /**
-     * The error for the company.
+     * Builds the error for the suspended company.
      */
     public static function withId(CompanyId $company): self
     {

@@ -17,7 +17,7 @@ use App\Domain\Shared\DomainError;
 use App\Domain\Tenancy\CompanyId;
 
 /**
- * A customer checks in at a company they follow, within the company's rules (use case).
+ * The use case of a customer checking in at a company they follow, within the company's rules.
  */
 final readonly class RecordCheckIn
 {
@@ -33,9 +33,11 @@ final readonly class RecordCheckIn
 
     /**
      * Records the check-in: confirmed and counted at once, or waiting for a staff member when the
-     * company confirms its check-ins. Run it in a transaction: it holds the customer's standing at
-     * the company first, so two check-ins sent at once are recorded one after the other, and the
-     * second one meets the cooldown of the first.
+     * company confirms its check-ins.
+     *
+     * Run it in a transaction: it holds the customer's standing at the company first, so two
+     * check-ins sent at once are recorded one after the other, and the second one meets the
+     * cooldown of the first.
      *
      * @param  Coordinates|null  $location  Where the phone was; null when the app sent no location.
      *

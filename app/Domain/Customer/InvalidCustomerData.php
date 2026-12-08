@@ -7,7 +7,7 @@ namespace App\Domain\Customer;
 use App\Domain\Shared\DomainError;
 
 /**
- * A value the app sent for a customer is not valid; the field says which.
+ * The error raised when a value the app sent for a customer is not valid; the field says which.
  */
 final class InvalidCustomerData extends DomainError
 {
@@ -22,7 +22,7 @@ final class InvalidCustomerData extends DomainError
     }
 
     /**
-     * The error for one field.
+     * Builds the error for one field, with the reason it was refused.
      */
     public static function of(CustomerField $field, string $reason): self
     {

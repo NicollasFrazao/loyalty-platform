@@ -15,7 +15,7 @@ final readonly class Money
     private function __construct(public int $cents) {}
 
     /**
-     * The amount of cents.
+     * Builds an amount from a number of cents, once it is not negative.
      *
      * @throws InvalidMoney when the amount is negative.
      */
@@ -29,7 +29,7 @@ final readonly class Money
     }
 
     /**
-     * Nothing.
+     * Returns the amount of no money at all.
      */
     public static function zero(): self
     {
@@ -37,7 +37,7 @@ final readonly class Money
     }
 
     /**
-     * This amount and the other together.
+     * Adds the other amount to this one and returns the sum.
      */
     public function plus(self $other): self
     {

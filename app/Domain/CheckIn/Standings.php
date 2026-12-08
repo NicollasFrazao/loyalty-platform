@@ -22,7 +22,7 @@ interface Standings
     public function hold(CustomerId $customer, CompanyId $company): void;
 
     /**
-     * The customer's progress at the company; a fresh one when they have none yet.
+     * Returns the customer's progress at the company; a fresh one when they have none yet.
      */
     public function of(CustomerId $customer, CompanyId $company): Standing;
 

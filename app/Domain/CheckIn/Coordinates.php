@@ -16,12 +16,13 @@ final readonly class Coordinates
     private const float EARTH_DIAMETER_METERS = 12_742_000.0;
 
     /**
-     * The haversine of an angle is the square of the sine of half of it.
+     * The factor that halves an angle: the haversine of an angle is the square of the sine of half
+     * of it.
      */
     private const float HALF = 0.5;
 
     /**
-     * The largest haversine there is: rounding may push one a hair above it, outside asin's domain.
+     * The largest haversine there is, which rounding may push a hair above, outside asin's domain.
      */
     private const float MAX_HAVERSINE = 1.0;
 
@@ -36,7 +37,7 @@ final readonly class Coordinates
     private const float MAX_LONGITUDE = 180.0;
 
     /**
-     * Holds the point.
+     * Takes a point's latitude and longitude, refusing a degree outside its range.
      *
      * @param  float  $latitude  Degrees north (negative south), from -90 to 90.
      * @param  float  $longitude  Degrees east (negative west), from -180 to 180.
@@ -57,8 +58,8 @@ final readonly class Coordinates
     }
 
     /**
-     * How far the other point is along the surface, in meters (the haversine formula, within a few
-     * meters at the scale of a shop).
+     * Measures how far the other point is along the surface, in meters (the haversine formula,
+     * within a few meters at the scale of a shop).
      */
     public function distanceTo(self $other): float
     {

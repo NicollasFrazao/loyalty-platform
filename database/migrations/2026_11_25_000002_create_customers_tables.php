@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Customers (who sign in by phone), the one-time codes sent to phones, and the companies each
-     * customer follows (L2).
+     * Creates the tables of customers (who sign in by phone), the one-time codes sent to phones,
+     * and the companies each customer follows (L2).
      */
     public function up(): void
     {

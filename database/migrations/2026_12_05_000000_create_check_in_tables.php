@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Each company's check-in rules and levels, the check-ins, and each customer's standing at each
-     * company (L3b, #42). A level is never stored: it is computed from the standing.
+     * Creates the tables of each company's check-in rules and levels, the check-ins, and each
+     * customer's standing at each company (L3b, #42).
+     *
+     * A level is never stored: it is computed from the standing.
      */
     public function up(): void
     {

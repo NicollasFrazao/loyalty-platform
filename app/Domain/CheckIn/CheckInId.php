@@ -7,6 +7,6 @@ namespace App\Domain\CheckIn;
 use App\Domain\Shared\Identifier;
 
 /**
- * The identity of a check-in.
+ * The stored key a check-in is found by.
  */
 final readonly class CheckInId extends Identifier {}

@@ -14,8 +14,10 @@ use App\Domain\Tenancy\StaffRepository;
 use SensitiveParameter;
 
 /**
- * Checks a staff member's email address and password and says who signed in (use case). An unknown
- * email costs one hash check too, so the time taken does not tell which emails have an account.
+ * The use case that checks a staff member's email address and password and says who signed in.
+ *
+ * An unknown email costs one hash check too, so the time taken does not tell which emails have an
+ * account.
  */
 final readonly class SignIn
 {
@@ -28,7 +30,7 @@ final readonly class SignIn
     ) {}
 
     /**
-     * The staff member the email and the password open.
+     * Returns the staff member the email and the password open.
      *
      * @throws InvalidCredentials when no staff member has the email or the password is wrong.
      */

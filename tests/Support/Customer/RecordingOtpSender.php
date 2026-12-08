@@ -11,7 +11,7 @@ use LogicException;
 use SensitiveParameter;
 
 /**
- * Keeps the codes it is asked to send, so a test can type the one a phone received.
+ * A sender that keeps the codes it is asked to send, so a test can type the one a phone received.
  */
 final class RecordingOtpSender implements OtpSender
 {
@@ -31,7 +31,7 @@ final class RecordingOtpSender implements OtpSender
     }
 
     /**
-     * The last code the phone received, the phone typed in any form.
+     * Returns the last code the phone received, the phone typed in any form.
      *
      * @throws LogicException when it received none.
      * @throws InvalidCustomerData when the phone is refused.

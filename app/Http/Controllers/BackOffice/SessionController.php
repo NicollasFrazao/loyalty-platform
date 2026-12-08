@@ -16,8 +16,8 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Staff members signing in to the back office and out; failed sign-ins are limited per email and
- * address.
+ * The back office's sign-in and sign-out of staff members; failed sign-ins are limited per email
+ * and address.
  */
 final readonly class SessionController
 {
@@ -37,7 +37,7 @@ final readonly class SessionController
     public function __construct(private SignIn $signIn) {}
 
     /**
-     * The sign-in form.
+     * Shows the sign-in form.
      */
     public function create(): View
     {

@@ -10,7 +10,7 @@ namespace App\Domain\Tenancy;
 final readonly class StaffMember
 {
     /**
-     * Describes the staff member.
+     * Takes the staff member's id, company, profile and role.
      */
     public function __construct(
         public StaffMemberId $id,

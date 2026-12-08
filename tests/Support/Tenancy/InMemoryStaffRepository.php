@@ -16,7 +16,7 @@ use App\Domain\Tenancy\StaffMemberNotFound;
 use App\Domain\Tenancy\StaffRepository;
 
 /**
- * Keeps staff members and their password hashes in memory, numbered from 1.
+ * An in-memory store of staff members and their password hashes, numbered from 1.
  */
 final class InMemoryStaffRepository implements StaffRepository
 {
@@ -28,7 +28,7 @@ final class InMemoryStaffRepository implements StaffRepository
     private array $staff = [];
 
     /**
-     * The company's staff, by name.
+     * Lists the company's staff, by name.
      *
      * @return list<StaffMember>
      */
@@ -50,7 +50,7 @@ final class InMemoryStaffRepository implements StaffRepository
     }
 
     /**
-     * The company's staff member with the id.
+     * Returns the company's staff member with the id.
      *
      * @throws StaffMemberNotFound when no member of the company has it.
      */
@@ -91,7 +91,7 @@ final class InMemoryStaffRepository implements StaffRepository
     }
 
     /**
-     * The staff member who signs in with the address.
+     * Finds the staff member who signs in with the address.
      */
     public function credentialsFor(EmailAddress $email): ?StaffCredentials
     {
@@ -105,7 +105,7 @@ final class InMemoryStaffRepository implements StaffRepository
     }
 
     /**
-     * The staff member with the id.
+     * Returns the staff member with the id.
      *
      * @throws StaffMemberNotFound when there is none.
      */

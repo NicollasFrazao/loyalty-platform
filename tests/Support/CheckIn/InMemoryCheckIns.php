@@ -15,7 +15,7 @@ use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 
 /**
- * Keeps the check-ins in memory, numbered from 1 in the order they were made.
+ * An in-memory store of check-ins, numbered from 1 in the order they were made.
  */
 final class InMemoryCheckIns implements CheckIns
 {
@@ -40,7 +40,7 @@ final class InMemoryCheckIns implements CheckIns
     }
 
     /**
-     * The newest check-in of the pair that was not rejected.
+     * Finds the newest check-in of the pair that was not rejected.
      */
     public function latest(CustomerId $customer, CompanyId $company): ?CheckIn
     {
@@ -62,7 +62,7 @@ final class InMemoryCheckIns implements CheckIns
     }
 
     /**
-     * The check-in, when it belongs to the company.
+     * Returns the check-in, when it belongs to the company.
      *
      * @throws CheckInNotFound when no check-in of the company has the id.
      */
@@ -81,7 +81,7 @@ final class InMemoryCheckIns implements CheckIns
     }
 
     /**
-     * The company's pending check-ins, oldest first.
+     * Lists the company's pending check-ins, oldest first.
      *
      * @return list<CheckIn>
      */

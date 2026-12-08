@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Builds staff members (operators of a new company unless said otherwise) with fake names and
- * e-mails and the password `password`.
+ * The factory of staff members (operators of a new company unless said otherwise) with fake names
+ * and e-mails and the password `password`.
  *
  * @extends Factory<User>
  */
@@ -26,7 +26,7 @@ final class UserFactory extends Factory
     private static ?string $passwordHash = null;
 
     /**
-     * The attributes of a new user.
+     * Defines the attributes of a new user.
      *
      * @return array<string, mixed>
      */
@@ -44,7 +44,7 @@ final class UserFactory extends Factory
     }
 
     /**
-     * A staff member with the role given.
+     * Gives the staff member the role.
      */
     public function withRole(Role $role): self
     {

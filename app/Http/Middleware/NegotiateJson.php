@@ -14,8 +14,10 @@ use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 /**
  * The customer API's content negotiation: it answers JSON only, and reads a body only in the media
  * types the route accepts, `application/json` unless the route names others
- * (`NegotiateJson::class.':application/merge-patch+json'`). The `api` group runs it with no types; on
- * a route that names its own, that instance steps aside so the route's types apply.
+ * (`NegotiateJson::class.':application/merge-patch+json'`).
+ *
+ * The `api` group runs it with no types; on a route that names its own, that instance steps aside
+ * so the route's types apply.
  */
 final readonly class NegotiateJson
 {

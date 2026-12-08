@@ -21,7 +21,7 @@ final class ProfileRequest extends FormRequest
     private const int MAX_LENGTH = 255;
 
     /**
-     * The shape of the input.
+     * Returns the shape of the input.
      *
      * @return array<string, list<string>>
      */
@@ -35,7 +35,7 @@ final class ProfileRequest extends FormRequest
     }
 
     /**
-     * The input of the use case, with the fields the body sends, a null included.
+     * Builds the input of the use case, with the fields the body sends, a null included.
      */
     public function toInput(): ProfileInput
     {

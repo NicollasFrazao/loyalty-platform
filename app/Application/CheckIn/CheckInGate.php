@@ -17,8 +17,8 @@ use App\Domain\Tenancy\Module;
 use App\Domain\Tenancy\ModuleDisabled;
 
 /**
- * Lets a customer reach a company's check-ins only when the company takes them and the customer
- * follows it, and hands over the company's rules.
+ * The guard of a company's check-ins, which lets a customer reach them only when the company takes
+ * them and the customer follows it, and hands over the company's rules.
  */
 final readonly class CheckInGate
 {
@@ -32,7 +32,7 @@ final readonly class CheckInGate
     ) {}
 
     /**
-     * The check-in rules of the company, once the customer may check in there.
+     * Returns the check-in rules of the company, once the customer may check in there.
      *
      * @throws CompanyNotFound when no company has the id.
      * @throws CompanySuspended when the company is suspended.

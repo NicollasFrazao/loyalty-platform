@@ -9,8 +9,9 @@ use App\Domain\Tenancy\NotAllowed;
 use App\Domain\Tenancy\StaffMember;
 
 /**
- * The signed-in staff member with their company: the scope every back-office use case runs in. It
- * is built from the session only, so a use case cannot be pointed at another company.
+ * The signed-in staff member with their company: the scope every back-office use case runs in.
+ *
+ * It is built from the session only, so a use case cannot be pointed at another company.
  */
 final readonly class ActingStaff
 {

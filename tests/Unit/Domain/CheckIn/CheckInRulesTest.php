@@ -19,7 +19,7 @@ use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Tenancy\CompanyId;
 
 /**
- * Customer 1's visit to company 1 at the moment, from the location given.
+ * Builds customer 1's visit to company 1 at the moment, from the location given.
  *
  * @throws InvalidIdentifier when a fixed id is refused, which none is.
  */
@@ -29,7 +29,7 @@ function visitAt(string $moment, ?Coordinates $location = null): Visit
 }
 
 /**
- * A confirmed check-in of the visit.
+ * Builds a confirmed check-in of the visit.
  *
  * @throws InvalidIdentifier when the fixed id is refused, which it never is.
  */
@@ -39,7 +39,7 @@ function checkedIn(Visit $visit, CheckInStatus $status = CheckInStatus::Confirme
 }
 
 /**
- * The cooldown error the call throws; null when it throws none.
+ * Catches the cooldown error the call throws; null when it throws none.
  *
  * @param  Closure(): mixed  $call  The call that may be refused.
  */

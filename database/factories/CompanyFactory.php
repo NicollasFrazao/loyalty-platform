@@ -10,7 +10,7 @@ use App\Infrastructure\Persistence\Eloquent\CompanyRecord;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * Builds active companies on the Complete plan, so every module may be enabled.
+ * The factory of active companies on the Complete plan, so every module may be enabled.
  *
  * @extends Factory<CompanyRecord>
  */
@@ -24,7 +24,7 @@ final class CompanyFactory extends Factory
     protected $model = CompanyRecord::class;
 
     /**
-     * The attributes of a new company.
+     * Defines the attributes of a new company.
      *
      * @return array<string, mixed>
      */

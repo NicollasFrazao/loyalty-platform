@@ -20,7 +20,7 @@ final class PrefixHasher implements PasswordHasher
     public int $spentChecks = 0;
 
     /**
-     * The password with `hashed:` in front.
+     * Prefixes the password with `hashed:`.
      */
     public function hash(PlainPassword $password): HashedPassword
     {

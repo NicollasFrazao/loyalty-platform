@@ -15,7 +15,7 @@ use SensitiveParameter;
 final readonly class HmacOneTimeCodes implements OneTimeCodes
 {
     /**
-     * The digits of a code.
+     * The number of digits in a code.
      */
     private const int DIGITS = 6;
 
@@ -30,7 +30,7 @@ final readonly class HmacOneTimeCodes implements OneTimeCodes
     public function __construct(#[SensitiveParameter] private string $key) {}
 
     /**
-     * A new code with its hash.
+     * Issues a new code with its hash.
      */
     public function issue(): IssuedCode
     {

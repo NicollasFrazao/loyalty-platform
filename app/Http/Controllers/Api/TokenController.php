@@ -25,8 +25,8 @@ final readonly class TokenController
     public function __construct(private CustomerSession $session) {}
 
     /**
-     * A token for the customer the code opens, signing them up the first time; `Location` names
-     * `auth/tokens/current`, the token once the client signs with it.
+     * Issues a token for the customer the code opens, signing them up the first time; `Location`
+     * names `auth/tokens/current`, the token once the client signs with it.
      *
      * @throws ValidationException when the phone is not valid or the code is refused.
      */

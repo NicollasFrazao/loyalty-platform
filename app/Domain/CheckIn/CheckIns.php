@@ -8,8 +8,10 @@ use App\Domain\Customer\CustomerId;
 use App\Domain\Tenancy\CompanyId;
 
 /**
- * The check-ins of every company (port; implemented in Infrastructure). Every method that reads a
- * company's check-ins takes the company: a check-in of another company is not found.
+ * The check-ins of every company (port; implemented in Infrastructure).
+ *
+ * Every method that reads a company's check-ins takes the company: a check-in of another company is
+ * not found.
  */
 interface CheckIns
 {
@@ -19,20 +21,20 @@ interface CheckIns
     public function add(Visit $visit, CheckInStatus $status): CheckIn;
 
     /**
-     * The customer's latest check-in at the company that was not rejected: the one the cooldown
-     * counts from.
+     * Finds the customer's latest check-in at the company that was not rejected: the one the
+     * cooldown counts from.
      */
     public function latest(CustomerId $customer, CompanyId $company): ?CheckIn;
 
     /**
-     * One check-in of the company.
+     * Returns one check-in of the company.
      *
      * @throws CheckInNotFound when no check-in of the company has the id.
      */
     public function get(CompanyId $company, CheckInId $id): CheckIn;
 
     /**
-     * The company's check-ins waiting for a staff member, oldest first.
+     * Lists the company's check-ins waiting for a staff member, oldest first.
      *
      * @return list<CheckIn>
      */

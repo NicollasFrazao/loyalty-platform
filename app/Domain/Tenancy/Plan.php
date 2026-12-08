@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Tenancy;
 
 /**
- * What a company subscribes to on the platform: the modules it may enable and how many staff members
- * it may have.
+ * The offer a company subscribes to on the platform: the modules it may enable and how many staff
+ * members it may have.
  */
 enum Plan: string
 {
@@ -38,7 +38,7 @@ enum Plan: string
     }
 
     /**
-     * The most staff members a company on this plan may have, the owner included.
+     * Returns the most staff members a company on this plan may have, the owner included.
      */
     public function staffLimit(): int
     {

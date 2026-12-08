@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Keeps a customer's data out of every cache, shared or not: `Cache-Control: private, no-store` on
- * the routes that answer with it.
+ * The middleware that keeps a customer's data out of every cache, shared or not: `Cache-Control:
+ * private, no-store` on the routes that answer with it.
  */
 final readonly class PrivateNoStore
 {

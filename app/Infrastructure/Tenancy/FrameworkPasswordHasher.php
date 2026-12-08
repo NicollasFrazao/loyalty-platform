@@ -31,7 +31,7 @@ final class FrameworkPasswordHasher implements PasswordHasher
     public function __construct(private readonly Hasher $hasher) {}
 
     /**
-     * The bcrypt hash of a new password.
+     * Hashes a new password with bcrypt.
      */
     public function hash(PlainPassword $password): HashedPassword
     {
