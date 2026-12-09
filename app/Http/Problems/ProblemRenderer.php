@@ -28,21 +28,37 @@ final readonly class ProblemRenderer
             return null;
         }
 
-        return new ProblemResponse(self::problem($error), $request, self::headers($error));
+        return new ProblemResponse(self::problem($error, $request), $request, self::headers($error));
     }
 
     /**
      * The problem the exception stands for; anything unexpected is an internal error.
      */
-    private static function problem(Throwable $error): Problem
+    private static function problem(Throwable $error, Request $request): Problem
     {
         return match (true) {
             $error instanceof ProblemException => $error->problem,
-            $error instanceof ValidationException => Problem::invalidFields($error->errors()),
+            $error instanceof ValidationException => Problem::invalidFields($error->errors(), self::queryParameters($request)),
             $error instanceof AuthenticationException => new Problem(ProblemCode::Unauthenticated),
             $error instanceof HttpExceptionInterface => new Problem(ProblemCode::forStatus($error->getStatusCode())),
             default => new Problem(ProblemCode::InternalError),
         };
+    }
+
+    /**
+     * The names of the query parameters the request sent, less those its JSON body sends too, which
+     * the body's value overrides.
+     *
+     * @return list<string>
+     */
+    private static function queryParameters(Request $request): array
+    {
+        $body = $request->getContent() === '' ? [] : $request->json()->all();
+
+        return array_values(array_diff(
+            array_map(strval(...), array_keys($request->query->all())),
+            array_map(strval(...), array_keys($body)),
+        ));
     }
 
     /**

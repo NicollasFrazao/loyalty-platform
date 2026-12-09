@@ -112,13 +112,16 @@ for identifiers, money and the `DomainError` base).
 - `app/Http/` — the back office (`Controllers/BackOffice/`: sign-in, modules, staff) and the
   `module:<name>` middleware (`Middleware/EnsureModuleEnabled`); the customer API
   (`Controllers/Api/`, `Requests/Api/`, `Resources/CustomerJson` and `Resources/CheckInJson`; the
-  check-in and level routes turn the gate's refusals into 404 and 403 through `CheckInRefusal`), described in
+  check-in and level routes turn the gate's refusals into 404 and 403 through `CheckInRefusal`;
+  every request of the API extends `Requests/Api/ApiRequest`, which refuses with `422` any body field
+  or query parameter its rules do not name, and `Middleware/RefuseUnreadInput` applies the empty
+  `NoInputRequest` to the routes whose action takes none), described in
   [`docs/api/openapi.json`](/docs/api/openapi.json). The API's foundation
   ([ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md)): `Problems/` renders every error
   under `api/*` as problem details (`Problem`, its fixed `ProblemCode`s, `ProblemResponse`, and
   `ProblemRenderer`, registered in `bootstrap/app.php`); `Middleware/AssignRequestId` (global, first)
   gives every response an `X-Request-Id` and the logs its `request_id`; `NegotiateJson` (the `api`
-  group) answers 406 and 415, and a route names the body types it reads as its parameter
+  group) answers 406 and 415, and 400 to a body that is not valid JSON, and a route names the body types it reads as its parameter
   (`PATCH /me` reads `application/merge-patch+json`); `Support/EntityTag` hashes a representation
   into a strong `ETag`, which `GET /me` answers `304` to and `PATCH /me` requires as `If-Match`
   (428 without it, 412 when stale); `Support/OpaqueCursor` turns a collection's position into the
@@ -126,7 +129,8 @@ for identifiers, money and the `DomainError` base).
   `PrivateNoStore` marks the signed-in routes `Cache-Control: private, no-store`; and `RateLimitHeaders` turns the throttle's headers into
   `RateLimit` and `RateLimit-Policy` for the named limiters `auth` and `customer`, which
   `AppServiceProvider` defines. `bootstrap/app.php` puts the three route middleware in Laravel's
-  priority list, so negotiation runs before authentication and the headers wrap the throttle.
+  priority list, so negotiation runs before authentication, the headers wrap the throttle, and
+  `RefuseUnreadInput` runs after the throttle, where a form request would.
 - `app/Console/` — `ContextSurfaces` and the two `context:*` commands (see [tooling.md](tooling.md)).
 - `app/Infrastructure/Persistence/Eloquent/User.php` — the framework's user model, moved out of
   `app/Models` so Eloquent stays in Infrastructure.
@@ -142,7 +146,8 @@ for identifiers, money and the `DomainError` base).
   `auth/tokens` (`auth/tokens/current` to sign out), `me`, `me/companies`, and a company's
   `check-ins` and `level` under it, throttled by the `auth` and `customer` limiters. A request to
   the API passes, in this order, `AssignRequestId` (global), `NegotiateJson`, `PrivateNoStore` (the
-  signed-in routes), Sanctum's authentication, `RateLimitHeaders` and the throttle; any exception on
+  signed-in routes), Sanctum's authentication, `RateLimitHeaders`, the throttle and
+  `RefuseUnreadInput`; any exception on
   the way out is rendered by `ProblemRenderer`.
 
 ## Runtime

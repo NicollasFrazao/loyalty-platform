@@ -64,6 +64,17 @@ it('converts a field in dot notation to a JSON Pointer', function (string $field
     ['m~n', '/m~0n'],
 ]);
 
+it('names a field of the query string by its parameter, and any other by its pointer', function (): void {
+    $problem = Problem::invalidFields(['limit' => ['Too big.'], 'filter.status' => ['Unknown.'], 'name' => ['Too long.', 'Not text.']], ['limit', 'filter']);
+
+    expect($problem->errors)->toBe([
+        ['parameter' => 'limit', 'detail' => 'Too big.'],
+        ['parameter' => 'filter[status]', 'detail' => 'Unknown.'],
+        ['pointer' => '/name', 'detail' => 'Too long.'],
+        ['pointer' => '/name', 'detail' => 'Not text.'],
+    ]);
+});
+
 it('gives each code its status, its type and its title', function (ProblemCode $code, int $status, string $type, string $title): void {
     expect($code->status())->toBe($status)
         ->and($code->type())->toBe($type)

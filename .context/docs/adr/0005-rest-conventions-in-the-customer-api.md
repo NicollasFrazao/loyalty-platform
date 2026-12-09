@@ -89,8 +89,6 @@ departures stay, each for the reason given. Those with a `TD-` id are gaps meant
 | --- | --- | --- |
 | Ids are opaque strings | `id`, `company_id` and the path parameter `{company}` are integers | They are the table's keys and the domain's identifiers are integers; making them strings is a breaking change of every body for no client yet. TD-13 |
 | Money is `{ amount, currency }` in minor units | `GET …/level` answers `spent_cents`, an integer with no currency | A company's spend is counted in its one currency and the domain's `Money` has no currency yet; the wallet (L4, #5) brings one. TD-13 |
-| Requests are strict: an unknown property is a `422` | Unknown properties are ignored, except inside `location` of a check-in | Laravel's form requests validate the fields they name only. TD-14 |
-| A body that cannot be read is a `400` | A `Content-Type: application/json` body that is not valid JSON is read as an empty object, so it answers `422` for the missing fields, or is accepted where no field is required (a check-in) | Laravel parses the body before any middleware can see it fail. TD-14 |
 | `POST` that creates answers `201` with `Location` | `POST /auth/codes` answers `201` with no body and no `Location` | Recorded above: a code is secret and has no URL |
 | `POST` that creates answers `201` with `Location`, and accepts `Idempotency-Key` | `POST …/check-ins` answers `201` without `Location`, and no `POST` accepts `Idempotency-Key` | There is no `GET` of one check-in to point at. A repeated check-in is refused by the cooldown (`409`) under a row lock, a repeated code costs one of the phone's three codes, and a repeated token request finds its code used; no duplicate is costly yet. TD-09 |
 | `PUT` answers `200` or `201` with the resource | `PUT /me/companies/{company}` answers `204` | Following a company has no representation of its own: the company is read through `GET /me/companies` |
@@ -125,3 +123,10 @@ description, in the pull request that adds it.
 - Writing `/me` costs a read first (the `If-Match` check), and a client must `GET` before it patches.
 - The changes landed in the sub-issues of [#45](https://github.com/NicollasFrazao/loyalty-platform/issues/45)
   (#47 to #51); where the API still departs from the guide is the table "Exceptions that remain".
+
+## History
+
+- 2026-12-09: [#69](https://github.com/NicollasFrazao/loyalty-platform/issues/69) closed TD-14 and
+  removed its two exceptions, "Requests are strict" and "A body that cannot be read is a `400`":
+  every API request refuses a field or query parameter its rules do not name with `422`, and
+  `NegotiateJson` answers `400 invalid_request` to a body that is not valid JSON.

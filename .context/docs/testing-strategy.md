@@ -144,6 +144,11 @@ and L2's customers:
   headers only, and a 500 that shows nothing but the request id, even in debug mode; the
   `X-Request-Id` kept when well formed, replaced when not, and set on back-office pages; `Problem`
   and its pointers in `tests/Unit/Http/Problems/`;
+- strict requests (`tests/Feature/Api/StrictRequestsTest.php`): on every route that reads input, a
+  body field or query parameter the route does not name is a 422 with its own `pointer` (the full
+  path when nested, `/location/altitude`) or `parameter`, listed with the other invalid fields; a
+  route that reads no input refuses any; a body that is not valid JSON is a 400 `invalid_request`;
+  nothing is written either way, and a merge patch still erases a `null`;
 - **every response of the API feature tests is checked against `docs/api/openapi.json`**:
   `Tests\TestCase::createTestResponse()` hands each `/api/v1` response to
   `tests/Support/OpenApi/ResponseValidator`, which finds the operation and the status, resolves the

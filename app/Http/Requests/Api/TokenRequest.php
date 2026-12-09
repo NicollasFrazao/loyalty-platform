@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api;
 
-use Illuminate\Foundation\Http\FormRequest;
-
 /**
  * A request that opens a session: the phone, the code sent to it, and a name for the device the
  * token is for.
  */
-final class TokenRequest extends FormRequest
+final class TokenRequest extends ApiRequest
 {
     /**
      * The longest phone accepted, separators included.

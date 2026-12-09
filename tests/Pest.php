@@ -42,7 +42,8 @@ function assertProblem(TestResponse $response, int $status, string $code): TestR
 }
 
 /**
- * Returns the invalid fields of a validation problem: each pointer with its messages.
+ * Returns the invalid fields of a validation problem: each pointer, or query parameter, with its
+ * messages.
  *
  * @param  TestResponse<Response>  $response  The response of the API.
  * @return array<string, list<string>>
@@ -54,7 +55,7 @@ function invalidFields(TestResponse $response): array
 
     foreach ((array) $response->json('errors') as $error) {
         $error = (array) $error;
-        $pointer = $error['pointer'] ?? null;
+        $pointer = $error['pointer'] ?? $error['parameter'] ?? null;
         $detail = $error['detail'] ?? null;
         $fields[is_string($pointer) ? $pointer : ''][] = is_string($detail) ? $detail : '';
     }

@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotAcceptableHttpException;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 
@@ -15,6 +16,9 @@ use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
  * The customer API's content negotiation: it answers JSON only, and reads a body only in the media
  * types the route accepts, `application/json` unless the route names others
  * (`NegotiateJson::class.':application/merge-patch+json'`).
+ *
+ * A body in one of those types must parse: Laravel reads a broken one as an empty object, so it is
+ * refused here with 400, before validation sees it. An empty body is not checked.
  *
  * The `api` group runs it with no types; on a route that names its own, that instance steps aside
  * so the route's types apply.
@@ -32,13 +36,14 @@ final readonly class NegotiateJson
     private const string DEFAULT_BODY = 'application/json';
 
     /**
-     * Passes the request on, or refuses it with 406 or 415.
+     * Passes the request on, or refuses it with 400, 406 or 415.
      *
      * @param  Closure(Request): Response  $next  The rest of the pipeline.
      * @param  string  ...$bodyTypes  The media types the route reads a body in.
      *
      * @throws NotAcceptableHttpException when `Accept` excludes JSON.
      * @throws UnsupportedMediaTypeHttpException when the body is in another media type.
+     * @throws BadRequestHttpException when the body is not valid JSON.
      */
     public function handle(Request $request, Closure $next, string ...$bodyTypes): Response
     {
@@ -63,6 +68,13 @@ final readonly class NegotiateJson
             && ! in_array($this->bodyType($request), $bodyTypes === [] ? [self::DEFAULT_BODY] : $bodyTypes, true)
         ) {
             throw new UnsupportedMediaTypeHttpException;
+        }
+
+        if (
+            $request->getContent() !== ''
+            && ! json_validate($request->getContent())
+        ) {
+            throw new BadRequestHttpException;
         }
 
         return $next($request);

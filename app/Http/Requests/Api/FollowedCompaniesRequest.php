@@ -6,14 +6,13 @@ namespace App\Http\Requests\Api;
 
 use App\Domain\Customer\InvalidCursor;
 use App\Http\Support\OpaqueCursor;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 /**
  * A page of the companies the customer follows: `limit` companies at most, after the `cursor` the
  * previous page gave (api-conventions.md, "Collections").
  */
-final class FollowedCompaniesRequest extends FormRequest
+final class FollowedCompaniesRequest extends ApiRequest
 {
     /**
      * How many companies a page holds when the request does not say.
