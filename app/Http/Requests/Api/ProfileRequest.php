@@ -6,14 +6,13 @@ namespace App\Http\Requests\Api;
 
 use App\Application\Customer\ProfileInput;
 use App\Domain\Customer\CustomerField;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A change to the customer's profile, a JSON Merge Patch (`application/merge-patch+json`, RFC 7396)
  * of a name, a birth date ("YYYY-MM-DD") and a CPF: a field left out keeps its value, and a field
  * sent as null is erased.
  */
-final class ProfileRequest extends FormRequest
+final class ProfileRequest extends ApiRequest
 {
     /**
      * The longest text the fields accept; the domain allows less.

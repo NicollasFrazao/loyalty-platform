@@ -305,15 +305,15 @@ it('pages the companies followed, with the next cursor in the body and in a Link
     expect($last->headers->has('Link'))->toBeFalse();
 });
 
-it('refuses a limit or a cursor it cannot use, naming the parameter', function (string $query, string $pointer): void {
-    expect(invalidFields(getJson("/api/v1/me/companies?{$query}", bearer(tokenFor('+5511912345678')))))->toHaveKey($pointer);
+it('refuses a limit or a cursor it cannot use, naming the parameter', function (string $query, string $parameter): void {
+    expect(invalidFields(getJson("/api/v1/me/companies?{$query}", bearer(tokenFor('+5511912345678')))))->toHaveKey($parameter);
 })->with([
-    'limit zero' => ['limit=0', '/limit'],
-    'limit over the maximum' => ['limit=201', '/limit'],
-    'limit not a number' => ['limit=two', '/limit'],
-    'cursor not base64url' => ['cursor=not%20a%20cursor', '/cursor'],
-    'cursor not a position' => ['cursor=bm90IGEgcG9zaXRpb24', '/cursor'],
-    'cursor naming company zero' => ['cursor=MTc5NTYwODAwMC4wMDAwMDA6MA', '/cursor'],
+    'limit zero' => ['limit=0', 'limit'],
+    'limit over the maximum' => ['limit=201', 'limit'],
+    'limit not a number' => ['limit=two', 'limit'],
+    'cursor not base64url' => ['cursor=not%20a%20cursor', 'cursor'],
+    'cursor not a position' => ['cursor=bm90IGEgcG9zaXRpb24', 'cursor'],
+    'cursor naming company zero' => ['cursor=MTc5NTYwODAwMC4wMDAwMDA6MA', 'cursor'],
 ]);
 
 it('keeps the customer data out of every cache', function (string $uri): void {

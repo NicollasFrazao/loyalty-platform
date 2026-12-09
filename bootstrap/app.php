@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\NegotiateJson;
 use App\Http\Middleware\PrivateNoStore;
 use App\Http\Middleware\RateLimitHeaders;
+use App\Http\Middleware\RefuseUnreadInput;
 use App\Http\Problems\ProblemRenderer;
 use App\Http\Problems\ProblemResponse;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -27,12 +28,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(AssignRequestId::class);
         // The customer API answers JSON only, and reads JSON bodies unless a route names other types.
         $middleware->appendToGroup('api', NegotiateJson::class);
+        // A route that reads no input refuses any, as a form request refuses the keys it does not name.
+        $middleware->appendToGroup('api', RefuseUnreadInput::class);
         // Laravel sorts the middleware it knows by priority, authentication and the throttle first:
         // a request is negotiated and marked private before authentication, and the rate-limit
         // headers wrap the throttle, so they see its answers, a 429 included.
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: NegotiateJson::class);
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: PrivateNoStore::class);
         $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: RateLimitHeaders::class);
+        // Input is checked where a form request would check it: after authentication and the throttle.
+        $middleware->appendToPriorityList(after: ThrottleRequests::class, append: RefuseUnreadInput::class);
         // A guest is sent to the sign-in page, a signed-in staff member away from it.
         $middleware->redirectGuestsTo(static fn (): string => route('login'));
         $middleware->redirectUsersTo(static fn (): string => route('back-office'));

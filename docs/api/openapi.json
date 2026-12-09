@@ -3,7 +3,7 @@
   "info": {
     "title": "Loyalty Platform customer API",
     "version": "1.0.0",
-    "description": "The API of the customer app (L2, and check-ins and levels from L3). A customer signs up and in with a one-time code sent to their phone and then signs every request with the bearer token it returns. No route names a customer: each acts on the signed-in customer's own account. The API follows the repository's API conventions; where it departs from them (integer ids, unknown request properties ignored, no `Idempotency-Key` yet), the reason is recorded ([ADR 0005](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0005-rest-conventions-in-the-customer-api.md#exceptions-that-remain))."
+    "description": "The API of the customer app (L2, and check-ins and levels from L3). A customer signs up and in with a one-time code sent to their phone and then signs every request with the bearer token it returns. No route names a customer: each acts on the signed-in customer's own account. The API follows the repository's API conventions; where it departs from them (integer ids, no `Idempotency-Key` yet), the reason is recorded ([ADR 0005](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0005-rest-conventions-in-the-customer-api.md#exceptions-that-remain))."
   },
   "servers": [
     {
@@ -52,6 +52,9 @@
                 "$ref": "#/components/headers/RateLimit-Policy"
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
           },
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
@@ -133,6 +136,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
           },
@@ -182,11 +188,17 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -262,11 +274,17 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -345,6 +363,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
@@ -401,11 +422,17 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -514,6 +541,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
@@ -574,6 +604,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
@@ -582,6 +615,9 @@
           },
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -620,11 +656,17 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -694,6 +736,9 @@
                 "$ref": "#/components/headers/Cache-Control"
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
@@ -811,6 +856,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthenticated"
           },
@@ -824,6 +872,9 @@
           },
           "406": {
             "$ref": "#/components/responses/NotAcceptable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -989,6 +1040,33 @@
       }
     },
     "responses": {
+      "InvalidRequest": {
+        "description": "The request cannot be read: its body is not valid JSON in the media type it declares.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "invalid_request": {
+                "value": {
+                  "type": "/problems/invalid-request",
+                  "title": "Invalid request",
+                  "status": 400,
+                  "detail": "The request cannot be read.",
+                  "code": "invalid_request",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
+            }
+          }
+        }
+      },
       "Unauthenticated": {
         "description": "No token, or a revoked or expired one.",
         "headers": {
@@ -1167,7 +1245,7 @@
         }
       },
       "ValidationFailed": {
-        "description": "A value is refused; `errors` names each field with a JSON Pointer.",
+        "description": "A value is refused, or the request sends a field or query parameter the route does not accept; `errors` names each one, a body field with a JSON Pointer and a query parameter with `parameter`.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -1197,6 +1275,44 @@
                     {
                       "pointer": "/phone",
                       "detail": "The phone must be a mobile number in international form."
+                    }
+                  ]
+                }
+              },
+              "unknown_field": {
+                "summary": "A field the route does not accept, next to an invalid one",
+                "value": {
+                  "type": "/problems/validation-failed",
+                  "title": "Validation failed",
+                  "status": 422,
+                  "detail": "One or more fields are invalid; errors lists them.",
+                  "code": "validation_failed",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01",
+                  "errors": [
+                    {
+                      "pointer": "/phone",
+                      "detail": "The phone must be a mobile number in international form."
+                    },
+                    {
+                      "pointer": "/nmae",
+                      "detail": "The route does not accept this field."
+                    }
+                  ]
+                }
+              },
+              "unknown_parameter": {
+                "summary": "A query parameter the route does not accept",
+                "value": {
+                  "type": "/problems/validation-failed",
+                  "title": "Validation failed",
+                  "status": 422,
+                  "detail": "One or more fields are invalid; errors lists them.",
+                  "code": "validation_failed",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01",
+                  "errors": [
+                    {
+                      "parameter": "sort",
+                      "detail": "The route does not accept this field."
                     }
                   ]
                 }
@@ -1314,7 +1430,8 @@
           "phone": {
             "$ref": "#/components/schemas/Phone"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "TokenRequest": {
         "type": "object",
@@ -1339,7 +1456,8 @@
               "Pixel 9"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "Token": {
         "type": "object",
@@ -1385,7 +1503,8 @@
               "529.982.247-25"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "Customer": {
         "type": "object",
@@ -1475,7 +1594,8 @@
             },
             "additionalProperties": false
           }
-        }
+        },
+        "additionalProperties": false
       },
       "CheckIn": {
         "type": "object",
@@ -1692,22 +1812,43 @@
                 "minItems": 1,
                 "items": {
                   "type": "object",
+                  "description": "An invalid field: a body field by its `pointer`, a query parameter by its `parameter`. A field the route does not accept is invalid too, each under its own name.",
                   "required": [
-                    "pointer",
                     "detail"
+                  ],
+                  "oneOf": [
+                    {
+                      "required": [
+                        "pointer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parameter"
+                      ]
+                    }
                   ],
                   "properties": {
                     "pointer": {
                       "type": "string",
                       "description": "A JSON Pointer (RFC 6901) to the field in the request body.",
                       "examples": [
-                        "/birth_date"
+                        "/birth_date",
+                        "/location/altitude"
+                      ]
+                    },
+                    "parameter": {
+                      "type": "string",
+                      "description": "The name of the query parameter.",
+                      "examples": [
+                        "limit"
                       ]
                     },
                     "detail": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 }
               }
             }

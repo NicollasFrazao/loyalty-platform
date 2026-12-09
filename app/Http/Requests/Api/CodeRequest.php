@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api;
 
-use Illuminate\Foundation\Http\FormRequest;
-
 /**
  * A request for a one-time code: the phone, in international form.
  */
-final class CodeRequest extends FormRequest
+final class CodeRequest extends ApiRequest
 {
     /**
      * The longest text the phone accepts, separators included; the domain allows less.
