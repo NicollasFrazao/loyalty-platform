@@ -6,6 +6,8 @@ return [
     'title' => [
         'login' => 'Back office sign-in',
         'home' => 'Back office',
+        'companies' => 'Your companies',
+        'modules' => 'Modules',
         'staff' => 'Staff',
     ],
     'fields' => [
@@ -24,6 +26,7 @@ return [
         'remove' => 'Remove',
     ],
     'plan' => 'Plan: :plan (up to :staff staff members)',
+    'no_companies' => 'You are on no company\'s staff.',
     'module' => [
         'on' => 'on',
         'off' => 'off',
@@ -47,6 +50,7 @@ return [
         'email' => 'Type a valid email address.',
         'password' => 'The password needs at least 8 characters and at most 72 bytes.',
         'taken' => 'A staff member already signs in with this email.',
+        'on_staff' => 'This person is already on the staff.',
         'limit' => 'Your plan allows no more staff members.',
     ],
 ];

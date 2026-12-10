@@ -5,33 +5,24 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Application\Tenancy\ActingStaff;
-use App\Application\Tenancy\IdentifyStaff;
-use App\Domain\Tenancy\StaffMemberId;
-use Illuminate\Auth\AuthenticationException;
-use Illuminate\Contracts\Auth\Factory as AuthFactory;
-use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use LogicException;
 
 /**
- * The provider that resolves the acting staff member, the scope of every back-office use case, from
- * the session alone: a controller or middleware that takes `ActingStaff` acts on the signed-in
- * staff member's company and no other.
+ * The provider that guards the acting staff member, the scope of every back-office use case: only
+ * the `acting` middleware (`IdentifyActingStaff`) provides one, from the session and the company in
+ * the route, once it has checked the assignment that links them.
  */
 final class BackOfficeServiceProvider extends ServiceProvider
 {
     /**
-     * Binds the acting staff member, resolved from the guard each time it is asked for.
+     * Binds the acting staff member to a refusal, which the `acting` middleware replaces for the
+     * request it lets through: outside that group no company has been checked.
      */
     public function register(): void
     {
-        $this->app->bind(ActingStaff::class, static function (Application $app): ActingStaff {
-            $id = $app->make(AuthFactory::class)->guard()->id();
-
-            if (! is_int($id)) {
-                throw new AuthenticationException;
-            }
-
-            return $app->make(IdentifyStaff::class)->handle(new StaffMemberId($id));
+        $this->app->bind(ActingStaff::class, static function (): never {
+            throw new LogicException('The acting staff member exists only on the routes behind the acting middleware.');
         });
     }
 }

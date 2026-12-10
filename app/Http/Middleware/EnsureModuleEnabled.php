@@ -15,8 +15,9 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The middleware that lets a request through only when the acting staff member's company is active
- * and has enabled the module: `->middleware('module:vouchers')` on every route of a module.
+ * The middleware that lets a request through only when the company the acting staff member acts at
+ * is active and has enabled the module: `->middleware(['acting', 'module:vouchers'])` on every route
+ * of a module.
  */
 final readonly class EnsureModuleEnabled
 {

@@ -35,11 +35,13 @@ The audit that closed [#45](https://github.com/NicollasFrazao/loyalty-platform/i
 ([#51](https://github.com/NicollasFrazao/loyalty-platform/issues/51), 2026-12-07) walked
 `routes/web.php` against the guide's "HTML routes". The staff routes (`GET` and `POST /back-office/staff`,
 `DELETE /back-office/staff/{member}`) and `PUT /back-office/modules/{module}` conform; besides the
-session routes and the `302` above, one departure stays:
+session routes and the `302` above, one departure stays. Since [ADR 0007](0007-staff-in-several-companies.md)
+(2026-12-10), these routes are under `/back-office/companies/{company}`, which adds a second row:
 
 | Rule of the guide | What the back office does | Why |
 | --- | --- | --- |
-| Pages follow the resource naming (`index` of a collection at its own path) | `GET /back-office` lists the company's modules, which `PUT /back-office/modules/{module}` switches; there is no `GET /back-office/modules` | `/back-office` is the home a staff member lands on after signing in (`redirectUsersTo`), and the modules are what it shows today. When the home gains more than the modules (L8, #9), the list moves to `GET /back-office/modules` |
+| Pages follow the resource naming (`index` of a collection at its own path) | `GET /back-office/companies/{company}` lists the company's modules, which `PUT /back-office/companies/{company}/modules/{module}` switches; there is no `GET .../modules` | The company's page is where a staff member lands once they pick a company (or straight after signing in, when they are on one staff only), and the modules are what it shows today. When the page gains more than the modules (L8, #9), the list moves to `GET /back-office/companies/{company}/modules` |
+| The tenant comes from the credential, never from the URL | Every route that acts on a company is under `/back-office/companies/{company}`; `GET /back-office` lists the signed-in person's companies | A staff member can be on several companies' staff with one sign-in ([ADR 0007](0007-staff-in-several-companies.md)). The `acting` middleware checks the URL's company against the person's assignments and answers `404` for one they are not on, exactly like one that does not exist, as the guide asks. The customer API keeps the rule |
 
 The `302` of a failed validation is listed in [tech-debt.md](../tech-debt.md) as TD-12, so it is
 revisited with the rest of the back office in L8.

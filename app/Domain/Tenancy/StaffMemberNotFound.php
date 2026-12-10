@@ -7,8 +7,8 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * The error raised when the staff member does not exist or works for another company: the two are
- * the same answer, so a company cannot learn who works elsewhere.
+ * The error raised when the staff member does not exist or is not assigned to the company: the two
+ * are the same answer, so a company cannot learn who works elsewhere.
  */
 final class StaffMemberNotFound extends DomainError
 {

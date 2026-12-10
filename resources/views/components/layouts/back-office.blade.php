@@ -1,3 +1,4 @@
+@props(['title', 'acting' => null])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -26,9 +27,12 @@
 <body>
     @auth
         <header>
-            <strong>{{ app(\App\Application\Tenancy\ActingStaff::class)->company->name->value }}</strong>
-            <a href="{{ route('back-office') }}">{{ __('back-office.title.home') }}</a>
-            <a href="{{ route('back-office.staff') }}">{{ __('back-office.title.staff') }}</a>
+            <strong>{{ $acting ? $acting->company->name->value : __('back-office.title.home') }}</strong>
+            <a href="{{ route('back-office') }}">{{ __('back-office.title.companies') }}</a>
+            @if ($acting)
+                <a href="{{ route('back-office.company', $acting->company->id->value) }}">{{ __('back-office.title.modules') }}</a>
+                <a href="{{ route('back-office.staff', $acting->company->id->value) }}">{{ __('back-office.title.staff') }}</a>
+            @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit">{{ __('back-office.actions.logout') }}</button>

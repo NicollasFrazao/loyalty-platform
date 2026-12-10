@@ -5,64 +5,95 @@ declare(strict_types=1);
 namespace Tests\Support\Tenancy;
 
 use App\Domain\Shared\InvalidIdentifier;
+use App\Domain\Tenancy\AlreadyOnStaff;
+use App\Domain\Tenancy\Assignment;
 use App\Domain\Tenancy\CompanyId;
+use App\Domain\Tenancy\CompanyStaff;
 use App\Domain\Tenancy\EmailAddress;
 use App\Domain\Tenancy\EmailTaken;
 use App\Domain\Tenancy\NewStaffMember;
+use App\Domain\Tenancy\Role;
 use App\Domain\Tenancy\StaffCredentials;
 use App\Domain\Tenancy\StaffMember;
 use App\Domain\Tenancy\StaffMemberId;
 use App\Domain\Tenancy\StaffMemberNotFound;
 use App\Domain\Tenancy\StaffRepository;
+use LogicException;
 
 /**
- * An in-memory store of staff members and their password hashes, numbered from 1.
+ * An in-memory store of staff accounts, numbered from 1, with their password hashes and their
+ * assignments.
  */
 final class InMemoryStaffRepository implements StaffRepository
 {
     /**
-     * The staff with their hashes, keyed by id.
+     * The accounts with their hashes, keyed by id.
      *
      * @var array<int, StaffCredentials>
      */
-    private array $staff = [];
+    private array $accounts = [];
 
     /**
-     * Lists the company's staff, by name.
+     * The roles of the assignments, keyed by company id and then by member id.
      *
-     * @return list<StaffMember>
+     * @var array<int, array<int, Role>>
      */
-    public function forCompany(CompanyId $company): array
-    {
-        $members = [];
+    private array $roles = [];
 
-        foreach ($this->staff as $credentials) {
-            if (! $credentials->member->worksFor($company)) {
+    /**
+     * Returns the company's staff, by name.
+     */
+    public function forCompany(CompanyId $company): CompanyStaff
+    {
+        $assignments = [];
+
+        foreach ($this->roles[$company->value] ?? [] as $member => $role) {
+            $assignments[] = new Assignment($this->member($member), $company, $role);
+        }
+
+        usort($assignments, static fn (Assignment $a, Assignment $b): int => [$a->member->profile->name->value, $a->member->id->value]
+            <=> [$b->member->profile->name->value, $b->member->id->value]);
+
+        return new CompanyStaff(...$assignments);
+    }
+
+    /**
+     * Returns the assignment of the staff member to the company.
+     *
+     * @throws StaffMemberNotFound when the member is not on the company's staff.
+     */
+    public function get(CompanyId $company, StaffMemberId $member): Assignment
+    {
+        $role = $this->roles[$company->value][$member->value] ?? throw StaffMemberNotFound::withId($member);
+
+        return new Assignment($this->member($member->value), $company, $role);
+    }
+
+    /**
+     * Lists the staff member's assignments, by company id.
+     *
+     * @return list<Assignment>
+     *
+     * @throws InvalidIdentifier when a company id kept is not positive, which none is.
+     */
+    public function assignmentsOf(StaffMemberId $member): array
+    {
+        $assignments = [];
+        ksort($this->roles);
+
+        foreach ($this->roles as $company => $roles) {
+            if (! isset($roles[$member->value])) {
                 continue;
             }
 
-            $members[] = $credentials->member;
+            $assignments[] = new Assignment($this->member($member->value), new CompanyId($company), $roles[$member->value]);
         }
 
-        usort($members, static fn (StaffMember $a, StaffMember $b): int => strcmp($a->profile->name->value, $b->profile->name->value));
-
-        return $members;
+        return $assignments;
     }
 
     /**
-     * Returns the company's staff member with the id.
-     *
-     * @throws StaffMemberNotFound when no member of the company has it.
-     */
-    public function get(CompanyId $company, StaffMemberId $id): StaffMember
-    {
-        $member = $this->signedIn($id);
-
-        return $member->worksFor($company) ? $member : throw StaffMemberNotFound::withId($id);
-    }
-
-    /**
-     * Adds the staff member under the next id.
+     * Opens the account under the next id, with its first assignment.
      *
      * @throws EmailTaken when someone signs in with the address.
      * @throws InvalidIdentifier when the next id is not positive, which it never is.
@@ -73,21 +104,39 @@ final class InMemoryStaffRepository implements StaffRepository
             throw EmailTaken::create();
         }
 
-        $id = new StaffMemberId(count($this->staff) + 1);
-        $this->staff[$id->value] = new StaffCredentials(new StaffMember($id, $member->company, $member->profile, $member->role), $member->password);
+        $id = new StaffMemberId(count($this->accounts) + 1);
+        $this->accounts[$id->value] = new StaffCredentials(new StaffMember($id, $member->profile), $member->password);
+        $this->roles[$member->company->value][$id->value] = $member->role;
 
         return $id;
     }
 
     /**
-     * Removes the company's staff member.
+     * Assigns the existing staff member to the company.
      *
-     * @throws StaffMemberNotFound when no member of the company has the id.
+     * @throws AlreadyOnStaff when the member is already on the company's staff.
+     * @throws LogicException when the member has no account, which the use cases never ask.
      */
-    public function remove(CompanyId $company, StaffMemberId $id): void
+    public function assign(CompanyId $company, StaffMemberId $member, Role $role): void
     {
-        $this->get($company, $id);
-        unset($this->staff[$id->value]);
+        $this->member($member->value);
+
+        if (isset($this->roles[$company->value][$member->value])) {
+            throw AlreadyOnStaff::at($company, $member);
+        }
+
+        $this->roles[$company->value][$member->value] = $role;
+    }
+
+    /**
+     * Removes the assignment; the account and the other assignments stay.
+     *
+     * @throws StaffMemberNotFound when the member is not on the company's staff.
+     */
+    public function remove(CompanyId $company, StaffMemberId $member): void
+    {
+        $this->get($company, $member);
+        unset($this->roles[$company->value][$member->value]);
     }
 
     /**
@@ -95,7 +144,7 @@ final class InMemoryStaffRepository implements StaffRepository
      */
     public function credentialsFor(EmailAddress $email): ?StaffCredentials
     {
-        foreach ($this->staff as $credentials) {
+        foreach ($this->accounts as $credentials) {
             if ($credentials->member->profile->email->value === $email->value) {
                 return $credentials;
             }
@@ -105,12 +154,12 @@ final class InMemoryStaffRepository implements StaffRepository
     }
 
     /**
-     * Returns the staff member with the id.
+     * The staff member of the account with the id.
      *
-     * @throws StaffMemberNotFound when there is none.
+     * @throws LogicException when no account has the id, which an assignment never points to.
      */
-    public function signedIn(StaffMemberId $id): StaffMember
+    private function member(int $id): StaffMember
     {
-        return ($this->staff[$id->value] ?? throw StaffMemberNotFound::withId($id))->member;
+        return ($this->accounts[$id] ?? throw new LogicException("No account has the id {$id}."))->member;
     }
 }

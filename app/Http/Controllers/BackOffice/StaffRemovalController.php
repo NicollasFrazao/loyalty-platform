@@ -16,8 +16,8 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The endpoint that removes a staff member of the acting staff member's own company; one of another
- * company is not found.
+ * The endpoint that takes a staff member off the staff of the company in the URL; a person who is
+ * not on it is not found.
  */
 final readonly class StaffRemovalController
 {
@@ -27,9 +27,10 @@ final readonly class StaffRemovalController
     public function __construct(private RemoveStaffMember $remove) {}
 
     /**
-     * Removes the staff member.
+     * Removes the staff member's assignment to the company.
      *
-     * @throws AccessDeniedHttpException when the role cannot manage the staff, or it is the acting one.
+     * @throws AccessDeniedHttpException when the role cannot manage the staff, it is the acting one, or
+     *                                   the company would be left without an owner.
      * @throws NotFoundHttpException when no member of the company has the id.
      * @throws InvalidIdentifier when the member id in the path is not positive.
      */
@@ -43,6 +44,6 @@ final readonly class StaffRemovalController
             throw new NotFoundHttpException($missing->getMessage(), $missing);
         }
 
-        return redirect()->route('back-office.staff', status: Response::HTTP_SEE_OTHER)->with('status', __('back-office.status.removed'));
+        return redirect()->route('back-office.staff', $acting->company->id->value, Response::HTTP_SEE_OTHER)->with('status', __('back-office.status.removed'));
     }
 }

@@ -8,7 +8,8 @@ use App\Domain\Tenancy\Role;
 use SensitiveParameter;
 
 /**
- * A new staff member as the form sends them: name, email address, role and first password.
+ * A staff member to add as the form sends them: name, email address, role and first password; the
+ * name and the password are used only when the address has no account yet.
  */
 final readonly class StaffInput
 {

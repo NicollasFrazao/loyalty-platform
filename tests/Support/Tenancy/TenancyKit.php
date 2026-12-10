@@ -9,10 +9,12 @@ use App\Application\Tenancy\IdentifyStaff;
 use App\Domain\Shared\InvalidIdentifier;
 use App\Domain\Shared\InvalidName;
 use App\Domain\Shared\Name;
+use App\Domain\Tenancy\AlreadyOnStaff;
 use App\Domain\Tenancy\Company;
 use App\Domain\Tenancy\CompanyId;
 use App\Domain\Tenancy\CompanyNotFound;
 use App\Domain\Tenancy\CompanyStatus;
+use App\Domain\Tenancy\EmailAddress;
 use App\Domain\Tenancy\EmailTaken;
 use App\Domain\Tenancy\HashedPassword;
 use App\Domain\Tenancy\InvalidStaffData;
@@ -20,13 +22,14 @@ use App\Domain\Tenancy\ModuleNotInPlan;
 use App\Domain\Tenancy\NewStaffMember;
 use App\Domain\Tenancy\Plan;
 use App\Domain\Tenancy\Role;
+use App\Domain\Tenancy\StaffCredentials;
 use App\Domain\Tenancy\StaffMemberNotFound;
 use App\Domain\Tenancy\StaffProfile;
 use App\Domain\Tenancy\Subscription;
 
 /**
  * Two companies in memory, 1 (Corner Bar, Starter) and 2 (Harbour Café, Complete), and a way to
- * add staff to them and act as one.
+ * put people on their staff and act as one of them at one company.
  */
 final readonly class TenancyKit
 {
@@ -63,23 +66,32 @@ final readonly class TenancyKit
     }
 
     /**
-     * Adds a staff member (password "correct horse") to the company and acts as them.
+     * Puts the person with the email (password "correct horse") on the company's staff with the role,
+     * opening their account the first time, and acts as them there.
      *
-     * @throws EmailTaken when someone already signs in with the email.
+     * @throws EmailTaken when an account appeared meanwhile, which it never does here.
+     * @throws AlreadyOnStaff when the person is already on the company's staff.
      * @throws InvalidIdentifier when the company id is not positive.
      * @throws InvalidStaffData when the email is refused.
      * @throws CompanyNotFound when no company has the id.
-     * @throws StaffMemberNotFound when the member just added is missing, which it never is.
+     * @throws StaffMemberNotFound when the assignment just made is missing, which it never is.
      */
     public function actAs(int $company, Role $role, string $email): ActingStaff
     {
-        $id = $this->staff->add(new NewStaffMember(
-            new CompanyId($company),
+        $companyId = new CompanyId($company);
+        $existing = $this->staff->credentialsFor(EmailAddress::from($email));
+
+        if ($existing instanceof StaffCredentials) {
+            $this->staff->assign($companyId, $existing->member->id, $role);
+        }
+
+        $id = $existing?->member->id ?? $this->staff->add(new NewStaffMember(
+            $companyId,
             StaffProfile::from(ucfirst($role->value).' '.$email, $email),
             $role,
             new HashedPassword('hashed:correct horse'),
         ));
 
-        return new IdentifyStaff($this->staff, $this->companies)->handle($id);
+        return new IdentifyStaff($this->staff, $this->companies)->handle($id, $companyId);
     }
 }

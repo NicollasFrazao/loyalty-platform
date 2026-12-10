@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Tenancy;
 
 /**
- * A staff member about to be added to a company, with the hash of their password.
+ * A person about to get a staff account, with the hash of their password and their first
+ * assignment: the company and the role there.
  */
 final readonly class NewStaffMember
 {

@@ -14,7 +14,10 @@ scaffoldVersion: "2.0.0"
 
 - **Tenancy is explicit.** Every query that reads or writes a company's data is scoped to the company
   of the request; a company's id never comes from a field the client can choose freely without an
-  authorisation check. Each phase tests access to another company's data being denied.
+  authorisation check. Each phase tests access to another company's data being denied. In the back
+  office the company is in the URL, and the `acting` middleware answers 404 unless the signed-in
+  person has an assignment to it ([ADR 0007](adr/0007-staff-in-several-companies.md)); a route that
+  acts on a company sits in that group.
 - **The customer comes from the session or the token**, never from an id in the request.
 - **Money is an append-only ledger.** A wallet's balance is never written directly; refunds and
   corrections are new entries, so every movement can be audited.
