@@ -122,15 +122,17 @@ PHP_CodeSniffer sniffs on their fixtures (`tests/Unit/CodingStandardTest.php`: `
   the use cases on the in-memory adapters of `tests/Support/Tenancy/` (`TenancyKit` builds two
   companies): one person acting at two companies with a role at each, an existing account assigned
   without a new password, the staff limit per company, a removal that keeps the account, sign-in
-  refused with no assignment left, and two owners removing each other;
+  refused with no assignment left, two owners removing each other, a role changed at one company
+  only, and the last owner never demoted, by themselves either;
 - the contracts of `CompanyRepository` and `StaffRepository` (assignments per company, one per pair,
-  removing one keeps the account and the others);
+  removing one keeps the account and the others, a role changed at one company only);
 - the migration that moves `users.company_id` and `role` into `company_staff`, back and forth
   (`tests/Feature/Migrations/CompanyStaffMigrationTest.php`, on a database of its own);
 - the back office over HTTP (`tests/Feature/BackOffice/TenancyTest.php`): every route of a company
-  the person is not on answers 404, forged `PUT` and `DELETE` included; company A never sees, adds to
-  or removes from company B's staff, whatever ids the request carries; the list of companies and its
-  `303` to the only one; the roles at each company; the plan's staff limit; a `module:` route
+  the person is not on answers 404, forged `PUT`, `PATCH` and `DELETE` included; company A never sees, adds to,
+  changes the roles of or removes from company B's staff, whatever ids the request carries; the list of companies and its
+  `303` to the only one; the roles at each company; only an owner changing a role, never the last owner's;
+  the plan's staff limit; a `module:` route
   answering only while the module is on and the company active; the `303` after every successful
   form ([ADR 0006](adr/0006-back-office-html-routes.md)); the demo seed;
 

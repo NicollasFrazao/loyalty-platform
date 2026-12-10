@@ -47,6 +47,13 @@ interface StaffRepository
     public function assign(CompanyId $company, StaffMemberId $member, Role $role): void;
 
     /**
+     * Gives the staff member the role at the company; their roles at other companies stay.
+     *
+     * @throws StaffMemberNotFound when the member is not on the company's staff.
+     */
+    public function changeRole(CompanyId $company, StaffMemberId $member, Role $role): void;
+
+    /**
      * Removes the staff member's assignment to the company; the account and the other assignments
      * stay.
      *

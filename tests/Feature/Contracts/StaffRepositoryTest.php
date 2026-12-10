@@ -113,3 +113,19 @@ it('finds the credentials of an address, refuses a taken one, and removes an ass
     expect($staff->assignmentsOf($bia))->toBe([])
         ->and($staff->credentialsFor(EmailAddress::from('bia@a.example'))?->member->id)->toEqual($bia);
 })->with('staff repositories');
+
+it('changes a role at one company only, and finds nobody off the staff', function (StaffRepository $staff): void {
+    $ana = $staff->add(newMember(1, 'Ana', 'ana@a.example', Role::Owner));
+    $staff->assign(new CompanyId(2), $ana, Role::Owner);
+    $bia = $staff->add(newMember(2, 'Bia', 'bia@b.example'));
+
+    $staff->changeRole(new CompanyId(1), $ana, Role::Manager);
+    $staff->changeRole(new CompanyId(2), $bia, Role::Operator);
+
+    expect(array_map(static fn (Assignment $assignment): array => [$assignment->company->value, $assignment->role], $staff->assignmentsOf($ana)))
+        ->toBe([[1, Role::Manager], [2, Role::Owner]])
+        ->and($staff->get(new CompanyId(2), $bia)->role)->toBe(Role::Operator)
+        ->and(static fn () => $staff->changeRole(new CompanyId(1), $bia, Role::Owner))->toThrow(StaffMemberNotFound::class)
+        ->and(static fn () => $staff->changeRole(new CompanyId(3), new StaffMemberId(99), Role::Owner))->toThrow(StaffMemberNotFound::class)
+        ->and($staff->forCompany(new CompanyId(1))->assignments)->toHaveCount(1);
+})->with('staff repositories');

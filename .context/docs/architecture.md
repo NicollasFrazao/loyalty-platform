@@ -82,7 +82,7 @@ for identifiers, money and the `DomainError` base).
   port, and the `DomainEvent` marker with the `DomainEvents` port that publishes them.
 - `app/Domain/Tenancy/` — L1 (#2): `Company` (a `Subscription` of a `Plan` and a `CompanyStatus`,
   and its `Module`s), `StaffMember` (the person) and their `Assignment` to each company with a
-  `Role`, a company's `CompanyStaff` (the staff limit and the last owner), the credentials
+  `Role`, a company's `CompanyStaff` (the staff limit and the last owner, on a removal or a role change), the credentials
   (`EmailAddress`, `PlainPassword`, `HashedPassword`), the `CompanyRepository`, `StaffRepository` and
   `PasswordHasher` ports, and their errors ([ADR 0002](adr/0002-tenancy.md),
   [ADR 0007](adr/0007-staff-in-several-companies.md)).
@@ -99,7 +99,8 @@ for identifiers, money and the `DomainError` base).
   ([ADR 0004](adr/0004-check-in-and-levels.md)).
 - `app/Application/Tenancy/` — `ActingStaff` (an assignment and its company, the scope of every
   back-office use case), `IdentifyStaff` (the session's member at a company), `ListCompanies`,
-  `SignIn`, `ConfigureModules`, `ListStaff`, `AddStaffMember`, `RemoveStaffMember`.
+  `SignIn`, `ConfigureModules`, `ListStaff`, `AddStaffMember`, `ChangeStaffRole`,
+  `RemoveStaffMember`.
 - `app/Application/Customer/` — `RequestCode`, `VerifyCode`, `CustomerSession`, `ManageProfile`,
   `FollowCompanies` (a page of `FollowedCompanies`), `DeleteAccount`.
 - `app/Application/CheckIn/` — `RecordCheckIn` (through the `CheckInGate`), `ReviewCheckIns`,

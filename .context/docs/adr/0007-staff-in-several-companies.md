@@ -87,5 +87,13 @@ a staff member and a company needs another word.
   account exists. The old `EmailTaken` message told them the same.
 - Two owners who remove each other at the same moment can both pass the owner check, because each
   one reads the staff before the other's removal commits: TD-18 in [tech-debt.md](../tech-debt.md).
+- Changing a role (`ChangeStaffRole`, `PATCH /back-office/companies/{company}/staff/{member}`,
+  issue [#74](https://github.com/NicollasFrazao/loyalty-platform/issues/74)) changes the assignment
+  at the company in the URL only: the person's roles at their other companies stay. Only owners may
+  change a role, and `CompanyStaff::ensureOwnerRemainsAs(StaffMemberId, Role)` refuses with
+  `NotAllowed::leavingNoOwner()` a change that would leave the company without an owner, an owner
+  demoting themselves included. The refusal answers `403`, as the removal of the last owner does;
+  a role the form does not offer is a form error. TD-18 covers two owners demoting each other at
+  the same moment, as it covers two removals.
 - The migration's `down()` puts back each person's first assignment, with nullable columns, and drops
   the others.

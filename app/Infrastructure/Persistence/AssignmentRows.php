@@ -93,11 +93,36 @@ final class AssignmentRows
     }
 
     /**
+     * Writes the role on the member's assignment to the company, and tells whether there was one.
+     */
+    public static function changeRole(CompanyId $company, StaffMemberId $member, Role $role): bool
+    {
+        // MySQL counts only the rows it changed, so an unchanged role would read as no assignment.
+        if (! self::row($company, $member)->exists()) {
+            return false;
+        }
+
+        self::row($company, $member)->update(['role' => $role->value]);
+
+        return true;
+    }
+
+    /**
      * Deletes the member's assignment to the company, and tells whether there was one.
      */
     public static function delete(CompanyId $company, StaffMemberId $member): bool
     {
-        return CompanyStaffRecord::query()->where('company_id', $company->value)->where('user_id', $member->value)->delete() > 0;
+        return self::row($company, $member)->delete() > 0;
+    }
+
+    /**
+     * The row of the member's assignment to the company, without its member.
+     *
+     * @return Builder<CompanyStaffRecord>
+     */
+    private static function row(CompanyId $company, StaffMemberId $member): Builder
+    {
+        return CompanyStaffRecord::query()->where('company_id', $company->value)->where('user_id', $member->value);
     }
 
     /**

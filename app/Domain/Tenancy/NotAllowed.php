@@ -30,7 +30,8 @@ final class NotAllowed extends DomainError
     }
 
     /**
-     * Builds the error for a removal that would leave the company without an owner.
+     * Builds the error for a removal or a change of role that would leave the company without an
+     * owner.
      */
     public static function leavingNoOwner(): self
     {
