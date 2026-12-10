@@ -20,11 +20,13 @@ return new class extends Migration
     }
 
     /**
-     * Drops the index.
+     * Drops the index, after giving the customer's foreign key an index of its own: MySQL serves the
+     * key from this one and refuses to drop it otherwise.
      */
     public function down(): void
     {
         Schema::table('company_customers', static function (Blueprint $table): void {
+            $table->index('customer_id');
             $table->dropIndex('company_customers_followed_order_index');
         });
     }
