@@ -7,6 +7,7 @@ use App\Http\Controllers\BackOffice\ModuleController;
 use App\Http\Controllers\BackOffice\SessionController;
 use App\Http\Controllers\BackOffice\StaffController;
 use App\Http\Controllers\BackOffice\StaffRemovalController;
+use App\Http\Controllers\BackOffice\StaffRoleController;
 use Illuminate\Support\Facades\Route;
 
 // An id in a URL is a positive integer, so the identifiers of the domain accept it.
@@ -32,6 +33,7 @@ Route::middleware('auth')->prefix('back-office')->group(static function (): void
         Route::put('/modules/{module}', [ModuleController::class, 'update'])->name('back-office.modules');
         Route::get('/staff', [StaffController::class, 'index'])->name('back-office.staff');
         Route::post('/staff', [StaffController::class, 'store'])->name('back-office.staff.store');
+        Route::patch('/staff/{member}', [StaffRoleController::class, 'update'])->name('back-office.staff.update');
         Route::delete('/staff/{member}', [StaffRemovalController::class, 'destroy'])->name('back-office.staff.destroy');
     });
 });

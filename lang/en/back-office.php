@@ -24,6 +24,7 @@ return [
         'disable' => 'Turn off',
         'add' => 'Add staff member',
         'remove' => 'Remove',
+        'change_role' => 'Change role',
     ],
     'plan' => 'Plan: :plan (up to :staff staff members)',
     'no_companies' => 'You are on no company\'s staff.',
@@ -41,6 +42,7 @@ return [
         'modules' => 'Modules saved.',
         'added' => 'Staff member added.',
         'removed' => 'Staff member removed.',
+        'role_changed' => 'Role changed.',
     ],
     'errors' => [
         'credentials' => 'The email or the password is wrong.',

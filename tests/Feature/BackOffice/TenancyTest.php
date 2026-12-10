@@ -134,6 +134,7 @@ it('answers 404 on every back-office route of a company the person is not on', f
     'staff page' => ['GET', '/staff'],
     'new staff member' => ['POST', '/staff'],
     'staff removal' => ['DELETE', '/staff/{member}'],
+    'role change' => ['PATCH', '/staff/{member}'],
 ]);
 
 it('does not let company A remove company B\'s staff, or add to B, whatever the request carries', function (): void {
@@ -142,6 +143,7 @@ it('does not let company A remove company B\'s staff, or add to B, whatever the 
     $operatorB = staffOf($b, Role::Operator, 'operator@b.example');
 
     actingAs($ownerA)->delete(at($a, "/staff/{$operatorB->id}"))->assertNotFound();
+    actingAs($ownerA)->patch(at($a, "/staff/{$operatorB->id}"), ['role' => 'owner'])->assertNotFound();
     actingAs($ownerA)->get(at($a, "/staff?company_id={$b->id}"))->assertOk()->assertDontSee('operator@b.example');
     actingAs($ownerA)->post(at($a, '/staff'), [
         'name' => 'Bia', 'email' => 'bia@x.example', 'role' => 'owner',
@@ -150,7 +152,8 @@ it('does not let company A remove company B\'s staff, or add to B, whatever the 
     ])->assertStatus(303)->assertRedirect(at($a, '/staff'));
 
     expect(staffEmails($a))->toBe(['bia@x.example', 'owner@a.example'])
-        ->and(staffEmails($b))->toBe(['operator@b.example']);
+        ->and(staffEmails($b))->toBe(['operator@b.example'])
+        ->and(CompanyStaffRecord::query()->where('user_id', $operatorB->id)->sole()->role)->toBe('operator');
 });
 
 it('lets the owner add and remove staff, within the plan and never themselves', function (): void {
@@ -214,6 +217,58 @@ it('removes an assignment only, and a person on no staff cannot sign in', functi
         ->assertSessionHasErrors(['email' => 'The email or the password is wrong.']);
 
     expect(User::query()->whereKey($bia->id)->exists())->toBeTrue();
+});
+
+/**
+ * Returns the role of the person's assignment to the company.
+ */
+function roleAt(CompanyRecord $company, User $member): string
+{
+    return CompanyStaffRecord::query()->where('company_id', $company->id)->where('user_id', $member->id)->sole()->role;
+}
+
+it('lets only the owner change a role, at the company in the URL only', function (): void {
+    [$a, $b] = twoCompanies();
+    $owner = staffOf($a, Role::Owner, 'owner@a.example');
+    $manager = staffOf($a, Role::Manager, 'manager@a.example');
+    $operator = staffOf($a, Role::Operator, 'operator@a.example');
+    $bia = staffOf($a, Role::Operator, 'bia@both.example');
+    CompanyStaffRecord::query()->forceCreate(['company_id' => $b->id, 'user_id' => $bia->id, 'role' => 'operator']);
+
+    actingAs($owner)->get(at($a, '/staff'))->assertOk()
+        ->assertSee('action="'.url(at($a, "/staff/{$bia->id}")).'"', false)
+        ->assertSee('name="_method" value="PATCH"', false)
+        ->assertSee('Change role');
+    actingAs($manager)->get(at($a, '/staff'))->assertOk()->assertDontSee('Change role');
+    actingAs($owner)->patch(at($a, "/staff/{$bia->id}"), ['role' => 'manager'])
+        ->assertStatus(303)->assertRedirect(at($a, '/staff'))->assertSessionHas('status', 'Role changed.');
+    actingAs($manager)->patch(at($a, "/staff/{$operator->id}"), ['role' => 'owner'])->assertForbidden();
+    actingAs($operator)->patch(at($a, "/staff/{$operator->id}"), ['role' => 'owner'])->assertForbidden();
+    actingAs($owner)->from(at($a, '/staff'))->patch(at($a, "/staff/{$operator->id}"), ['role' => 'king'])->assertSessionHasErrors('role');
+    actingAs($owner)->patch(at($a, '/staff/999'), ['role' => 'manager'])->assertNotFound();
+
+    expect(roleAt($a, $bia))->toBe('manager')
+        ->and(roleAt($b, $bia))->toBe('operator')
+        ->and(roleAt($a, $manager))->toBe('manager')
+        ->and(roleAt($a, $operator))->toBe('operator');
+});
+
+it('never demotes the company\'s only owner, the owner themselves included', function (): void {
+    [$a] = twoCompanies();
+    $owner = staffOf($a, Role::Owner, 'owner@a.example');
+    $manager = staffOf($a, Role::Manager, 'manager@a.example');
+
+    actingAs($owner)->patch(at($a, "/staff/{$owner->id}"), ['role' => 'manager'])->assertForbidden();
+    actingAs($owner)->patch(at($a, "/staff/{$owner->id}"), ['role' => 'owner'])->assertStatus(303);
+
+    expect(roleAt($a, $owner))->toBe('owner');
+
+    actingAs($owner)->patch(at($a, "/staff/{$manager->id}"), ['role' => 'owner'])->assertStatus(303);
+    actingAs($owner)->patch(at($a, "/staff/{$owner->id}"), ['role' => 'operator'])->assertStatus(303)->assertRedirect(at($a, '/staff'));
+    actingAs($manager)->patch(at($a, "/staff/{$manager->id}"), ['role' => 'manager'])->assertForbidden();
+
+    expect(roleAt($a, $owner))->toBe('operator')
+        ->and(roleAt($a, $manager))->toBe('owner');
 });
 
 it('refuses each value it cannot accept, on its field', function (string $field, string $value, string $message): void {

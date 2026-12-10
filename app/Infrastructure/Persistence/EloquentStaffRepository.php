@@ -87,6 +87,18 @@ final readonly class EloquentStaffRepository implements StaffRepository
     }
 
     /**
+     * Writes the role on the assignment's row; the member's other assignments stay.
+     *
+     * @throws StaffMemberNotFound when the member is not on the company's staff.
+     */
+    public function changeRole(CompanyId $company, StaffMemberId $member, Role $role): void
+    {
+        if (! AssignmentRows::changeRole($company, $member, $role)) {
+            throw StaffMemberNotFound::withId($member);
+        }
+    }
+
+    /**
      * Deletes the assignment's row; the account and the other assignments stay.
      *
      * @throws StaffMemberNotFound when the member is not on the company's staff.

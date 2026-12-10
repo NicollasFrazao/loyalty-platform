@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Tenancy\ActingStaff;
 use App\Application\Tenancy\AddStaffMember;
+use App\Application\Tenancy\ChangeStaffRole;
 use App\Application\Tenancy\ConfigureModules;
 use App\Application\Tenancy\IdentifyStaff;
 use App\Application\Tenancy\ListCompanies;
@@ -230,4 +231,40 @@ it('never removes the last owner, even when two owners remove each other at once
 
     expect(static fn () => $remove->handle($ana, $bia->assignment->member->id))->toThrow(NotAllowed::class, 'A company keeps at least one owner.')
         ->and(emails($kit->staff->forCompany(new CompanyId(1))->assignments))->toBe(['bia@corner.example']);
+});
+
+it('lets only owners change a role, at the acting company only', function (): void {
+    $kit = new TenancyKit;
+    $owner = $kit->actAs(1, Role::Owner, 'owner@corner.example');
+    $manager = $kit->actAs(1, Role::Manager, 'manager@corner.example');
+    $kit->actAs(1, Role::Operator, 'bia@both.example');
+    $bia = $kit->actAs(2, Role::Operator, 'bia@both.example')->assignment->member->id;
+    $other = $kit->actAs(2, Role::Owner, 'owner@harbour.example');
+    $change = new ChangeStaffRole($kit->staff);
+
+    $change->handle($owner, $bia, Role::Manager);
+
+    expect(array_map(static fn (Assignment $assignment): array => [$assignment->company->value, $assignment->role], $kit->staff->assignmentsOf($bia)))
+        ->toBe([[1, Role::Manager], [2, Role::Operator]])
+        ->and(static fn () => $change->handle($manager, $bia, Role::Operator))->toThrow(NotAllowed::class, 'A staff member with the manager role cannot manage the staff.')
+        ->and(static fn () => $change->handle($other, $manager->assignment->member->id, Role::Owner))->toThrow(StaffMemberNotFound::class)
+        ->and($kit->staff->get(new CompanyId(1), $bia)->role)->toBe(Role::Manager)
+        ->and($kit->staff->get(new CompanyId(1), $manager->assignment->member->id)->role)->toBe(Role::Manager);
+});
+
+it('never demotes the last owner, even when the owner demotes themselves', function (): void {
+    $kit = new TenancyKit;
+    $ana = $kit->actAs(1, Role::Owner, 'ana@corner.example');
+    $bia = $kit->actAs(1, Role::Manager, 'bia@corner.example')->assignment->member->id;
+    $change = new ChangeStaffRole($kit->staff);
+    $anaId = $ana->assignment->member->id;
+
+    expect(static fn () => $change->handle($ana, $anaId, Role::Manager))->toThrow(NotAllowed::class, 'A company keeps at least one owner.')
+        ->and($kit->staff->get(new CompanyId(1), $anaId)->role)->toBe(Role::Owner);
+
+    $change->handle($ana, $bia, Role::Owner);
+    $change->handle($ana, $anaId, Role::Operator);
+
+    expect($kit->staff->get(new CompanyId(1), $anaId)->role)->toBe(Role::Operator)
+        ->and($kit->staff->get(new CompanyId(1), $bia)->role)->toBe(Role::Owner);
 });

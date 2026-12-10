@@ -129,6 +129,17 @@ final class InMemoryStaffRepository implements StaffRepository
     }
 
     /**
+     * Gives the member the role at the company; the other assignments stay.
+     *
+     * @throws StaffMemberNotFound when the member is not on the company's staff.
+     */
+    public function changeRole(CompanyId $company, StaffMemberId $member, Role $role): void
+    {
+        $this->get($company, $member);
+        $this->roles[$company->value][$member->value] = $role;
+    }
+
+    /**
      * Removes the assignment; the account and the other assignments stay.
      *
      * @throws StaffMemberNotFound when the member is not on the company's staff.

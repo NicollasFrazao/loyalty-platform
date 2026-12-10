@@ -24,8 +24,8 @@ adds its row here in the same pull request.
 | **customer** | A person with an account in the app. Never "user" for them in the domain: "user" is the framework's word for whoever signs in. |
 | **staff member** | A person who uses the back office (`StaffMember`): one account and one sign-in, whatever the companies they work for. |
 | **assignment** | A staff member's place on one company's staff, with their role there (`Assignment`, the `company_staff` table); at most one per person and company. Never "membership", which is a customer's club subscription. |
-| **staff** | A company's assignments (`CompanyStaff`); the plan limits how many, and at least one is an owner's. |
-| **role** | What a staff member may do at one company, set by their assignment there (`Role`): an **owner** manages the staff, an owner or a **manager** configures the modules, an **operator** serves customers. |
+| **staff** | A company's assignments (`CompanyStaff`); the plan limits how many, and at least one is an owner's: removing or demoting the last owner is refused. |
+| **role** | What a staff member may do at one company, set by their assignment there (`Role`): an **owner** manages the staff (adds, removes and changes the roles of its members), an owner or a **manager** configures the modules, an **operator** serves customers. |
 | **acting staff member** | The signed-in staff member at the company in the URL, through their assignment there (`ActingStaff`), the scope every back-office use case runs in. |
 | **follow** | A customer's link to a company they visit (`Following`, the `company_customers` table; the resource `/v1/me/followed-companies/{company}`); a customer sees and earns only at companies they follow. |
 | **one-time code** | The six digits sent to a phone to sign up or in (`IssuedCode`); kept only as a hash. Never "token" or "password". |

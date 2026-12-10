@@ -48,3 +48,16 @@ it('keeps an owner on the staff whoever leaves', function (): void {
         ->and(static fn () => new CompanyStaff(assignment(2, Role::Manager))->ensureOwnerRemainsWithout(new StaffMemberId(9)))
         ->toThrow(NotAllowed::class);
 });
+
+it('keeps an owner on the staff whoever changes role', function (): void {
+    $oneOwner = new CompanyStaff(assignment(1, Role::Owner), assignment(2, Role::Manager));
+    $twoOwners = new CompanyStaff(assignment(1, Role::Owner), assignment(2, Role::Owner));
+
+    $oneOwner->ensureOwnerRemainsAs(new StaffMemberId(1), Role::Owner);
+    $oneOwner->ensureOwnerRemainsAs(new StaffMemberId(2), Role::Operator);
+    $oneOwner->ensureOwnerRemainsAs(new StaffMemberId(2), Role::Owner);
+    $twoOwners->ensureOwnerRemainsAs(new StaffMemberId(1), Role::Manager);
+
+    expect(static fn () => $oneOwner->ensureOwnerRemainsAs(new StaffMemberId(1), Role::Manager))->toThrow(NotAllowed::class, 'A company keeps at least one owner.')
+        ->and(static fn () => $oneOwner->ensureOwnerRemainsAs(new StaffMemberId(1), Role::Operator))->toThrow(NotAllowed::class);
+});

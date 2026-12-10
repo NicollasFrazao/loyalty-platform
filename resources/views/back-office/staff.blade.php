@@ -5,6 +5,19 @@
             @php($member = $assignment->member)
             <li>
                 <span>{{ $member->profile->name->value }} · {{ $member->profile->email->value }} · {{ __('back-office.roles.'.$assignment->role->value) }}</span>
+                @if ($acting->assignment->role->canManageStaff())
+                    <form method="POST" action="{{ route('back-office.staff.update', [$company, $member->id->value]) }}">
+                        @csrf
+                        @method('PATCH')
+                        <label for="role-{{ $member->id->value }}">{{ __('back-office.fields.role') }}</label>
+                        <select id="role-{{ $member->id->value }}" name="role">
+                            @foreach (\App\Domain\Tenancy\Role::cases() as $role)
+                                <option value="{{ $role->value }}" @selected($assignment->role === $role)>{{ __('back-office.roles.'.$role->value) }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" aria-label="{{ __('back-office.actions.change_role') }} {{ $member->profile->name->value }}">{{ __('back-office.actions.change_role') }}</button>
+                    </form>
+                @endif
                 @if ($acting->assignment->role->canManageStaff() && $member->id->value !== $acting->assignment->member->id->value)
                     <form method="POST" action="{{ route('back-office.staff.destroy', [$company, $member->id->value]) }}">
                         @csrf

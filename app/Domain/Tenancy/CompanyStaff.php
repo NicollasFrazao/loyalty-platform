@@ -54,4 +54,19 @@ final readonly class CompanyStaff
 
         throw NotAllowed::leavingNoOwner();
     }
+
+    /**
+     * Passes when an owner is still on the staff once the member holds the role.
+     *
+     * @throws NotAllowed when the member is the only owner and the role is not owner, or no owner is
+     *                    on the staff.
+     */
+    public function ensureOwnerRemainsAs(StaffMemberId $member, Role $role): void
+    {
+        if ($role === Role::Owner) {
+            return;
+        }
+
+        $this->ensureOwnerRemainsWithout($member);
+    }
 }
