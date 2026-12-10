@@ -106,7 +106,7 @@ it('refuses a field that a route does not name, and writes nothing', function ()
     $company = strictCompany();
 
     expect(invalidFields(strictPatch(['nmae' => 'Ana'])))->toBe(['/nmae' => [ApiRequest::UNKNOWN]])
-        ->and(invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins", ['place' => 'bar'])))->toBe(['/place' => [ApiRequest::UNKNOWN]])
+        ->and(invalidFields(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins", ['place' => 'bar'])))->toBe(['/place' => [ApiRequest::UNKNOWN]])
         ->and(DB::table('check_ins')->count())->toBe(0);
     getJson('/api/v1/me')->assertJsonPath('name', null);
 });
@@ -115,7 +115,7 @@ it('refuses a field nested in an object with its full pointer', function (): voi
     $company = strictCompany();
     $location = ['latitude' => -23.5616, 'longitude' => -46.6559, 'altitude' => 760];
 
-    expect(invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => $location])))
+    expect(invalidFields(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins", ['location' => $location])))
         ->toBe(['/location/altitude' => [ApiRequest::UNKNOWN]])
         ->and(DB::table('check_ins')->count())->toBe(0);
 });
@@ -127,19 +127,19 @@ it('lists an unknown field with the invalid ones in a single answer', function (
         ->and(array_keys(invalidFields(postJson('/api/v1/auth/tokens', ['phone' => '+5511912345678', 'code' => '12ab56', 'device' => 'x', 'remember' => true]))))
         ->toBe(['/code', '/remember'])
         ->and(array_keys(invalidFields(strictPatch(['name' => 7, 'nmae' => 'Ana']))))->toBe(['/name', '/nmae'])
-        ->and(array_keys(invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => 91, 'longitude' => 0, 'altitude' => 1]]))))
+        ->and(array_keys(invalidFields(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins", ['location' => ['latitude' => 91, 'longitude' => 0, 'altitude' => 1]]))))
         ->toBe(['/location/latitude', '/location/altitude'])
-        ->and(array_keys(invalidFields(getJson('/api/v1/me/companies?limit=0&sort=name'))))->toBe(['limit', 'sort']);
+        ->and(array_keys(invalidFields(getJson('/api/v1/me/followed-companies?limit=0&sort=name'))))->toBe(['limit', 'sort']);
 });
 
 it('names an unknown query parameter by its parameter, on a route of any method', function (): void {
     $company = strictCompany();
 
-    $response = getJson('/api/v1/me/companies?sort=name');
+    $response = getJson('/api/v1/me/followed-companies?sort=name');
 
     expect(invalidFields($response))->toBe(['sort' => [ApiRequest::UNKNOWN]]);
     $response->assertJsonPath('errors.0.parameter', 'sort')->assertJsonMissingPath('errors.0.pointer');
-    expect(invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins?dry_run=1")))->toBe(['dry_run' => [ApiRequest::UNKNOWN]])
+    expect(invalidFields(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins?dry_run=1")))->toBe(['dry_run' => [ApiRequest::UNKNOWN]])
         ->and(DB::table('check_ins')->count())->toBe(0);
 });
 
@@ -148,9 +148,9 @@ it('refuses any input on a route that reads none', function (): void {
     $other = CompanyRecord::factory()->create();
 
     expect(invalidFields(getJson('/api/v1/me?fields=name')))->toBe(['fields' => [ApiRequest::UNKNOWN]])
-        ->and(invalidFields(getJson("/api/v1/me/companies/{$company->id}/level?at=now")))->toBe(['at' => [ApiRequest::UNKNOWN]])
-        ->and(invalidFields(putJson("/api/v1/me/companies/{$other->id}", ['notify' => true])))->toBe(['/notify' => [ApiRequest::UNKNOWN]])
-        ->and(invalidFields(deleteJson("/api/v1/me/companies/{$company->id}", ['reason' => 'moved'])))->toBe(['/reason' => [ApiRequest::UNKNOWN]])
+        ->and(invalidFields(getJson("/api/v1/me/followed-companies/{$company->id}/level?at=now")))->toBe(['at' => [ApiRequest::UNKNOWN]])
+        ->and(invalidFields(putJson("/api/v1/me/followed-companies/{$other->id}", ['notify' => true])))->toBe(['/notify' => [ApiRequest::UNKNOWN]])
+        ->and(invalidFields(deleteJson("/api/v1/me/followed-companies/{$company->id}", ['reason' => 'moved'])))->toBe(['/reason' => [ApiRequest::UNKNOWN]])
         ->and(invalidFields(deleteJson('/api/v1/me', ['reason' => 'moved'])))->toBe(['/reason' => [ApiRequest::UNKNOWN]])
         ->and(DB::table('company_customers')->pluck('company_id')->all())->toBe([$company->id])
         ->and(DB::table('customers')->whereNotNull('phone')->count())->toBe(1);
@@ -172,14 +172,14 @@ it('answers 400 to a body that is not valid JSON, and writes nothing', function 
     ['POST', '/api/v1/auth/codes', 'application/json'],
     ['POST', '/api/v1/auth/tokens', 'application/json'],
     ['PATCH', '/api/v1/me', 'application/merge-patch+json'],
-    ['POST', '/api/v1/me/companies/{company}/check-ins', 'application/json'],
-    ['PUT', '/api/v1/me/companies/{company}', 'application/json'],
+    ['POST', '/api/v1/me/followed-companies/{company}/check-ins', 'application/json'],
+    ['PUT', '/api/v1/me/followed-companies/{company}', 'application/json'],
 ]);
 
 it('keeps reading an empty body where the route needs no field', function (): void {
     $company = strictCompany();
 
-    sendRaw('POST', "/api/v1/me/companies/{$company->id}/check-ins", '')->assertCreated();
+    sendRaw('POST', "/api/v1/me/followed-companies/{$company->id}/check-ins", '')->assertCreated();
 
     expect(DB::table('check_ins')->count())->toBe(1);
 });
@@ -192,6 +192,6 @@ it('still erases a field sent as null in a merge patch, and accepts what it acce
     expect(invalidFields(strictPatch(['document' => null, 'nickname' => null])))->toBe(['/nickname' => [ApiRequest::UNKNOWN]]);
     getJson('/api/v1/me')->assertJsonPath('document', '52998224725');
 
-    getJson('/api/v1/me/companies?limit=1')->assertOk()->assertJsonPath('data.0.id', $company->id);
-    postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => null])->assertCreated();
+    getJson('/api/v1/me/followed-companies?limit=1')->assertOk()->assertJsonPath('data.0.id', $company->id);
+    postJson("/api/v1/me/followed-companies/{$company->id}/check-ins", ['location' => null])->assertCreated();
 });

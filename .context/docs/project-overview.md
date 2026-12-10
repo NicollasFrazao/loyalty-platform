@@ -58,7 +58,7 @@ a profile, following companies and deleting the account, through the `/api/v1` A
 rules of check-ins (a cooldown, staff confirmation, a geofence) and of levels (thresholds of
 check-ins or spend that set the cashback), with the `CheckInRecorded` and `LevelReached` events, as
 domain and use cases, stored in MySQL, with the customer's check-in and level routes
-(`POST /api/v1/me/companies/{company}/check-ins`, `GET /api/v1/me/companies/{company}/level`); the
+(`POST /api/v1/me/followed-companies/{company}/check-ins`, `GET /api/v1/me/followed-companies/{company}/level`); the
 back-office screens that review check-ins and set the rules and levels come with L8.
 
 ## Principles

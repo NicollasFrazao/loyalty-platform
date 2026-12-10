@@ -35,7 +35,7 @@ it('answers 404 to a route that does not exist', function (): void {
 it('answers 404 to a company that does not exist', function (): void {
     Sanctum::actingAs((new CustomerRecord)->forceFill(['id' => 1]));
 
-    assertProblem(putJson('/api/v1/me/companies/999'), 404, 'not_found');
+    assertProblem(putJson('/api/v1/me/followed-companies/999'), 404, 'not_found');
 });
 
 it('answers 405 with the methods the resource allows', function (): void {

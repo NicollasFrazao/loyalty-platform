@@ -34,10 +34,10 @@ Route::prefix('v1')->group(static function (): void {
             Route::patch('/me', [ProfileController::class, 'update'])
                 ->middleware(NegotiateJson::class.':application/merge-patch+json');
             Route::delete('/me', [AccountController::class, 'destroy']);
-            Route::get('/me/companies', [FollowingController::class, 'index']);
-            Route::put('/me/companies/{company}', [FollowingController::class, 'update']);
-            Route::delete('/me/companies/{company}', [FollowingController::class, 'destroy']);
-            Route::post('/me/companies/{company}/check-ins', [CheckInController::class, 'store']);
-            Route::get('/me/companies/{company}/level', [LevelController::class, 'show']);
+            Route::get('/me/followed-companies', [FollowingController::class, 'index']);
+            Route::put('/me/followed-companies/{company}', [FollowingController::class, 'update']);
+            Route::delete('/me/followed-companies/{company}', [FollowingController::class, 'destroy']);
+            Route::post('/me/followed-companies/{company}/check-ins', [CheckInController::class, 'store']);
+            Route::get('/me/followed-companies/{company}/level', [LevelController::class, 'show']);
         });
 });

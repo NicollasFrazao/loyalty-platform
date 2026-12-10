@@ -67,4 +67,4 @@ Later phases (wallet, notifications) react to a check-in and to a level reached.
 - The storage adapters of `CheckIns`, `Standings` and `LoyaltyRules`, the customer API route and the
   back-office screens are not part of this change (TD-07): nothing binds those ports yet. Since #42
   the adapters store them in MySQL and the customer checks in and reads their level through
-  `/api/v1/me/companies/{company}/check-ins` and `/level`; the back-office screens are L8's (#9).
+  `/api/v1/me/followed-companies/{company}/check-ins` and `/level`; the back-office screens are L8's (#9).

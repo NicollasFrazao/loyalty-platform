@@ -13,7 +13,7 @@ use App\Http\Resources\CheckInJson;
 use Illuminate\Http\JsonResponse;
 
 /**
- * The signed-in customer's level at a company they follow (`/me/companies/{company}/level`).
+ * The signed-in customer's level at a company they follow (`/me/followed-companies/{company}/level`).
  */
 final readonly class LevelController
 {

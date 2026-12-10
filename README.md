@@ -40,10 +40,10 @@ The customer app's API is served under `/api/v1`, described in
 | `POST /auth/tokens` | Exchanges the code for a bearer token (`201`, `Location: …/auth/tokens/current`) |
 | `DELETE /auth/tokens/current` | Signs this device out |
 | `GET`, `PATCH`, `DELETE /me` | Reads the profile with its `ETag`, changes it with a JSON Merge Patch under `If-Match`, deletes the account |
-| `GET /me/companies` | The companies followed, a page at a time (`limit`, `cursor`, `next_cursor`, `Link: rel="next"`) |
-| `PUT`, `DELETE /me/companies/{company}` | Follows a company, stops following it |
-| `POST /me/companies/{company}/check-ins` | Checks in at a company |
-| `GET /me/companies/{company}/level` | The level and cashback reached at a company |
+| `GET /me/followed-companies` | The companies followed, a page at a time (`limit`, `cursor`, `next_cursor`, `Link: rel="next"`) |
+| `PUT`, `DELETE /me/followed-companies/{company}` | Follows a company, stops following it |
+| `POST /me/followed-companies/{company}/check-ins` | Checks in at a company |
+| `GET /me/followed-companies/{company}/level` | The level and cashback reached at a company |
 
 Bodies are JSON (`application/merge-patch+json` for `PATCH /me`). Every response carries
 `X-Request-Id` and the `RateLimit` and `RateLimit-Policy` headers; every error is a problem details

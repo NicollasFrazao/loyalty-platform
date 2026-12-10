@@ -25,7 +25,7 @@ adds its row here in the same pull request.
 | **staff member** | A person who works for a company and uses the back office. |
 | **role** | What a staff member may do (`Role`): an **owner** manages the staff, an owner or a **manager** configures the modules, an **operator** serves customers. |
 | **acting staff member** | The signed-in staff member with their company (`ActingStaff`), the scope every back-office use case runs in. |
-| **follow** | A customer's link to a company they visit (`Following`, the `company_customers` table); a customer sees and earns only at companies they follow. |
+| **follow** | A customer's link to a company they visit (`Following`, the `company_customers` table; the resource `/v1/me/followed-companies/{company}`); a customer sees and earns only at companies they follow. |
 | **one-time code** | The six digits sent to a phone to sign up or in (`IssuedCode`); kept only as a hash. Never "token" or "password". |
 | **code challenge** | A code sent and not used yet, with its wrong guesses and expiry (`CodeChallenge`). |
 | **profile** | What a customer tells about themselves, all optional: name, birth date, document (`CustomerProfile`). |
