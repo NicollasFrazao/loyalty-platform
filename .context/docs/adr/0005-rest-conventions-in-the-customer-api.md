@@ -95,6 +95,7 @@ departures stay, each for the reason given. Those with a `TD-` id are gaps meant
 | `DELETE` of an unknown id is `404` | `DELETE /me/followed-companies/{company}` answers `204` for a company the customer does not follow | The customer asks for a state, "not following"; it holds either way, and the answer does not tell which companies exist |
 | A single resource carries an `ETag`; `PUT`, `PATCH`, `DELETE` honour `If-Match` | Only `/me` has an `ETag`; `GET …/level` has none, and `If-Match` is ignored on every `PUT` and `DELETE` | The follow and the token have no representation to tag; deleting the account erases whatever version it had; the level is computed on every read and cannot be changed, so a conditional `GET` saves only bytes. TD-15 for the level |
 | The OpenAPI document is served at `/api/v1/openapi.json` and the gate lints it | It is a file of the repository only; the gate checks it through `OpenApiTest` and the response validator, with no OpenAPI linter | No client fetches it yet. TD-16 |
+| A route on its way out sends `Deprecation`, `Sunset` and a `Link` to its replacement for at least one minor release | Renamed routes are removed at once and their old paths answer `404`: `auth/code`, `auth/token`, `/me/companies` | The API is pre-release and no client is in production, so a deprecation window would only serve a client that does not exist. It ends with the first client in production: from then on, a route is removed only after that window |
 | Operational routes are outside `/v1` | `/up` | Conforms: Laravel's health route, outside `/v1` and outside the contract, used by the container's health check |
 
 A new route that departs from the guide adds its row here, and links this record from its OpenAPI
@@ -130,3 +131,9 @@ description, in the pull request that adds it.
   removed its two exceptions, "Requests are strict" and "A body that cannot be read is a `400`":
   every API request refuses a field or query parameter its rules do not name with `422`, and
   `NegotiateJson` answers `400 invalid_request` to a body that is not valid JSON.
+- 2026-12-10: [#72](https://github.com/NicollasFrazao/loyalty-platform/issues/72) added the
+  exception "A route on its way out sends `Deprecation`, `Sunset` and a `Link`": the renames of
+  [#46](https://github.com/NicollasFrazao/loyalty-platform/issues/46) (`auth/code`, `auth/token`)
+  and [#59](https://github.com/NicollasFrazao/loyalty-platform/issues/59) (`/me/companies`) removed
+  the old paths at once, which answer `404`. The exception ends with the first client in
+  production.
