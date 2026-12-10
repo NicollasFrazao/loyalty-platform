@@ -61,10 +61,10 @@ curl -i -X PATCH localhost:8000/api/v1/me -H "$AUTH" \
   -d '{"name": "Ana", "document": null}'
 # 200 with the profile and its new ETag; 428 without If-Match, 412 with a stale one
 
-curl -i -X PUT localhost:8000/api/v1/me/companies/1 -H "$AUTH"            # 204: following company 1
-curl -i 'localhost:8000/api/v1/me/companies?limit=1' -H "$AUTH"
-# 200 {"data": [ … ], "next_cursor": "…"}, Link: <…/me/companies?cursor=…&limit=1>; rel="next"
-curl -i "localhost:8000/api/v1/me/companies?limit=1&cursor=<next_cursor>" -H "$AUTH"
+curl -i -X PUT localhost:8000/api/v1/me/followed-companies/1 -H "$AUTH"            # 204: following company 1
+curl -i 'localhost:8000/api/v1/me/followed-companies?limit=1' -H "$AUTH"
+# 200 {"data": [ … ], "next_cursor": "…"}, Link: <…/me/followed-companies?cursor=…&limit=1>; rel="next"
+curl -i "localhost:8000/api/v1/me/followed-companies?limit=1&cursor=<next_cursor>" -H "$AUTH"
 # the last page answers "next_cursor": null and no Link
 ```
 

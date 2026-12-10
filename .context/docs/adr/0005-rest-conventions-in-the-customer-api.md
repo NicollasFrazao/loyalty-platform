@@ -10,7 +10,7 @@
 this repository. The customer API (L2, [ADR 0003](0003-customers.md)) already has `/v1`, snake_case
 JSON and an OpenAPI 3.1 document, but it answers errors with Laravel's `{ message, errors }`, sends
 the `X-RateLimit-*` headers, has no request id, replaces the whole profile on `PATCH /me` without
-any precondition, and returns `/me/companies` in one unbounded list. Its OpenAPI test only checks
+any precondition, and returns `/me/followed-companies` in one unbounded list. Its OpenAPI test only checks
 that every route is described, not that the responses match the document.
 
 The guide leaves some choices to each repository: the base of the problem `type` URIs, the list of
@@ -61,7 +61,7 @@ production yet.
   - The check and the write are not atomic. The race is accepted: only the customer edits their own
     profile.
 - **Collections use opaque cursor pagination**, as the guide sets it (`limit`, `cursor`,
-  `next_cursor`, `Link: rel="next"`): `/me/companies` first. Http owns the cursor's encoding; the
+  `next_cursor`, `Link: rel="next"`): `/me/followed-companies` first. Http owns the cursor's encoding; the
   domain sees a position, never the string.
 - **Responses are validated against the OpenAPI document in the tests** with `opis/json-schema`
   (JSON Schema 2020-12, the dialect of OpenAPI 3.1), as a development dependency behind a small test
@@ -91,8 +91,8 @@ departures stay, each for the reason given. Those with a `TD-` id are gaps meant
 | Money is `{ amount, currency }` in minor units | `GET …/level` answers `spent_cents`, an integer with no currency | A company's spend is counted in its one currency and the domain's `Money` has no currency yet; the wallet (L4, #5) brings one. TD-13 |
 | `POST` that creates answers `201` with `Location` | `POST /auth/codes` answers `201` with no body and no `Location` | Recorded above: a code is secret and has no URL |
 | `POST` that creates answers `201` with `Location`, and accepts `Idempotency-Key` | `POST …/check-ins` answers `201` without `Location`, and no `POST` accepts `Idempotency-Key` | There is no `GET` of one check-in to point at. A repeated check-in is refused by the cooldown (`409`) under a row lock, a repeated code costs one of the phone's three codes, and a repeated token request finds its code used; no duplicate is costly yet. TD-09 |
-| `PUT` answers `200` or `201` with the resource | `PUT /me/companies/{company}` answers `204` | Following a company has no representation of its own: the company is read through `GET /me/companies` |
-| `DELETE` of an unknown id is `404` | `DELETE /me/companies/{company}` answers `204` for a company the customer does not follow | The customer asks for a state, "not following"; it holds either way, and the answer does not tell which companies exist |
+| `PUT` answers `200` or `201` with the resource | `PUT /me/followed-companies/{company}` answers `204` | Following a company has no representation of its own: the company is read through `GET /me/followed-companies` |
+| `DELETE` of an unknown id is `404` | `DELETE /me/followed-companies/{company}` answers `204` for a company the customer does not follow | The customer asks for a state, "not following"; it holds either way, and the answer does not tell which companies exist |
 | A single resource carries an `ETag`; `PUT`, `PATCH`, `DELETE` honour `If-Match` | Only `/me` has an `ETag`; `GET …/level` has none, and `If-Match` is ignored on every `PUT` and `DELETE` | The follow and the token have no representation to tag; deleting the account erases whatever version it had; the level is computed on every read and cannot be changed, so a conditional `GET` saves only bytes. TD-15 for the level |
 | The OpenAPI document is served at `/api/v1/openapi.json` and the gate lints it | It is a file of the repository only; the gate checks it through `OpenApiTest` and the response validator, with no OpenAPI linter | No client fetches it yet. TD-16 |
 | Operational routes are outside `/v1` | `/up` | Conforms: Laravel's health route, outside `/v1` and outside the contract, used by the container's health check |

@@ -443,7 +443,7 @@
         }
       }
     },
-    "/me/companies": {
+    "/me/followed-companies": {
       "get": {
         "operationId": "listFollowedCompanies",
         "tags": [
@@ -562,7 +562,7 @@
         }
       }
     },
-    "/me/companies/{company}": {
+    "/me/followed-companies/{company}": {
       "parameters": [
         {
           "name": "company",
@@ -678,7 +678,7 @@
         "description": "Stops following the company. The answer is 204 whether the customer followed it or not, since the state asked for holds either way ([ADR 0005](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0005-rest-conventions-in-the-customer-api.md#exceptions-that-remain))."
       }
     },
-    "/me/companies/{company}/check-ins": {
+    "/me/followed-companies/{company}/check-ins": {
       "parameters": [
         {
           "name": "company",
@@ -807,7 +807,7 @@
         }
       }
     },
-    "/me/companies/{company}/level": {
+    "/me/followed-companies/{company}/level": {
       "parameters": [
         {
           "name": "company",
@@ -1036,7 +1036,7 @@
           "type": "string",
           "pattern": "^<[^>]+>; rel=\"next\"$"
         },
-        "example": "<http://localhost:8000/api/v1/me/companies?cursor=MTc5NTYwODAwMC4wMDAwMDA6Nw&limit=20>; rel=\"next\""
+        "example": "<http://localhost:8000/api/v1/me/followed-companies?cursor=MTc5NTYwODAwMC4wMDAwMDA6Nw&limit=20>; rel=\"next\""
       }
     },
     "responses": {

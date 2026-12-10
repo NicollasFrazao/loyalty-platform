@@ -148,9 +148,9 @@ it('signs a customer up by phone, follows a company and deletes the account', fu
     ]);
     patchMe($token, ['name' => 'Maria Souza', 'birth_date' => '1990-05-17', 'document' => '529.982.247-25'])
         ->assertOk()->assertJsonPath('document', '52998224725');
-    putJson("/api/v1/me/companies/{$bar->id}", [], bearer($token))->assertNoContent();
-    putJson("/api/v1/me/companies/{$bar->id}", [], bearer($token))->assertNoContent();
-    getJson('/api/v1/me/companies', bearer($token))->assertOk()
+    putJson("/api/v1/me/followed-companies/{$bar->id}", [], bearer($token))->assertNoContent();
+    putJson("/api/v1/me/followed-companies/{$bar->id}", [], bearer($token))->assertNoContent();
+    getJson('/api/v1/me/followed-companies', bearer($token))->assertOk()
         ->assertExactJson(['data' => [['id' => $bar->id, 'name' => 'Corner Bar']], 'next_cursor' => null]);
 
     deleteJson('/api/v1/me', [], bearer($token))->assertNoContent();
@@ -222,9 +222,9 @@ it('refuses to follow a company that does not exist or is suspended', function (
     $suspended = CompanyRecord::factory()->create(['status' => 'suspended']);
     $token = tokenFor('+5511912345678');
 
-    putJson('/api/v1/me/companies/999', [], bearer($token))->assertNotFound();
-    putJson("/api/v1/me/companies/{$suspended->id}", [], bearer($token))->assertNotFound();
-    deleteJson("/api/v1/me/companies/{$suspended->id}", [], bearer($token))->assertNoContent();
+    putJson('/api/v1/me/followed-companies/999', [], bearer($token))->assertNotFound();
+    putJson("/api/v1/me/followed-companies/{$suspended->id}", [], bearer($token))->assertNotFound();
+    deleteJson("/api/v1/me/followed-companies/{$suspended->id}", [], bearer($token))->assertNoContent();
 });
 
 it('answers 401 to a request without a token', function (string $method, string $uri): void {
@@ -239,9 +239,9 @@ it('answers 401 to a request without a token', function (string $method, string 
     ['PATCH', '/api/v1/me'],
     ['DELETE', '/api/v1/me'],
     ['DELETE', '/api/v1/auth/tokens/current'],
-    ['GET', '/api/v1/me/companies'],
-    ['PUT', '/api/v1/me/companies/1'],
-    ['DELETE', '/api/v1/me/companies/1'],
+    ['GET', '/api/v1/me/followed-companies'],
+    ['PUT', '/api/v1/me/followed-companies/1'],
+    ['DELETE', '/api/v1/me/followed-companies/1'],
 ]);
 
 it('answers 404 problem details on the auth paths of before the rename', function (string $method, string $uri): void {
@@ -250,6 +250,20 @@ it('answers 404 problem details on the auth paths of before the rename', functio
     ['POST', '/api/v1/auth/code'],
     ['POST', '/api/v1/auth/token'],
     ['DELETE', '/api/v1/auth/token'],
+]);
+
+it('answers 404 problem details on the follow paths of before the rename', function (string $method, string $uri): void {
+    $company = CompanyRecord::factory()->create();
+    $token = tokenFor('+5511912345678');
+    putJson("/api/v1/me/followed-companies/{$company->id}", [], bearer($token))->assertNoContent();
+
+    assertProblem(json($method, str_replace('{company}', (string) $company->id, $uri), [], bearer($token)), 404, 'not_found');
+})->with([
+    ['GET', '/api/v1/me/companies'],
+    ['PUT', '/api/v1/me/companies/{company}'],
+    ['DELETE', '/api/v1/me/companies/{company}'],
+    ['POST', '/api/v1/me/companies/{company}/check-ins'],
+    ['GET', '/api/v1/me/companies/{company}/level'],
 ]);
 
 it('creates a code with the same empty answer whether the phone has an account or not', function (): void {
@@ -273,11 +287,11 @@ it('keeps each customer to their own account', function (): void {
     $maria = tokenFor('+5511912345678');
     $joao = tokenFor('+5521987654321');
 
-    putJson("/api/v1/me/companies/{$bar->id}", [], bearer($maria))->assertNoContent();
+    putJson("/api/v1/me/followed-companies/{$bar->id}", [], bearer($maria))->assertNoContent();
     patchMe($maria, ['name' => 'Maria'])->assertOk();
 
     getJson('/api/v1/me', bearer($joao))->assertJsonPath('name', null)->assertJsonPath('phone', '+5521987654321');
-    getJson('/api/v1/me/companies', bearer($joao))->assertExactJson(['data' => [], 'next_cursor' => null]);
+    getJson('/api/v1/me/followed-companies', bearer($joao))->assertExactJson(['data' => [], 'next_cursor' => null]);
 });
 
 it('pages the companies followed, with the next cursor in the body and in a Link header', function (): void {
@@ -285,11 +299,11 @@ it('pages the companies followed, with the next cursor in the body and in a Link
     $companies = [CompanyRecord::factory()->create(), CompanyRecord::factory()->create(), CompanyRecord::factory()->create()];
 
     foreach ($companies as $company) {
-        putJson("/api/v1/me/companies/{$company->id}", [], bearer($token))->assertNoContent();
+        putJson("/api/v1/me/followed-companies/{$company->id}", [], bearer($token))->assertNoContent();
         travel(1)->minutes();
     }
 
-    $first = getJson('/api/v1/me/companies?limit=2', bearer($token))->assertOk()
+    $first = getJson('/api/v1/me/followed-companies?limit=2', bearer($token))->assertOk()
         ->assertJsonPath('data.0.id', $companies[0]->id)
         ->assertJsonPath('data.1.id', $companies[1]->id)
         ->assertJsonCount(2, 'data');
@@ -297,16 +311,16 @@ it('pages the companies followed, with the next cursor in the body and in a Link
     $cursor = is_string($cursor) ? $cursor : '';
 
     expect($cursor)->toMatch('/^[A-Za-z0-9_-]+$/')
-        ->and($first->headers->get('Link'))->toBe('<'.url('/api/v1/me/companies').'?cursor='.$cursor.'&limit=2>; rel="next"');
+        ->and($first->headers->get('Link'))->toBe('<'.url('/api/v1/me/followed-companies').'?cursor='.$cursor.'&limit=2>; rel="next"');
 
-    $last = getJson("/api/v1/me/companies?limit=2&cursor={$cursor}", bearer($token))->assertOk()
+    $last = getJson("/api/v1/me/followed-companies?limit=2&cursor={$cursor}", bearer($token))->assertOk()
         ->assertExactJson(['data' => [['id' => $companies[2]->id, 'name' => $companies[2]->name]], 'next_cursor' => null]);
 
     expect($last->headers->has('Link'))->toBeFalse();
 });
 
 it('refuses a limit or a cursor it cannot use, naming the parameter', function (string $query, string $parameter): void {
-    expect(invalidFields(getJson("/api/v1/me/companies?{$query}", bearer(tokenFor('+5511912345678')))))->toHaveKey($parameter);
+    expect(invalidFields(getJson("/api/v1/me/followed-companies?{$query}", bearer(tokenFor('+5511912345678')))))->toHaveKey($parameter);
 })->with([
     'limit zero' => ['limit=0', 'limit'],
     'limit over the maximum' => ['limit=201', 'limit'],
@@ -320,7 +334,7 @@ it('keeps the customer data out of every cache', function (string $uri): void {
     $cacheControl = getJson($uri, bearer(tokenFor('+5511912345678')))->assertOk()->headers->get('Cache-Control');
 
     expect(explode(', ', (string) $cacheControl))->toEqualCanonicalizing(['private', 'no-store']);
-})->with(['/api/v1/me', '/api/v1/me/companies']);
+})->with(['/api/v1/me', '/api/v1/me/followed-companies']);
 
 it('tags /me with an ETag, and answers 304 while it names the current one', function (): void {
     $token = tokenFor('+5511912345678');

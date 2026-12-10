@@ -10,7 +10,7 @@ return new class extends Migration
 {
     /**
      * Indexes the companies of each customer in the order they followed them, the keyset that pages
-     * `/me/companies` (ADR 0005); the unique pair leads with the company and cannot serve it.
+     * `/me/followed-companies` (ADR 0005); the unique pair leads with the company and cannot serve it.
      */
     public function up(): void
     {

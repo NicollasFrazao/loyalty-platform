@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The companies the signed-in customer follows (`/me/companies`).
+ * The companies the signed-in customer follows (`/me/followed-companies`).
  */
 final readonly class FollowingController
 {

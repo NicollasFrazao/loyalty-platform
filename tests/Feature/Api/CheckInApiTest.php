@@ -94,7 +94,7 @@ it('checks a customer in, counts it and shows the level and cashback it reached'
         new Level(Name::from('Silver'), 3, CashbackRate::fromBasisPoints(250)),
     ));
 
-    getJson("/api/v1/me/companies/{$company->id}/level")->assertOk()->assertExactJson([
+    getJson("/api/v1/me/followed-companies/{$company->id}/level")->assertOk()->assertExactJson([
         'company_id' => $company->id,
         'basis' => 'check_ins',
         'check_ins' => 0,
@@ -103,7 +103,7 @@ it('checks a customer in, counts it and shows the level and cashback it reached'
         'cashback_basis_points' => 0,
     ]);
 
-    $id = postJson("/api/v1/me/companies/{$company->id}/check-ins")->assertCreated()
+    $id = postJson("/api/v1/me/followed-companies/{$company->id}/check-ins")->assertCreated()
         ->assertJsonPath('company_id', $company->id)
         ->assertJsonPath('status', 'confirmed')
         ->assertJsonPath('checked_in_at', '2026-11-25T12:00:00+00:00')
@@ -111,7 +111,7 @@ it('checks a customer in, counts it and shows the level and cashback it reached'
 
     expect($id)->toBeInt()
         ->and(DB::table('check_ins')->where('id', $id)->value('status'))->toBe('confirmed');
-    getJson("/api/v1/me/companies/{$company->id}/level")->assertOk()->assertExactJson([
+    getJson("/api/v1/me/followed-companies/{$company->id}/level")->assertOk()->assertExactJson([
         'company_id' => $company->id,
         'basis' => 'check_ins',
         'check_ins' => 1,
@@ -127,13 +127,13 @@ it('refuses a check-in within the cooldown, and accepts one after it', function 
     $company = checkInCompany();
     signedInCustomer($company);
     loyaltyRulesOf($company, new CheckInRules(cooldownMinutes: 60));
-    postJson("/api/v1/me/companies/{$company->id}/check-ins")->assertCreated();
+    postJson("/api/v1/me/followed-companies/{$company->id}/check-ins")->assertCreated();
     travel(59)->minutes();
 
-    assertProblem(postJson("/api/v1/me/companies/{$company->id}/check-ins"), 409, 'conflict')
+    assertProblem(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins"), 409, 'conflict')
         ->assertJsonPath('allowed_from', '2026-11-25T13:00:00+00:00');
     travel(1)->minutes();
-    postJson("/api/v1/me/companies/{$company->id}/check-ins")->assertCreated();
+    postJson("/api/v1/me/followed-companies/{$company->id}/check-ins")->assertCreated();
 
     expect(DB::table('check_ins')->count())->toBe(2)
         ->and(DB::table('standings')->value('check_ins'))->toBe(2);
@@ -147,21 +147,21 @@ it('takes a check-in only from inside the geofence, and leaves it pending when s
         location: new Geofence(new Coordinates(-23.5616, -46.6559), 100),
     ));
 
-    $missing = invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins"));
-    $outside = invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.6, 'longitude' => -46.6559]]));
+    $missing = invalidFields(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins"));
+    $outside = invalidFields(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.6, 'longitude' => -46.6559]]));
 
     expect($missing['/location'][0] ?? '')->toContain('only with the location of the phone')
         ->and($outside['/location'][0] ?? '')->toContain('which accepts up to 100 meters')
-        ->and(invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => 91, 'longitude' => -46.6559]])))
+        ->and(invalidFields(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins", ['location' => ['latitude' => 91, 'longitude' => -46.6559]])))
         ->toHaveKey('/location/latitude')
-        ->and(invalidFields(postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.5616]])))
+        ->and(invalidFields(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.5616]])))
         ->toHaveKey('/location/longitude');
-    postJson("/api/v1/me/companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.5617, 'longitude' => -46.6559]])
+    postJson("/api/v1/me/followed-companies/{$company->id}/check-ins", ['location' => ['latitude' => -23.5617, 'longitude' => -46.6559]])
         ->assertCreated()->assertJsonPath('status', 'pending');
 
     expect(DB::table('check_ins')->count())->toBe(1)
         ->and(DB::table('check_ins')->first(['latitude', 'longitude']))->toEqual((object) ['latitude' => '-23.561700', 'longitude' => '-46.655900']);
-    getJson("/api/v1/me/companies/{$company->id}/level")->assertOk()->assertJsonPath('check_ins', 0);
+    getJson("/api/v1/me/followed-companies/{$company->id}/level")->assertOk()->assertJsonPath('check_ins', 0);
 });
 
 it('lets a customer reach check-ins and levels only at an active company that takes them and that they follow', function (): void {
@@ -173,13 +173,13 @@ it('lets a customer reach check-ins and levels only at an active company that ta
     signedInCustomer($followed, $suspended, $withoutModule);
     $missing = $notFollowed->id + 1000;
 
-    postJson("/api/v1/me/companies/{$followed->id}/check-ins")->assertCreated();
-    getJson("/api/v1/me/companies/{$followed->id}/level")->assertOk();
+    postJson("/api/v1/me/followed-companies/{$followed->id}/check-ins")->assertCreated();
+    getJson("/api/v1/me/followed-companies/{$followed->id}/level")->assertOk();
 
     foreach ([$missing => 404, $suspended->id => 404, $withoutModule->id => 403, $notFollowed->id => 403] as $company => $status) {
         $code = $status === 404 ? 'not_found' : 'forbidden';
-        assertProblem(postJson("/api/v1/me/companies/{$company}/check-ins"), $status, $code);
-        assertProblem(getJson("/api/v1/me/companies/{$company}/level"), $status, $code);
+        assertProblem(postJson("/api/v1/me/followed-companies/{$company}/check-ins"), $status, $code);
+        assertProblem(getJson("/api/v1/me/followed-companies/{$company}/level"), $status, $code);
     }
 
     expect(DB::table('check_ins')->pluck('company_id')->all())->toBe([$followed->id]);
@@ -188,6 +188,6 @@ it('lets a customer reach check-ins and levels only at an active company that ta
 it('asks for a signed-in customer', function (): void {
     $company = checkInCompany();
 
-    assertProblem(postJson("/api/v1/me/companies/{$company->id}/check-ins"), 401, 'unauthenticated');
-    assertProblem(getJson("/api/v1/me/companies/{$company->id}/level"), 401, 'unauthenticated');
+    assertProblem(postJson("/api/v1/me/followed-companies/{$company->id}/check-ins"), 401, 'unauthenticated');
+    assertProblem(getJson("/api/v1/me/followed-companies/{$company->id}/level"), 401, 'unauthenticated');
 });

@@ -23,9 +23,9 @@ account: the customer comes from the token, and no route names one. Its resource
 | `auth/codes` | The one-time codes sent by SMS to a phone, so its owner can sign in |
 | `auth/tokens` | The API tokens a code is exchanged for; `auth/tokens/current` is the token of the request, which signing out deletes |
 | `me` | The signed-in customer: read, changed with a merge patch, or deleted |
-| `me/companies/{company}` | A company the customer follows: `me/companies` lists them, `PUT` follows one, `DELETE` stops following |
-| `me/companies/{company}/check-ins` | The customer's check-ins at a company they follow: `POST` records one |
-| `me/companies/{company}/level` | The customer's level and cashback at a company they follow (a singleton) |
+| `me/followed-companies/{company}` | A company the customer follows: `me/followed-companies` lists them, `PUT` follows one, `DELETE` stops following |
+| `me/followed-companies/{company}/check-ins` | The customer's check-ins at a company they follow: `POST` records one |
+| `me/followed-companies/{company}/level` | The customer's level and cashback at a company they follow (a singleton) |
 
 How the rules below look in this API:
 
@@ -34,7 +34,7 @@ How the rules below look in this API:
 | [Errors](#errors) | `GET /v1/me` without a token: `401`, `WWW-Authenticate: Bearer`, `{ "type": "/problems/unauthenticated", "title": "Unauthenticated", "status": 401, "detail": "…", "code": "unauthenticated", "request_id": "…" }`; a `PATCH /v1/me` with `{ "birth_date": "tomorrow" }`: `422 validation_failed` with `errors: [{ "pointer": "/birth_date", "detail": "…" }]` |
 | [Tracing](#tracing), [rate limits](#rate-limits-and-load) | Every response: `X-Request-Id`; every route: `RateLimit-Policy: "customer";q=60;w=60` and `RateLimit: "customer";r=59;t=60` (`"auth"` on `auth/codes` and `auth/tokens`) |
 | [Concurrency](#concurrency-and-caching) | `GET /v1/me` answers `ETag: "…"`, and `304` to `If-None-Match` with it; `PATCH /v1/me` with `Content-Type: application/merge-patch+json` and `If-Match: "…"` answers `200` and the new `ETag`, `428` without `If-Match`, `412` when stale |
-| [Collections](#collections) | `GET /v1/me/companies?limit=20` answers `{ "data": [ … ], "next_cursor": "…" }` and `Link: <…/v1/me/companies?cursor=…&limit=20>; rel="next"`; the last page has `next_cursor: null` and no `Link` |
+| [Collections](#collections) | `GET /v1/me/followed-companies?limit=20` answers `{ "data": [ … ], "next_cursor": "…" }` and `Link: <…/v1/me/followed-companies?cursor=…&limit=20>; rel="next"`; the last page has `next_cursor: null` and no `Link` |
 | [Methods](#methods-and-status-codes) | `POST /v1/auth/tokens`: `201` with `Location: …/v1/auth/tokens/current`; `DELETE /v1/auth/tokens/current`: `204` |
 
 The decisions behind the API's error, tracing, rate-limit, concurrency and pagination rules, and the

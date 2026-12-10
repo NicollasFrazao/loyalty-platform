@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * The endpoint where the signed-in customer checks in at a company they follow
- * (`/me/companies/{company}/check-ins`).
+ * (`/me/followed-companies/{company}/check-ins`).
  */
 final readonly class CheckInController
 {

@@ -135,7 +135,7 @@ and L2's customers:
   not opening the API; `Cache-Control: private, no-store` on the customer's data; `/me`'s `ETag`,
   the `304` on `If-None-Match`, the merge-patch that keeps a field left out and erases a `null`, and
   the 428, 412 and 415 of a patch without `If-Match`, with a stale one or as plain JSON; the pages of
-  `/me/companies` with `next_cursor` and `Link`, and the 422 of a `limit` or `cursor` it cannot use
+  `/me/followed-companies` with `next_cursor` and `Link`, and the 422 of a `limit` or `cursor` it cannot use
   (every patch goes through the helper `patchMe()`, which sends the merge-patch type and the current tag); and `OpenApiTest`,
   which keeps `docs/api/openapi.json` in step with the routes, every response naming `X-Request-Id`
   and every error a problem document;

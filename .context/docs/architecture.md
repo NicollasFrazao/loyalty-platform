@@ -125,7 +125,7 @@ for identifiers, money and the `DomainError` base).
   (`PATCH /me` reads `application/merge-patch+json`); `Support/EntityTag` hashes a representation
   into a strong `ETag`, which `GET /me` answers `304` to and `PATCH /me` requires as `If-Match`
   (428 without it, 412 when stale); `Support/OpaqueCursor` turns a collection's position into the
-  base64url cursor that `GET /me/companies` answers in `next_cursor` and in `Link: rel="next"`;
+  base64url cursor that `GET /me/followed-companies` answers in `next_cursor` and in `Link: rel="next"`;
   `PrivateNoStore` marks the signed-in routes `Cache-Control: private, no-store`; and `RateLimitHeaders` turns the throttle's headers into
   `RateLimit` and `RateLimit-Policy` for the named limiters `auth` and `customer`, which
   `AppServiceProvider` defines. `bootstrap/app.php` puts the three route middleware in Laravel's
@@ -143,7 +143,7 @@ for identifiers, money and the `DomainError` base).
 - `routes/web.php` — the welcome page and the back office (`/back-office`, no route names a company);
   `/up` is Laravel's health route, used by the container's health check.
 - `routes/api.php` — the customer API under `/api/v1` (no route names a customer): `auth/codes`,
-  `auth/tokens` (`auth/tokens/current` to sign out), `me`, `me/companies`, and a company's
+  `auth/tokens` (`auth/tokens/current` to sign out), `me`, `me/followed-companies`, and a company's
   `check-ins` and `level` under it, throttled by the `auth` and `customer` limiters. A request to
   the API passes, in this order, `AssignRequestId` (global), `NegotiateJson`, `PrivateNoStore` (the
   signed-in routes), Sanctum's authentication, `RateLimitHeaders`, the throttle and
