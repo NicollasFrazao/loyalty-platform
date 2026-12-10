@@ -28,4 +28,12 @@ final class NotAllowed extends DomainError
     {
         return new self('A staff member cannot remove themselves.');
     }
+
+    /**
+     * Builds the error for a removal that would leave the company without an owner.
+     */
+    public static function leavingNoOwner(): self
+    {
+        return new self('A company keeps at least one owner.');
+    }
 }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Tenancy;
 
 /**
- * The part a staff member plays at their company: an operator serves customers, a manager also
- * configures the modules, an owner also manages the staff.
+ * The part a staff member plays at one company, set by their assignment there: an operator serves
+ * customers, a manager also configures the modules, an owner also manages the staff.
  */
 enum Role: string
 {

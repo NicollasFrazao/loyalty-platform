@@ -7,6 +7,7 @@ namespace App\Http\Controllers\BackOffice;
 use App\Application\Tenancy\ActingStaff;
 use App\Application\Tenancy\AddStaffMember;
 use App\Application\Tenancy\ListStaff;
+use App\Domain\Tenancy\AlreadyOnStaff;
 use App\Domain\Tenancy\EmailTaken;
 use App\Domain\Tenancy\InvalidStaffData;
 use App\Domain\Tenancy\NotAllowed;
@@ -19,9 +20,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
- * The staff of the acting staff member's own company: the list and a new member.
- *
- * No route names a company.
+ * The staff of the company in the URL, which the acting staff member is assigned to: the list and a
+ * new member.
  */
 final readonly class StaffController
 {
@@ -45,7 +45,8 @@ final readonly class StaffController
      * Adds a staff member.
      *
      * @throws AccessDeniedHttpException when the role cannot manage the staff.
-     * @throws ValidationException when a value is refused, the address is taken or the plan is full.
+     * @throws ValidationException when a value is refused, the person is on the staff already, the
+     *                             address is taken or the plan is full.
      */
     public function store(StaffRequest $request, ActingStaff $acting): RedirectResponse
     {
@@ -55,12 +56,14 @@ final readonly class StaffController
             throw new AccessDeniedHttpException($refused->getMessage(), $refused);
         } catch (InvalidStaffData $error) {
             throw ValidationException::withMessages([$error->field->value => __("back-office.errors.{$error->field->value}")]);
+        } catch (AlreadyOnStaff) {
+            throw ValidationException::withMessages(['email' => __('back-office.errors.on_staff')]);
         } catch (EmailTaken) {
             throw ValidationException::withMessages(['email' => __('back-office.errors.taken')]);
         } catch (StaffLimitReached) {
             throw ValidationException::withMessages(['email' => __('back-office.errors.limit')]);
         }
 
-        return redirect()->route('back-office.staff', status: Response::HTTP_SEE_OTHER)->with('status', __('back-office.status.added'));
+        return redirect()->route('back-office.staff', $acting->company->id->value, Response::HTTP_SEE_OTHER)->with('status', __('back-office.status.added'));
     }
 }

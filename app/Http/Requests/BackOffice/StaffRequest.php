@@ -13,7 +13,8 @@ use UnexpectedValueException;
 /**
  * The new-staff-member form: a name, an email address, a role and the first password, twice.
  *
- * The company is the acting staff member's, never a field.
+ * The company is the one in the URL, checked against the acting staff member's assignments; never a
+ * field.
  */
 final class StaffRequest extends FormRequest
 {

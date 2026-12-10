@@ -81,9 +81,11 @@ for identifiers, money and the `DomainError` base).
 - `app/Domain/Shared/` — identifiers, `Name`, `Money` (cents), the `DomainError` base, the `Clock`
   port, and the `DomainEvent` marker with the `DomainEvents` port that publishes them.
 - `app/Domain/Tenancy/` — L1 (#2): `Company` (a `Subscription` of a `Plan` and a `CompanyStatus`,
-  and its `Module`s), `StaffMember` with a `Role`, the credentials (`EmailAddress`, `PlainPassword`,
-  `HashedPassword`), the `CompanyRepository`, `StaffRepository` and `PasswordHasher` ports, and their
-  errors ([ADR 0002](adr/0002-tenancy.md)).
+  and its `Module`s), `StaffMember` (the person) and their `Assignment` to each company with a
+  `Role`, a company's `CompanyStaff` (the staff limit and the last owner), the credentials
+  (`EmailAddress`, `PlainPassword`, `HashedPassword`), the `CompanyRepository`, `StaffRepository` and
+  `PasswordHasher` ports, and their errors ([ADR 0002](adr/0002-tenancy.md),
+  [ADR 0007](adr/0007-staff-in-several-companies.md)).
 - `app/Domain/Customer/` — L2 (#3): `Customer` with its `PhoneNumber` and `CustomerProfile`
   (`Document` is the CPF), the `CodePolicy` of one-time codes, the ports `CustomerRepository`,
   `CodeChallenges`, `OneTimeCodes`, `OtpSender`, `Following` (which answers a `FollowedPage` at a
@@ -95,22 +97,26 @@ for identifiers, money and the `DomainError` base).
   `LevelCalculator` domain service; the events `CheckInRecorded` and `LevelReached`; the ports
   `CheckIns`, `Standings` and `LoyaltyRules`, and their errors
   ([ADR 0004](adr/0004-check-in-and-levels.md)).
-- `app/Application/Tenancy/` — `ActingStaff` (the scope of every back-office use case),
-  `IdentifyStaff`, `SignIn`, `ConfigureModules`, `ListStaff`, `AddStaffMember`, `RemoveStaffMember`.
+- `app/Application/Tenancy/` — `ActingStaff` (an assignment and its company, the scope of every
+  back-office use case), `IdentifyStaff` (the session's member at a company), `ListCompanies`,
+  `SignIn`, `ConfigureModules`, `ListStaff`, `AddStaffMember`, `RemoveStaffMember`.
 - `app/Application/Customer/` — `RequestCode`, `VerifyCode`, `CustomerSession`, `ManageProfile`,
   `FollowCompanies` (a page of `FollowedCompanies`), `DeleteAccount`.
 - `app/Application/CheckIn/` — `RecordCheckIn` (through the `CheckInGate`), `ReviewCheckIns`,
   `ConfigureLoyaltyRules`, `ShowLevel` (a `LevelStatus`), and `LevelProgression`, which moves a
   standing, recalculates the level and publishes the events.
 - `app/Infrastructure/` — `Persistence/EloquentCompanyRepository` and `EloquentStaffRepository`
-  (with `CompanyRows` and `StaffRows`), `Tenancy/FrameworkPasswordHasher`;
+  (with `CompanyRows`; `StaffRows` and `NewAccountRows` for the accounts in `users`, `AssignmentRows`
+  for `company_staff`), `Tenancy/FrameworkPasswordHasher`;
   `Persistence/EloquentCustomerRepository` (with `CustomerRows`), `EloquentCodeChallenges` and
   `EloquentFollowing`; `Persistence/EloquentCheckIns`, `EloquentStandings` and
   `EloquentLoyaltyRules` (with `CheckInRows`, `CheckInRulesRows` and `LevelRows`); `Customer/HmacOneTimeCodes`, `LogOtpSender` (the development double of an
   SMS gateway) and `SanctumAccessTokens`; `Shared/SystemClock` and `Shared/LaravelDomainEvents` (domain events through
   Laravel's dispatcher).
-- `app/Http/` — the back office (`Controllers/BackOffice/`: sign-in, modules, staff) and the
-  `module:<name>` middleware (`Middleware/EnsureModuleEnabled`); the customer API
+- `app/Http/` — the back office (`Controllers/BackOffice/`: sign-in, the list of companies, modules,
+  staff), the `acting` middleware (`Middleware/IdentifyActingStaff`, which checks the URL's company
+  against the signed-in person's assignments and provides the `ActingStaff`) and the `module:<name>`
+  middleware (`Middleware/EnsureModuleEnabled`); the customer API
   (`Controllers/Api/`, `Requests/Api/`, `Resources/CustomerJson` and `Resources/CheckInJson`; the
   check-in and level routes turn the gate's refusals into 404 and 403 through `CheckInRefusal`;
   every request of the API extends `Requests/Api/ApiRequest`, which refuses with `422` any body field
@@ -135,12 +141,14 @@ for identifiers, money and the `DomainError` base).
 - `app/Infrastructure/Persistence/Eloquent/User.php` — the framework's user model, moved out of
   `app/Models` so Eloquent stays in Infrastructure.
 - `app/Providers/` — `TenancyServiceProvider` binds the tenancy ports; `BackOfficeServiceProvider`
-  builds the `ActingStaff` from the session; `CustomerServiceProvider` binds the customers' storage
+  refuses the `ActingStaff` outside the `acting` group; `CustomerServiceProvider` binds the customers' storage
   and the clock, `OneTimeCodeServiceProvider` the codes and their sender, and
   `CustomerApiServiceProvider` the tokens and the `CustomerId` of the request's token;
   `DomainEventServiceProvider` binds the domain events to Laravel's dispatcher, and
   `CheckInServiceProvider` the storage of check-ins, standings and loyalty rules.
-- `routes/web.php` — the welcome page and the back office (`/back-office`, no route names a company);
+- `routes/web.php` — the welcome page and the back office (`/back-office` lists the person's
+  companies; every route that acts on one is under `/back-office/companies/{company}`, behind
+  `acting`);
   `/up` is Laravel's health route, used by the container's health check.
 - `routes/api.php` — the customer API under `/api/v1` (no route names a customer): `auth/codes`,
   `auth/tokens` (`auth/tokens/current` to sign out), `me`, `me/followed-companies`, and a company's

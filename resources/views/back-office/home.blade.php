@@ -1,5 +1,5 @@
 @php($company = $acting->company)
-<x-layouts.back-office :title="__('back-office.title.home')">
+<x-layouts.back-office :title="__('back-office.title.modules')" :acting="$acting">
     <p class="muted">{{ __('back-office.plan', ['plan' => $company->plan->value, 'staff' => $company->plan->staffLimit()]) }}</p>
     @error('module')<p class="error" role="alert">{{ $message }}</p>@enderror
     <ul>
@@ -12,8 +12,8 @@
                         {{ $company->hasEnabled($module) ? __('back-office.module.on') : __('back-office.module.off') }}
                     @endif
                 </span>
-                @if ($company->plan->allows($module) && $acting->member->role->canConfigure())
-                    <form method="POST" action="{{ route('back-office.modules', $module->value) }}">
+                @if ($company->plan->allows($module) && $acting->assignment->role->canConfigure())
+                    <form method="POST" action="{{ route('back-office.modules', [$company->id->value, $module->value]) }}">
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="enabled" value="{{ $company->hasEnabled($module) ? 0 : 1 }}">

@@ -40,8 +40,7 @@ final class DemoCompaniesSeeder extends Seeder
             }
 
             foreach (Role::cases() as $role) {
-                User::factory()->withRole($role)->create([
-                    'company_id' => $company->id,
+                User::factory()->memberOf($company, $role)->create([
                     'name' => ucfirst($role->value).' of '.$name,
                     'email' => "{$role->value}@{$domain}",
                 ]);

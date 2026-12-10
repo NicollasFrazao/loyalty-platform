@@ -68,9 +68,11 @@ Unit tests never touch the database, so `tests/Unit/` runs without the stack.
   is all or nothing) is tested next to it, in `tests/Feature/Infrastructure/Persistence/`.
 - **A catalogue of builders.** Test data comes from the kits of `tests/Support/` and the model
   factories of `database/factories/`, each with valid defaults, so a test states only what it is
-  about: `TenancyKit` (two companies, `actAs()` a staff member of one), `CustomerKit` (the customer
+  about: `TenancyKit` (two companies, `actAs()` a person at one of them, assigning an existing
+  account again for a second company), `CustomerKit` (the customer
   use cases on in-memory adapters, `signUp()` a customer), `CheckInKit` (on top of `CustomerKit`, the
-  check-in use cases and the loyalty rules) and `CompanyFactory` / `UserFactory` for feature tests.
+  check-in use cases and the loyalty rules) and `CompanyFactory` / `UserFactory` (`memberOf()` puts
+  the account on a company's staff) for feature tests.
 - **Time is injected.** The domain and the use cases read the time through the `Clock` port
   (`app/Domain/Shared/Clock.php`), never from the system; `SystemClock` is the only adapter that does.
   Tests use `FixedClock` (`tests/Support/Customer/FixedClock.php`) and move it with `advance()`; they
@@ -109,20 +111,28 @@ Unit tests never touch the database, so `tests/Unit/` runs without the stack.
 | L5 vouchers | One redemption per voucher; codes that expire or run out |
 | L6 memberships | Subscriptions through the payment port's development adapter; benefits while active only |
 | L7 notifications | Opt-out respected per channel; the development adapters record what was sent |
-| L8 back office | Staff reach only their company; every action authorised |
+| L8 back office | Staff reach only the companies they are assigned to; every action authorised |
 
 ## Today
 
 The welcome page and the health route, the `context:*` commands and their classes, the local
 PHP_CodeSniffer sniffs on their fixtures (`tests/Unit/CodingStandardTest.php`: `TodoWithIssue` and
 `SummarySentence`), and L1's tenancy:
-- the domain's rules (plans, modules, roles) and the use cases on the in-memory adapters of
-  `tests/Support/Tenancy/` (`TenancyKit` builds two companies);
-- the contracts of `CompanyRepository` and `StaffRepository`;
-- the back office over HTTP (`tests/Feature/BackOffice/TenancyTest.php`): company A never sees,
-  adds to or removes from company B's staff, whatever ids the request carries; the roles; the plan's
-  staff limit; a `module:` route answering only while the module is on and the company active; the
-  `303` after every successful form ([ADR 0006](adr/0006-back-office-html-routes.md)); the demo seed;
+- the domain's rules (plans, modules, roles, a company's staff: its limit and its last owner) and
+  the use cases on the in-memory adapters of `tests/Support/Tenancy/` (`TenancyKit` builds two
+  companies): one person acting at two companies with a role at each, an existing account assigned
+  without a new password, the staff limit per company, a removal that keeps the account, sign-in
+  refused with no assignment left, and two owners removing each other;
+- the contracts of `CompanyRepository` and `StaffRepository` (assignments per company, one per pair,
+  removing one keeps the account and the others);
+- the migration that moves `users.company_id` and `role` into `company_staff`, back and forth
+  (`tests/Feature/Migrations/CompanyStaffMigrationTest.php`, on a database of its own);
+- the back office over HTTP (`tests/Feature/BackOffice/TenancyTest.php`): every route of a company
+  the person is not on answers 404, forged `PUT` and `DELETE` included; company A never sees, adds to
+  or removes from company B's staff, whatever ids the request carries; the list of companies and its
+  `303` to the only one; the roles at each company; the plan's staff limit; a `module:` route
+  answering only while the module is on and the company active; the `303` after every successful
+  form ([ADR 0006](adr/0006-back-office-html-routes.md)); the demo seed;
 
 and L2's customers:
 - the values and the code policy (`tests/Unit/Domain/Customer/`) and the use cases on the in-memory

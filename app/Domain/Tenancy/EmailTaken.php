@@ -7,8 +7,8 @@ namespace App\Domain\Tenancy;
 use App\Domain\Shared\DomainError;
 
 /**
- * The error raised when another staff member, of any company, already signs in with the email
- * address.
+ * The error raised when an account of another staff member, of any company, already signs in with
+ * the email address.
  */
 final class EmailTaken extends DomainError
 {

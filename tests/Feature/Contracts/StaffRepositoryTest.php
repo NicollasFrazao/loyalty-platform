@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Domain\Shared\InvalidIdentifier;
+use App\Domain\Tenancy\AlreadyOnStaff;
+use App\Domain\Tenancy\Assignment;
 use App\Domain\Tenancy\CompanyId;
 use App\Domain\Tenancy\EmailAddress;
 use App\Domain\Tenancy\EmailTaken;
@@ -10,29 +12,31 @@ use App\Domain\Tenancy\HashedPassword;
 use App\Domain\Tenancy\InvalidStaffData;
 use App\Domain\Tenancy\NewStaffMember;
 use App\Domain\Tenancy\Role;
-use App\Domain\Tenancy\StaffMember;
 use App\Domain\Tenancy\StaffMemberId;
 use App\Domain\Tenancy\StaffMemberNotFound;
 use App\Domain\Tenancy\StaffProfile;
 use App\Domain\Tenancy\StaffRepository;
 use App\Infrastructure\Persistence\Eloquent\CompanyRecord;
 use App\Infrastructure\Persistence\EloquentStaffRepository;
+use App\Infrastructure\Persistence\NewAccountRows;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\Tenancy\InMemoryStaffRepository;
 
 uses(RefreshDatabase::class);
 
 /*
- * The contract every StaffRepository keeps, given companies 1 and 2. The in-memory adapter is the
+ * The contract every StaffRepository keeps, given companies 1, 2 and 3. The in-memory adapter is the
  * reference; the Eloquent adapter runs it on MySQL.
  */
 dataset('staff repositories', [
     'in memory' => fn (): StaffRepository => new InMemoryStaffRepository,
     'eloquent' => function (): StaffRepository {
-        CompanyRecord::factory()->create(['id' => 1]);
-        CompanyRecord::factory()->create(['id' => 2]);
+        foreach ([1, 2, 3] as $id) {
+            CompanyRecord::factory()->create(['id' => $id]);
+        }
 
-        return new EloquentStaffRepository;
+        return new EloquentStaffRepository(new NewAccountRows(app(ConnectionInterface::class)));
     },
 ]);
 
@@ -53,27 +57,59 @@ function newMember(int $company, string $name, string $email, Role $role = Role:
     );
 }
 
+/**
+ * Lists the names of the members of the assignments.
+ *
+ * @param  list<Assignment>  $assignments  The assignments to read.
+ * @return list<string>
+ */
+function names(array $assignments): array
+{
+    return array_map(static fn (Assignment $assignment): string => $assignment->member->profile->name->value, $assignments);
+}
+
 it('keeps each company\'s staff apart, by name', function (StaffRepository $staff): void {
     $bia = $staff->add(newMember(1, 'Bia', 'bia@a.example'));
     $ana = $staff->add(newMember(1, 'Ana', 'ana@a.example', Role::Owner));
-    $caio = $staff->add(newMember(2, 'Caio', 'caio@b.example'));
+    $staff->add(newMember(2, 'Caio', 'caio@b.example'));
 
-    expect(array_map(static fn (StaffMember $member): string => $member->profile->name->value, $staff->forCompany(new CompanyId(1))))->toBe(['Ana', 'Bia'])
+    expect(names($staff->forCompany(new CompanyId(1))->assignments))->toBe(['Ana', 'Bia'])
+        ->and(names($staff->forCompany(new CompanyId(3))->assignments))->toBe([])
         ->and($staff->get(new CompanyId(1), $ana)->role)->toBe(Role::Owner)
-        ->and($staff->signedIn($caio)->company)->toEqual(new CompanyId(2))
-        ->and(static fn (): StaffMember => $staff->get(new CompanyId(2), $bia))->toThrow(StaffMemberNotFound::class)
+        ->and($staff->get(new CompanyId(1), $ana)->company)->toEqual(new CompanyId(1))
+        ->and(static fn (): Assignment => $staff->get(new CompanyId(2), $bia))->toThrow(StaffMemberNotFound::class)
         ->and(static fn () => $staff->remove(new CompanyId(2), $bia))->toThrow(StaffMemberNotFound::class);
 })->with('staff repositories');
 
-it('finds the credentials of an address, refuses a taken one, and removes a member', function (StaffRepository $staff): void {
+it('assigns one account to several companies, each with its own role, once each', function (StaffRepository $staff): void {
+    $ana = $staff->add(newMember(2, 'Ana', 'ana@a.example', Role::Owner));
+    $staff->assign(new CompanyId(1), $ana, Role::Operator);
+
+    expect(array_map(static fn (Assignment $assignment): array => [$assignment->company->value, $assignment->role], $staff->assignmentsOf($ana)))
+        ->toBe([[1, Role::Operator], [2, Role::Owner]])
+        ->and($staff->get(new CompanyId(1), $ana)->member)->toEqual($staff->get(new CompanyId(2), $ana)->member)
+        ->and($staff->assignmentsOf(new StaffMemberId(99)))->toBe([])
+        ->and(static fn () => $staff->assign(new CompanyId(1), $ana, Role::Manager))->toThrow(AlreadyOnStaff::class)
+        ->and($staff->get(new CompanyId(1), $ana)->role)->toBe(Role::Operator);
+})->with('staff repositories');
+
+it('finds the credentials of an address, refuses a taken one, and removes an assignment only', function (StaffRepository $staff): void {
     $bia = $staff->add(newMember(1, 'Bia', 'bia@a.example'));
+    $staff->assign(new CompanyId(2), $bia, Role::Manager);
 
     expect($staff->credentialsFor(EmailAddress::from('bia@a.example'))?->member->id)->toEqual($bia)
         ->and($staff->credentialsFor(EmailAddress::from('nobody@a.example')))->toBeNull()
-        ->and(static fn (): StaffMemberId => $staff->add(newMember(2, 'Bia', 'bia@a.example')))->toThrow(EmailTaken::class);
+        ->and(static fn (): StaffMemberId => $staff->add(newMember(3, 'Bia', 'bia@a.example')))->toThrow(EmailTaken::class)
+        ->and($staff->forCompany(new CompanyId(3))->assignments)->toBe([]);
 
     $staff->remove(new CompanyId(1), $bia);
 
-    expect($staff->forCompany(new CompanyId(1)))->toBe([])
-        ->and(static fn (): StaffMember => $staff->signedIn(new StaffMemberId(99)))->toThrow(StaffMemberNotFound::class);
+    expect($staff->forCompany(new CompanyId(1))->assignments)->toBe([])
+        ->and(names($staff->forCompany(new CompanyId(2))->assignments))->toBe(['Bia'])
+        ->and($staff->credentialsFor(EmailAddress::from('bia@a.example'))?->member->id)->toEqual($bia);
+
+    $staff->remove(new CompanyId(2), $bia);
+
+    expect($staff->assignmentsOf($bia))->toBe([])
+        ->and($staff->credentialsFor(EmailAddress::from('bia@a.example'))?->member->id)->toEqual($bia);
 })->with('staff repositories');

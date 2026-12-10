@@ -1,10 +1,12 @@
-<x-layouts.back-office :title="__('back-office.title.staff')">
+@php($company = $acting->company->id->value)
+<x-layouts.back-office :title="__('back-office.title.staff')" :acting="$acting">
     <ul>
-        @foreach ($staff as $member)
+        @foreach ($staff as $assignment)
+            @php($member = $assignment->member)
             <li>
-                <span>{{ $member->profile->name->value }} · {{ $member->profile->email->value }} · {{ __('back-office.roles.'.$member->role->value) }}</span>
-                @if ($acting->member->role->canManageStaff() && $member->id->value !== $acting->member->id->value)
-                    <form method="POST" action="{{ route('back-office.staff.destroy', $member->id->value) }}">
+                <span>{{ $member->profile->name->value }} · {{ $member->profile->email->value }} · {{ __('back-office.roles.'.$assignment->role->value) }}</span>
+                @if ($acting->assignment->role->canManageStaff() && $member->id->value !== $acting->assignment->member->id->value)
+                    <form method="POST" action="{{ route('back-office.staff.destroy', [$company, $member->id->value]) }}">
                         @csrf
                         @method('DELETE')
                         <button type="submit" aria-label="{{ __('back-office.actions.remove') }} {{ $member->profile->name->value }}">{{ __('back-office.actions.remove') }}</button>
@@ -13,8 +15,8 @@
             </li>
         @endforeach
     </ul>
-    @if ($acting->member->role->canManageStaff())
-        <form method="POST" action="{{ route('back-office.staff.store') }}">
+    @if ($acting->assignment->role->canManageStaff())
+        <form method="POST" action="{{ route('back-office.staff.store', $company) }}">
             @csrf
             @foreach (['name' => 'text', 'email' => 'email', 'password' => 'password', 'password_confirmation' => 'password'] as $field => $type)
                 <label for="{{ $field }}">{{ __('back-office.fields.'.$field) }}</label>

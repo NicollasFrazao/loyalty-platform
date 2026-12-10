@@ -5,81 +5,97 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Domain\Shared\InvalidIdentifier;
+use App\Domain\Tenancy\AlreadyOnStaff;
+use App\Domain\Tenancy\Assignment;
 use App\Domain\Tenancy\CompanyId;
+use App\Domain\Tenancy\CompanyStaff;
 use App\Domain\Tenancy\EmailAddress;
 use App\Domain\Tenancy\EmailTaken;
-use App\Domain\Tenancy\HashedPassword;
 use App\Domain\Tenancy\NewStaffMember;
+use App\Domain\Tenancy\Role;
 use App\Domain\Tenancy\StaffCredentials;
-use App\Domain\Tenancy\StaffMember;
 use App\Domain\Tenancy\StaffMemberId;
 use App\Domain\Tenancy\StaffMemberNotFound;
 use App\Domain\Tenancy\StaffRepository;
-use App\Infrastructure\Persistence\Eloquent\User;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
- * Staff members kept in the framework's `users` table, each with their company and role; every
- * query of a company's staff is limited to the company's rows.
+ * Staff accounts kept in the framework's `users` table ({@see StaffRows}, {@see NewAccountRows}) and
+ * their assignments in `company_staff` ({@see AssignmentRows}); every query of a company's staff is
+ * limited to the company's assignments.
+ *
+ * A row that holds a value no form writes raises `UnexpectedValueException` from any read.
  */
 final readonly class EloquentStaffRepository implements StaffRepository
 {
     /**
-     * Lists the company's staff, by name.
-     *
-     * @return list<StaffMember>
+     * Takes the writer of new accounts.
      */
-    public function forCompany(CompanyId $company): array
-    {
-        return array_values($this->of($company)->orderBy('name')->orderBy('id')->get()->map(StaffRows::toMember(...))->all());
-    }
+    public function __construct(private NewAccountRows $accounts) {}
 
     /**
-     * Returns the company's staff member with the id.
+     * Returns the company's staff, by name.
      *
-     * @throws StaffMemberNotFound when no member of the company has it.
      * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
      */
-    public function get(CompanyId $company, StaffMemberId $id): StaffMember
+    public function forCompany(CompanyId $company): CompanyStaff
     {
-        return StaffRows::toMember($this->of($company)->find($id->value) ?? throw StaffMemberNotFound::withId($id));
+        return new CompanyStaff(...AssignmentRows::ofCompany($company));
     }
 
     /**
-     * Writes the staff member's row.
+     * Returns the assignment of the staff member to the company.
+     *
+     * @throws StaffMemberNotFound when the member is not on the company's staff.
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
+     */
+    public function get(CompanyId $company, StaffMemberId $member): Assignment
+    {
+        return AssignmentRows::find($company, $member) ?? throw StaffMemberNotFound::withId($member);
+    }
+
+    /**
+     * Lists the staff member's assignments, by company id.
+     *
+     * @return list<Assignment>
+     *
+     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
+     */
+    public function assignmentsOf(StaffMemberId $member): array
+    {
+        return AssignmentRows::ofMember($member);
+    }
+
+    /**
+     * Writes the staff member's row and their first assignment, in one transaction.
      *
      * @throws EmailTaken when the unique index finds the address taken.
      * @throws InvalidIdentifier when the table gives a key that is not positive, which it never does.
      */
     public function add(NewStaffMember $member): StaffMemberId
     {
-        $user = new User;
-        $user->forceFill([
-            'company_id' => $member->company->value,
-            'name' => $member->profile->name->value,
-            'email' => $member->profile->email->value,
-            'password' => $member->password->value,
-            'role' => $member->role->value,
-        ]);
-
-        try {
-            $user->save();
-        } catch (UniqueConstraintViolationException) {
-            throw EmailTaken::create();
-        }
-
-        return new StaffMemberId($user->id);
+        return $this->accounts->open($member);
     }
 
     /**
-     * Deletes the company's staff member.
+     * Writes the assignment's row.
      *
-     * @throws StaffMemberNotFound when no member of the company has the id.
+     * @throws AlreadyOnStaff when the unique index finds the pair taken.
      */
-    public function remove(CompanyId $company, StaffMemberId $id): void
+    public function assign(CompanyId $company, StaffMemberId $member, Role $role): void
     {
-        ($this->of($company)->find($id->value) ?? throw StaffMemberNotFound::withId($id))->delete();
+        AssignmentRows::assign($company, $member, $role);
+    }
+
+    /**
+     * Deletes the assignment's row; the account and the other assignments stay.
+     *
+     * @throws StaffMemberNotFound when the member is not on the company's staff.
+     */
+    public function remove(CompanyId $company, StaffMemberId $member): void
+    {
+        if (! AssignmentRows::delete($company, $member)) {
+            throw StaffMemberNotFound::withId($member);
+        }
     }
 
     /**
@@ -89,29 +105,6 @@ final readonly class EloquentStaffRepository implements StaffRepository
      */
     public function credentialsFor(EmailAddress $email): ?StaffCredentials
     {
-        $user = User::query()->where('email', $email->value)->first();
-
-        return $user === null ? null : new StaffCredentials(StaffRows::toMember($user), new HashedPassword($user->getAuthPassword()));
-    }
-
-    /**
-     * Returns the staff member with the id, whatever their company.
-     *
-     * @throws StaffMemberNotFound when no row has the id.
-     * @throws InvalidIdentifier when a key column holds a value that is not positive, which no row does.
-     */
-    public function signedIn(StaffMemberId $id): StaffMember
-    {
-        return StaffRows::toMember(User::query()->find($id->value) ?? throw StaffMemberNotFound::withId($id));
-    }
-
-    /**
-     * The rows of the company's staff.
-     *
-     * @return Builder<User>
-     */
-    private function of(CompanyId $company): Builder
-    {
-        return User::query()->where('company_id', $company->value);
+        return StaffRows::credentialsFor($email);
     }
 }

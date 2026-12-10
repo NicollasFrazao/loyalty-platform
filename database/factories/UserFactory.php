@@ -6,14 +6,15 @@ namespace Database\Factories;
 
 use App\Domain\Tenancy\Role;
 use App\Infrastructure\Persistence\Eloquent\CompanyRecord;
+use App\Infrastructure\Persistence\Eloquent\CompanyStaffRecord;
 use App\Infrastructure\Persistence\Eloquent\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * The factory of staff members (operators of a new company unless said otherwise) with fake names
- * and e-mails and the password `password`.
+ * The factory of staff accounts with fake names and e-mails and the password `password`, on no
+ * company's staff unless {@see UserFactory::memberOf()} assigns them.
  *
  * @extends Factory<User>
  */
@@ -38,16 +39,19 @@ final class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => self::$passwordHash ??= Hash::make('password'),
             'remember_token' => Str::random(self::REMEMBER_TOKEN_LENGTH),
-            'company_id' => CompanyRecord::factory(),
-            'role' => Role::Operator->value,
         ];
     }
 
     /**
-     * Gives the staff member the role.
+     * Assigns the staff member, once created, to the company with the role; call it again for each
+     * further company.
      */
-    public function withRole(Role $role): self
+    public function memberOf(CompanyRecord $company, Role $role = Role::Operator): self
     {
-        return $this->state(['role' => $role->value]);
+        return $this->afterCreating(static function (User $user) use ($company, $role): void {
+            $assignment = new CompanyStaffRecord;
+            $assignment->forceFill(['company_id' => $company->id, 'user_id' => $user->id, 'role' => $role->value]);
+            $assignment->save();
+        });
     }
 }

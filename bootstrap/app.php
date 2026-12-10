@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnsureModuleEnabled;
+use App\Http\Middleware\IdentifyActingStaff;
 use App\Http\Middleware\NegotiateJson;
 use App\Http\Middleware\PrivateNoStore;
 use App\Http\Middleware\RateLimitHeaders;
@@ -41,8 +42,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // A guest is sent to the sign-in page, a signed-in staff member away from it.
         $middleware->redirectGuestsTo(static fn (): string => route('login'));
         $middleware->redirectUsersTo(static fn (): string => route('back-office'));
-        // `->middleware('module:vouchers')` lets a route answer only while the company has the module.
-        $middleware->alias(['module' => EnsureModuleEnabled::class]);
+        // `acting` checks the assignment of the signed-in staff member to the route's {company} and
+        // provides the ActingStaff; `module:vouchers`, after it, lets a route answer only while the
+        // company has the module.
+        $middleware->alias(['acting' => IdentifyActingStaff::class, 'module' => EnsureModuleEnabled::class]);
     })
     ->withExceptions(static function (Exceptions $exceptions): void {
         // Every error of the customer API is a problem details document (ADR 0005); the back

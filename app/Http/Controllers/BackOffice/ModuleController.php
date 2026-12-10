@@ -18,8 +18,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
- * The back office's home: the acting staff member's company, its plan and its modules, which owners
- * and managers turn on and off.
+ * A company's page in the back office: its plan and its modules, which owners and managers turn on
+ * and off.
  */
 final readonly class ModuleController
 {
@@ -41,7 +41,7 @@ final readonly class ModuleController
      *
      * @throws AccessDeniedHttpException when the role cannot configure the modules.
      * @throws ValidationException when the plan does not include the module.
-     * @throws CompanyNotFound when the acting staff member's company is gone.
+     * @throws CompanyNotFound when the company is gone.
      */
     public function update(Request $request, ActingStaff $acting, Module $module): RedirectResponse
     {
@@ -53,6 +53,6 @@ final readonly class ModuleController
             throw ValidationException::withMessages(['module' => __('back-office.errors.not_in_plan')]);
         }
 
-        return redirect()->route('back-office', status: Response::HTTP_SEE_OTHER)->with('status', __('back-office.status.modules'));
+        return redirect()->route('back-office.company', $acting->company->id->value, Response::HTTP_SEE_OTHER)->with('status', __('back-office.status.modules'));
     }
 }

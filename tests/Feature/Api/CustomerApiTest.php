@@ -277,7 +277,7 @@ it('creates a code with the same empty answer whether the phone has an account o
 });
 
 it('does not open the API to a staff member signed in to the back office', function (): void {
-    $owner = User::factory()->withRole(Role::Owner)->create(['company_id' => CompanyRecord::factory()->create()->id]);
+    $owner = User::factory()->memberOf(CompanyRecord::factory()->create(), Role::Owner)->create();
 
     assertProblem(actingAs($owner)->getJson('/api/v1/me'), 401, 'unauthenticated');
 });

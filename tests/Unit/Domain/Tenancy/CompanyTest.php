@@ -14,9 +14,6 @@ use App\Domain\Tenancy\ModuleDisabled;
 use App\Domain\Tenancy\ModuleNotInPlan;
 use App\Domain\Tenancy\Plan;
 use App\Domain\Tenancy\Role;
-use App\Domain\Tenancy\StaffMember;
-use App\Domain\Tenancy\StaffMemberId;
-use App\Domain\Tenancy\StaffProfile;
 use App\Domain\Tenancy\Subscription;
 
 /**
@@ -62,11 +59,7 @@ it('serves a module only while active and enabled', function (): void {
         ->and(static fn () => $suspended->ensureServes(Module::CheckIn))->toThrow(CompanySuspended::class);
 });
 
-it('gives each role what it may do, and ties a staff member to one company', function (): void {
-    $operator = new StaffMember(new StaffMemberId(7), new CompanyId(1), StaffProfile::from('Ana', 'ana@corner.example'), Role::Operator);
-
+it('gives each role what it may do', function (): void {
     expect([Role::Owner->canManageStaff(), Role::Manager->canManageStaff(), Role::Operator->canManageStaff()])->toBe([true, false, false])
-        ->and([Role::Owner->canConfigure(), Role::Manager->canConfigure(), Role::Operator->canConfigure()])->toBe([true, true, false])
-        ->and($operator->worksFor(new CompanyId(1)))->toBeTrue()
-        ->and($operator->worksFor(new CompanyId(2)))->toBeFalse();
+        ->and([Role::Owner->canConfigure(), Role::Manager->canConfigure(), Role::Operator->canConfigure()])->toBe([true, true, false]);
 });
