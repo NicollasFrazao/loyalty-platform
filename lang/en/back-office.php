@@ -9,6 +9,7 @@ return [
         'companies' => 'Your companies',
         'modules' => 'Modules',
         'staff' => 'Staff',
+        'purchases' => 'Purchases',
     ],
     'fields' => [
         'email' => 'Email',
@@ -16,6 +17,9 @@ return [
         'password_confirmation' => 'Password again',
         'name' => 'Name',
         'role' => 'Role',
+        'phone' => 'Customer\'s phone',
+        'reference' => 'Purchase reference (receipt or order number)',
+        'amount' => 'Amount paid',
     ],
     'actions' => [
         'login' => 'Sign in',
@@ -25,6 +29,7 @@ return [
         'add' => 'Add staff member',
         'remove' => 'Remove',
         'change_role' => 'Change role',
+        'record_purchase' => 'Record purchase',
     ],
     'plan' => 'Plan: :plan (up to :staff staff members)',
     'no_companies' => 'You are on no company\'s staff.',
@@ -43,6 +48,7 @@ return [
         'added' => 'Staff member added.',
         'removed' => 'Staff member removed.',
         'role_changed' => 'Role changed.',
+        'purchase' => 'Purchase recorded: :cashback credited as cashback.',
     ],
     'errors' => [
         'credentials' => 'The email or the password is wrong.',
@@ -54,5 +60,11 @@ return [
         'taken' => 'A staff member already signs in with this email.',
         'on_staff' => 'This person is already on the staff.',
         'limit' => 'Your plan allows no more staff members.',
+        'phone' => 'Type the phone with its country code, such as +55 11 91234-5678.',
+        'unknown_customer' => 'No customer signs in with this phone.',
+        'not_following' => 'This customer does not follow the company.',
+        'purchase_reference' => 'Type a reference of up to 64 characters, without spaces.',
+        'purchase_amount' => 'Type an amount of at least 0.01.',
+        'reference_reused' => 'This reference was recorded with another customer or amount.',
     ],
 ];

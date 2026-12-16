@@ -15,3 +15,4 @@ same pull request.
 | [0005](0005-rest-conventions-in-the-customer-api.md) | The customer API follows the REST conventions: problem details, request ids, IETF rate-limit headers, conditional merge-patch and cursors | Accepted |
 | [0006](0006-back-office-html-routes.md) | The back office keeps Laravel's session routes, and its successful forms redirect with 303 | Accepted |
 | [0007](0007-staff-in-several-companies.md) | A staff member is a person with an assignment per company, and the company is in every back-office URL | Accepted |
+| [0008](0008-wallet-ledger.md) | A wallet is an append-only ledger whose balance is its sum, locked by a wallet row and credited once per purchase reference | Accepted |

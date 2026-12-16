@@ -10,6 +10,7 @@ use App\Providers\CustomerServiceProvider;
 use App\Providers\DomainEventServiceProvider;
 use App\Providers\OneTimeCodeServiceProvider;
 use App\Providers\TenancyServiceProvider;
+use App\Providers\WalletServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -20,4 +21,5 @@ return [
     CustomerApiServiceProvider::class,
     DomainEventServiceProvider::class,
     CheckInServiceProvider::class,
+    WalletServiceProvider::class,
 ];

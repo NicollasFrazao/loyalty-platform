@@ -96,7 +96,12 @@ for identifiers, money and the `DomainError` base).
   `Coordinates`); `Level`, `Levels` on a `LevelBasis`, `CashbackRate`; a customer's `Standing` and the
   `LevelCalculator` domain service; the events `CheckInRecorded` and `LevelReached`; the ports
   `CheckIns`, `Standings` and `LoyaltyRules`, and their errors
-  ([ADR 0004](adr/0004-check-in-and-levels.md)).
+  ([ADR 0004](adr/0004-check-in-and-levels.md)). `CashbackRate::applyTo()` turns a rate into the
+  cashback of an amount, rounded down.
+- `app/Domain/Wallet/` — L4 (#5): `Purchase` and its `PurchaseReference`, `NewLedgerEntry` and
+  `LedgerEntry` (with a `WalletEntryId` and an `EntryKind`), the `WalletLedger` port (`hold`,
+  `balanceOf`, `creditFor`, `append`), and the errors `InvalidPurchase` and
+  `PurchaseReferenceReused` ([ADR 0008](adr/0008-wallet-ledger.md)).
 - `app/Application/Tenancy/` — `ActingStaff` (an assignment and its company, the scope of every
   back-office use case), `IdentifyStaff` (the session's member at a company), `ListCompanies`,
   `SignIn`, `ConfigureModules`, `ListStaff`, `AddStaffMember`, `ChangeStaffRole`,
@@ -105,17 +110,24 @@ for identifiers, money and the `DomainError` base).
   `FollowCompanies` (a page of `FollowedCompanies`), `DeleteAccount`.
 - `app/Application/CheckIn/` — `RecordCheckIn` (through the `CheckInGate`), `ReviewCheckIns`,
   `ConfigureLoyaltyRules`, `ShowLevel` (a `LevelStatus`), and `LevelProgression`, which moves a
-  standing, recalculates the level and publishes the events.
+  standing, recalculates the level and publishes the events, and tells the cashback of the level a
+  customer has now (`cashbackOf`).
+- `app/Application/Wallet/` — `CreditCashback` (a `PurchaseInput`, through the `PurchaseGate`):
+  holds the wallet and then the standing, credits the cashback of the level before the purchase once
+  per purchase reference, and counts the purchase as spend.
 - `app/Infrastructure/` — `Persistence/EloquentCompanyRepository` and `EloquentStaffRepository`
   (with `CompanyRows`; `StaffRows` and `NewAccountRows` for the accounts in `users`, `AssignmentRows`
   for `company_staff`), `Tenancy/FrameworkPasswordHasher`;
   `Persistence/EloquentCustomerRepository` (with `CustomerRows`), `EloquentCodeChallenges` and
   `EloquentFollowing`; `Persistence/EloquentCheckIns`, `EloquentStandings` and
-  `EloquentLoyaltyRules` (with `CheckInRows`, `CheckInRulesRows` and `LevelRows`); `Customer/HmacOneTimeCodes`, `LogOtpSender` (the development double of an
+  `EloquentLoyaltyRules` (with `CheckInRows`, `CheckInRulesRows` and `LevelRows`);
+  `Persistence/EloquentWalletLedger` (with `LedgerEntryRows`; `wallets` is the lock and
+  `wallet_entries` the append-only ledger, whose `WalletEntryRecord` refuses updates and deletes); `Customer/HmacOneTimeCodes`, `LogOtpSender` (the development double of an
   SMS gateway) and `SanctumAccessTokens`; `Shared/SystemClock` and `Shared/LaravelDomainEvents` (domain events through
   Laravel's dispatcher).
 - `app/Http/` — the back office (`Controllers/BackOffice/`: sign-in, the list of companies, modules,
-  staff), the `acting` middleware (`Middleware/IdentifyActingStaff`, which checks the URL's company
+  staff, and the purchases that credit cashback, whose refusals `PurchaseRefusal` turns into a 403
+  or a form error), the `acting` middleware (`Middleware/IdentifyActingStaff`, which checks the URL's company
   against the signed-in person's assignments and provides the `ActingStaff`) and the `module:<name>`
   middleware (`Middleware/EnsureModuleEnabled`); the customer API
   (`Controllers/Api/`, `Requests/Api/`, `Resources/CustomerJson` and `Resources/CheckInJson`; the
@@ -145,11 +157,13 @@ for identifiers, money and the `DomainError` base).
   refuses the `ActingStaff` outside the `acting` group; `CustomerServiceProvider` binds the customers' storage
   and the clock, `OneTimeCodeServiceProvider` the codes and their sender, and
   `CustomerApiServiceProvider` the tokens and the `CustomerId` of the request's token;
-  `DomainEventServiceProvider` binds the domain events to Laravel's dispatcher, and
-  `CheckInServiceProvider` the storage of check-ins, standings and loyalty rules.
+  `DomainEventServiceProvider` binds the domain events to Laravel's dispatcher,
+  `CheckInServiceProvider` the storage of check-ins, standings and loyalty rules, and
+  `WalletServiceProvider` the wallet's ledger.
 - `routes/web.php` — the welcome page and the back office (`/back-office` lists the person's
   companies; every route that acts on one is under `/back-office/companies/{company}`, behind
-  `acting`);
+  `acting`; the purchases, `/back-office/companies/{company}/purchases`, also behind
+  `module:cashback`);
   `/up` is Laravel's health route, used by the container's health check.
 - `routes/api.php` — the customer API under `/api/v1` (no route names a customer): `auth/codes`,
   `auth/tokens` (`auth/tokens/current` to sign out), `me`, `me/followed-companies`, and a company's
@@ -168,5 +182,7 @@ for identifiers, money and the `DomainError` base).
   - `mailpit`: catches every e-mail, at http://localhost:8025.
 - The app's entrypoint installs the Composer dependencies on a fresh clone, creates `.env`, generates
   the key and runs the migrations and the seeders.
+- The MySQL connection reads at `READ COMMITTED` (`config/database.php`), so a read made after a
+  row lock sees what committed before it ([ADR 0008](adr/0008-wallet-ledger.md)).
 - Sessions, cache and queue use the database drivers (Laravel's defaults). The tests use the
   `loyalty_testing` database on the same MySQL, and array drivers (`phpunit.xml`).

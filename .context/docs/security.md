@@ -67,6 +67,7 @@ scaffoldVersion: "2.0.0"
 | Secrets pushed by mistake | GitHub secret scanning and push protection |
 | Code expiry, guesses, rate limits, one customer per token | `tests/Unit/Application/Customer/`, `tests/Feature/Api/CustomerApiTest.php` |
 | A `500` with nothing but the request id, even in debug mode; `X-Request-Id` kept or replaced | `tests/Feature/Api/ProblemDetailsTest.php` |
+| A wallet's balance as the sum of its ledger, entries never updated or deleted, a purchase credited once, another company's purchases not found | `tests/Feature/Contracts/WalletLedgerTest.php`, `tests/Feature/Infrastructure/Persistence/EloquentWalletLedgerTest.php`, `tests/Feature/Contracts/ConcurrentPurchasesTest.php`, `tests/Feature/BackOffice/PurchaseTest.php` |
 
 CodeQL has no PHP analyser; the PHP code is covered by the static analysis above.
 

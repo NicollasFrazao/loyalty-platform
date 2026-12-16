@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\BackOffice\CompanyController;
 use App\Http\Controllers\BackOffice\ModuleController;
+use App\Http\Controllers\BackOffice\PurchaseController;
 use App\Http\Controllers\BackOffice\SessionController;
 use App\Http\Controllers\BackOffice\StaffController;
 use App\Http\Controllers\BackOffice\StaffRemovalController;
@@ -35,5 +36,11 @@ Route::middleware('auth')->prefix('back-office')->group(static function (): void
         Route::post('/staff', [StaffController::class, 'store'])->name('back-office.staff.store');
         Route::patch('/staff/{member}', [StaffRoleController::class, 'update'])->name('back-office.staff.update');
         Route::delete('/staff/{member}', [StaffRemovalController::class, 'destroy'])->name('back-office.staff.destroy');
+
+        // The wallet (L4): any staff member records a purchase at the counter and credits its cashback.
+        Route::middleware('module:cashback')->group(static function (): void {
+            Route::get('/purchases', [PurchaseController::class, 'create'])->name('back-office.purchases');
+            Route::post('/purchases', [PurchaseController::class, 'store'])->name('back-office.purchases.store');
+        });
     });
 });
