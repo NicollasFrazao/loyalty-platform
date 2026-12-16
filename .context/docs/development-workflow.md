@@ -30,7 +30,9 @@ make install     # Composer and npm dependencies, and the git hooks
 app key and runs the migrations and the seeders (`migrate --seed`) before starting the server.
 
 The seeders add two demo companies with their staff (see [ADR 0002](adr/0002-tenancy.md)).
-Customers sign up through the API; in development the one-time code is written to the log:
+Customers sign up through the API; in development the one-time code is written to the log
+(`OTP_SENDER=log`, the default; the README says how to send it through a local message-gateway
+instead):
 
 ```bash
 curl -i -X POST localhost:8000/api/v1/auth/codes -H 'Content-Type: application/json' \

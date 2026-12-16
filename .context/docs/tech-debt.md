@@ -14,6 +14,9 @@ Known gaps, each a decision with a reason. When one is picked up, it becomes an 
 goes here. A `TODO` in the code names its issue (`TODO(#12): ...`); this table holds the gaps that are
 decisions rather than tasks.
 
+Closed: TD-06 (one-time codes reached the log only) by `GatewayOtpSender`,
+[ADR 0009](adr/0009-sign-in-codes-through-message-gateway.md) (#78).
+
 | Id | Gap | Why it is open | What closes it |
 | --- | --- | --- | --- |
 | TD-01 | No mutation testing | Coverage is the gate for now; mutation testing pays off once the wallet ledger exists | Infection on `app/Domain` after L4 (#5) |
@@ -21,7 +24,6 @@ decisions rather than tasks.
 | TD-03 | The welcome page is Laravel's | The interface arrives with the back office and the customer flows | L8 (#9) |
 | TD-04 | `minimatch` is forced to 11 through `overrides` in `package.json` | ESLint 10 and `eslint-plugin-sonarjs` ask for `^10`, and GHSA-g3hv-75wg-m249 is fixed only in 11.0.1 | Remove the override once both accept `minimatch` 11 |
 | TD-05 | Staff members cannot recover a password or change their email address | L1's checklist is the tenancy rule; recovery needs mail templates and its own tests | L8 (#9), with the rest of the back office |
-| TD-06 | One-time codes reach the log only (`LogOtpSender`); no SMS gateway adapter | No gateway account, and nothing is deployed | An `OtpSender` adapter for a gateway and its binding in `OneTimeCodeServiceProvider`, at the release (L9, #10) |
 | TD-08 | The API maps an HTTP status outside ADR 0005's list of codes (a 402, a 410) to `500 internal_error`; 403, 409, 413 and 503 have their codes | No API route answers one yet, and a new code changes the ADR and the OpenAPI document together | The phase that adds the first route that needs one (the wallet's `402`, L4, #5) |
 | TD-09 | `POST /api/v1/me/followed-companies/{company}/check-ins` answers 201 without a `Location` header (there is no `GET` for one check-in yet), and no `POST` of the API accepts `Idempotency-Key`, as [api-conventions.md](api-conventions.md) asks | The REST conventions (#45) left it, as [ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md#exceptions-that-remain) records: the row lock on the standing and the cooldown already stop a double submit from storing two check-ins, and no `POST` moves money yet | A `GET` of one check-in (with its `Location`), and `Idempotency-Key` with the first `POST` that moves money (the wallet, L4, #5) |
 | TD-11 | `PATCH /api/v1/me` checks `If-Match` and then writes, not atomically: two patches sent at once with the same tag can both pass, and the later one wins | Accepted in [ADR 0005](adr/0005-rest-conventions-in-the-customer-api.md): only the customer edits their own profile, and the `ETag` is a hash of the representation, with no version column to compare in the `UPDATE` | A version column on `customers` compared in the `UPDATE`, if another writer of the profile appears (the back office, L8, #9) |

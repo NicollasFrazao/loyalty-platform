@@ -13,7 +13,7 @@ use SensitiveParameter;
 interface OneTimeCodes
 {
     /**
-     * Issues a new six-digit code with its hash.
+     * Issues a new six-digit code with its hash and its challenge's reference.
      */
     public function issue(): IssuedCode;
 

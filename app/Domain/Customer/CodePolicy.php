@@ -34,11 +34,26 @@ final class CodePolicy
     public const string WINDOW = 'PT15M';
 
     /**
+     * Seconds in a minute, to say the lifetime in minutes.
+     */
+    private const int SECONDS_PER_MINUTE = 60;
+
+    /**
      * Computes when a code issued at the moment stops working.
      */
     public static function expiryOf(DateTimeImmutable $issuedAt): DateTimeImmutable
     {
         return $issuedAt->add(new DateInterval(self::LIFETIME));
+    }
+
+    /**
+     * Returns how many whole minutes a code can be used, as a message to the phone says it.
+     */
+    public static function lifetimeInMinutes(): int
+    {
+        $start = new DateTimeImmutable('@0');
+
+        return intdiv(self::expiryOf($start)->getTimestamp() - $start->getTimestamp(), self::SECONDS_PER_MINUTE);
     }
 
     /**

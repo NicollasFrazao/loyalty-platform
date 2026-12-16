@@ -31,6 +31,8 @@
         <env name="DB_DATABASE" value="loyalty_testing"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <!-- One-time codes go to the log in the tests; the gateway adapter is tested over Http::fake(). -->
+        <env name="OTP_SENDER" value="log"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

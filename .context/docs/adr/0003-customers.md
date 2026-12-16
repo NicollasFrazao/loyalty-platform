@@ -3,6 +3,8 @@
 - Status: accepted
 - Date: 2026-11-25
 - Issue: [#3](https://github.com/NicollasFrazao/loyalty-platform/issues/3)
+- Amended by: [ADR 0009](0009-sign-in-codes-through-message-gateway.md) (2026-12-16): codes go out by
+  SMS through message-gateway (`OTP_SENDER=gateway`), and a code is sent before its challenge is kept
 
 ## Context
 
@@ -29,7 +31,8 @@ the wallet ledger of later phases (L4) must still add up afterwards.
   with `Retry-After`), and `throttle:10,1` per address on the two sign-in routes, so one client
   cannot spread requests over many phones.
 - **`OtpSender` has a development adapter only** (`LogOtpSender` writes the code to the log); an SMS
-  gateway is a new adapter and one binding (TD-06).
+  gateway is a new adapter and one binding (TD-06). *(amended)* `GatewayOtpSender` is that adapter
+  ([ADR 0009](0009-sign-in-codes-through-message-gateway.md)).
 - **Tokens are Laravel Sanctum's personal access tokens**, behind the `AccessTokens` port, one per
   device, with the prefix `loyalty_` (secret scanners recognise a leaked one) and sixty days of life.
   The Sanctum guard reads tokens only (`guard: []`): a back-office session never opens the API.
@@ -64,4 +67,4 @@ the wallet ledger of later phases (L4) must still add up afterwards.
 - A deleted customer's ledger rows (L4) keep pointing at an anonymous id.
 - Customers are not staff: `CustomerRecord` is its own authenticatable model, and the session guard
   of the back office never sees it.
-- Production needs an SMS gateway adapter (TD-06).
+- Production needs an SMS gateway adapter (TD-06). *(amended)* Closed by ADR 0009.
