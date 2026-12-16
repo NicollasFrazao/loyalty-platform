@@ -30,6 +30,8 @@ adds its row here in the same pull request.
 | **follow** | A customer's link to a company they visit (`Following`, the `company_customers` table; the resource `/v1/me/followed-companies/{company}`); a customer sees and earns only at companies they follow. |
 | **one-time code** | The six digits sent to a phone to sign up or in (`IssuedCode`); kept only as a hash. Never "token" or "password". |
 | **code challenge** | A code sent and not used yet, with its wrong guesses and expiry (`CodeChallenge`). |
+| **code delivery** | What a sender needs to deliver a code besides its digits (`CodeDelivery`): the challenge's **reference**, a random name that tells nothing of the code and keys the gateway's `Idempotency-Key`, and the code's expiry. |
+| **message-gateway** | The portfolio's multi-channel gateway that sends the codes by SMS (`GatewayOtpSender`); an external service, never part of the domain. |
 | **profile** | What a customer tells about themselves, all optional: name, birth date, document (`CustomerProfile`). |
 | **document** | A customer's CPF, the Brazilian taxpayer number (`Document`). |
 | **session** | A device signed in to the app, with its token (`CustomerSession`, `AccessTokens`). |

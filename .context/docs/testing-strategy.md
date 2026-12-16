@@ -153,6 +153,16 @@ and L2's customers:
   (every patch goes through the helper `patchMe()`, which sends the merge-patch type and the current tag); and `OpenApiTest`,
   which keeps `docs/api/openapi.json` in step with the routes, every response naming `X-Request-Id`
   and every error a problem document;
+- the SMS of the codes through message-gateway ([ADR 0009](adr/0009-sign-in-codes-through-message-gateway.md)):
+  `tests/Feature/Infrastructure/GatewayOtpSenderTest.php`, the adapter's contract over
+  `Http::fake()` (every request body and `Idempotency-Key` checked by `Tests\Support\OpenApi\GatewayContract`
+  against the pinned gateway document in `tests/Fixtures/message-gateway/openapi.json`; every answer
+  of the mapping; the key stable per challenge and never the code; the code in no log line, header,
+  metadata or exception, read through `Tests\Support\RecordingLogger`), and
+  `tests/Feature/Api/GatewayCodeTest.php`, `POST /auth/codes` with `OTP_SENDER=gateway`: the `503`,
+  `429` and `422` it answers, a failed send kept out of the phone's limit, and the provider refusing
+  to start without the gateway's settings; `FailingOtpSender` in `tests/Support/Customer/` for the
+  use case;
 - the API's errors (`tests/Feature/Api/ProblemDetailsTest.php`): 401, 404 (an unknown route
   included), 405, 406, 415, 422 with a pointer per field, 429 with `Retry-After` and the `RateLimit`
   headers only, and a 500 that shows nothing but the request id, even in debug mode; the

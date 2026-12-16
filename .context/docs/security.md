@@ -30,6 +30,15 @@ scaffoldVersion: "2.0.0"
   and five wrong guesses; only a phone's latest code works; a phone gets three codes in fifteen
   minutes and an address ten sign-in requests a minute. A refused code gets one answer whatever the
   reason ([ADR 0003](adr/0003-customers.md)).
+- **A one-time code is a secret everywhere.** It is never logged (outside the development
+  `LogOtpSender`), never in metadata, a header or an exception's message, and
+  `#[SensitiveParameter]` marks it on every signature. Through message-gateway it travels only in the
+  SMS text, under an `Idempotency-Key` hashed from the challenge's random reference; the gateway keeps
+  the text for its retention period, accepted because the code is single-use and lives five minutes.
+  `GatewayOtpSenderTest` checks every gateway answer for it
+  ([ADR 0009](adr/0009-sign-in-codes-through-message-gateway.md)).
+- **The gateway's API key lives in `.env`** (`MESSAGE_GATEWAY_API_KEY`), and the app refuses to
+  start with `OTP_SENDER=gateway` without it or its URL.
 - **The customer API reads tokens only.** Sanctum's personal access tokens, prefixed `loyalty_`,
   live sixty days and are revoked per device on sign-out and all at once when the account is
   deleted; a back-office session never opens the API.

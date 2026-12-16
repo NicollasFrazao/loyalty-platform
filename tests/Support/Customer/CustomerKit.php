@@ -10,6 +10,8 @@ use App\Application\Customer\FollowCompanies;
 use App\Application\Customer\ManageProfile;
 use App\Application\Customer\RequestCode;
 use App\Application\Customer\VerifyCode;
+use App\Domain\Customer\CodeDeliveryThrottled;
+use App\Domain\Customer\CodeDeliveryUnavailable;
 use App\Domain\Customer\CodeRefused;
 use App\Domain\Customer\InvalidCustomerData;
 use App\Domain\Customer\TooManyCodes;
@@ -131,6 +133,8 @@ final readonly class CustomerKit
      *
      * @throws InvalidCustomerData when the phone is refused.
      * @throws TooManyCodes when the phone asked for too many codes.
+     * @throws CodeDeliveryThrottled when the sender refuses more codes, which the recording one never does.
+     * @throws CodeDeliveryUnavailable when the sender fails, which the recording one never does.
      * @throws CodeRefused when the code it received is refused.
      */
     public function signUp(string $phone): string

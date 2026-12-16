@@ -88,9 +88,11 @@ for identifiers, money and the `DomainError` base).
   [ADR 0007](adr/0007-staff-in-several-companies.md)).
 - `app/Domain/Customer/` — L2 (#3): `Customer` with its `PhoneNumber` and `CustomerProfile`
   (`Document` is the CPF), the `CodePolicy` of one-time codes, the ports `CustomerRepository`,
-  `CodeChallenges`, `OneTimeCodes`, `OtpSender`, `Following` (which answers a `FollowedPage` at a
-  time, after a `FollowingCursor`) and `AccessTokens`, and their errors
-  ([ADR 0003](adr/0003-customers.md)).
+  `CodeChallenges`, `OneTimeCodes`, `OtpSender` (which takes a `CodeDelivery`: the challenge's
+  reference and the code's expiry, and raises `CodeDeliveryThrottled` or `CodeDeliveryUnavailable`),
+  `Following` (which answers a `FollowedPage` at a time, after a `FollowingCursor`) and
+  `AccessTokens`, and their errors ([ADR 0003](adr/0003-customers.md),
+  [ADR 0009](adr/0009-sign-in-codes-through-message-gateway.md)).
 - `app/Domain/CheckIn/` — L3 (#4): `Visit`, `CheckIn` and its `CheckInStatus`; a company's
   `CheckInRules` (cooldown, `Confirmation`, and a `LocationPolicy`: `AnyLocation` or `Geofence` with
   `Coordinates`); `Level`, `Levels` on a `LevelBasis`, `CashbackRate`; a customer's `Standing` and the
@@ -122,8 +124,11 @@ for identifiers, money and the `DomainError` base).
   `EloquentFollowing`; `Persistence/EloquentCheckIns`, `EloquentStandings` and
   `EloquentLoyaltyRules` (with `CheckInRows`, `CheckInRulesRows` and `LevelRows`);
   `Persistence/EloquentWalletLedger` (with `LedgerEntryRows`; `wallets` is the lock and
-  `wallet_entries` the append-only ledger, whose `WalletEntryRecord` refuses updates and deletes); `Customer/HmacOneTimeCodes`, `LogOtpSender` (the development double of an
-  SMS gateway) and `SanctumAccessTokens`; `Shared/SystemClock` and `Shared/LaravelDomainEvents` (domain events through
+  `wallet_entries` the append-only ledger, whose `WalletEntryRecord` refuses updates and deletes); `Customer/HmacOneTimeCodes`, the two `OtpSender`s chosen by `OTP_SENDER`:
+  `LogOtpSender` (the development double, the default) and `GatewayOtpSender` (an SMS through
+  message-gateway's `POST /v1/messages`, with `GatewaySettings` and `GatewayAnswers`, which maps its
+  answers onto the use case's errors; [ADR 0009](adr/0009-sign-in-codes-through-message-gateway.md)),
+  and `SanctumAccessTokens`; `Shared/SystemClock` and `Shared/LaravelDomainEvents` (domain events through
   Laravel's dispatcher).
 - `app/Http/` — the back office (`Controllers/BackOffice/`: sign-in, the list of companies, modules,
   staff, and the purchases that credit cashback, whose refusals `PurchaseRefusal` turns into a 403

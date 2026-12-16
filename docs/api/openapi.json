@@ -19,7 +19,7 @@
           "Session"
         ],
         "summary": "Send a one-time code to a phone",
-        "description": "Sends a six-digit code that works for five minutes and five wrong guesses; a newer code replaces it. A phone receives at most three codes in fifteen minutes, and an address may call this ten times a minute. The answer is the same whether the phone has an account or not.",
+        "description": "Sends a six-digit code that works for five minutes and five wrong guesses; a newer code replaces it. A phone receives at most three codes in fifteen minutes, and an address may call this ten times a minute. The answer is the same whether the phone has an account or not. The code goes out by SMS through message-gateway; a code the gateway does not take is not kept and does not count against the phone's three ([ADR 0009](https://github.com/NicollasFrazao/loyalty-platform/blob/master/.context/docs/adr/0009-sign-in-codes-through-message-gateway.md)).",
         "requestBody": {
           "required": true,
           "content": {
@@ -70,6 +70,9 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
         }
       }
@@ -1349,7 +1352,7 @@
         }
       },
       "TooManyRequests": {
-        "description": "Too many codes for the phone or requests from the address or the customer; `Retry-After` says how many seconds to wait.",
+        "description": "Too many codes for the phone, requests from the address or the customer, or codes through the SMS gateway; `Retry-After` says how many seconds to wait.",
         "headers": {
           "X-Request-Id": {
             "$ref": "#/components/headers/X-Request-Id"
@@ -1404,6 +1407,36 @@
                   "status": 500,
                   "detail": "Something went wrong on our side; quote the request id when reporting it.",
                   "code": "internal_error",
+                  "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "The service the request depends on, such as the SMS gateway, cannot be reached or fails; nothing was kept. `Retry-After` says how many seconds to wait.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "service_unavailable": {
+                "value": {
+                  "type": "/problems/service-unavailable",
+                  "title": "Service unavailable",
+                  "status": 503,
+                  "detail": "The API is briefly unavailable; Retry-After, when present, says how many seconds to wait.",
+                  "code": "service_unavailable",
                   "request_id": "01939b4e-7c1a-7d2e-9f4b-3a6c5d8e9f01"
                 }
               }

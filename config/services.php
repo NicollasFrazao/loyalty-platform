@@ -30,6 +30,20 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | How one-time codes reach a phone: "log" writes them to the log (the default, for development
+    | and tests); "gateway" sends them by SMS through message-gateway, and the app refuses to start
+    | without its URL and API key (ADR 0009).
+    */
+    'otp' => [
+        'sender' => env('OTP_SENDER', 'log'),
+    ],
+
+    'message_gateway' => [
+        'url' => env('MESSAGE_GATEWAY_URL'),
+        'key' => env('MESSAGE_GATEWAY_API_KEY'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

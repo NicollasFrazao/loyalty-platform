@@ -25,18 +25,23 @@ final readonly class HmacOneTimeCodes implements OneTimeCodes
     private const int LARGEST = 999_999;
 
     /**
+     * Random bytes in a challenge's reference: 128 bits, so two challenges never share one.
+     */
+    private const int REFERENCE_BYTES = 16;
+
+    /**
      * Takes the key the hashes are made with.
      */
     public function __construct(#[SensitiveParameter] private string $key) {}
 
     /**
-     * Issues a new code with its hash.
+     * Issues a new code with its hash and a random reference, drawn apart from the code.
      */
     public function issue(): IssuedCode
     {
         $code = str_pad((string) random_int(0, self::LARGEST), self::DIGITS, '0', STR_PAD_LEFT);
 
-        return new IssuedCode($code, $this->hash($code));
+        return new IssuedCode($code, $this->hash($code), bin2hex(random_bytes(self::REFERENCE_BYTES)));
     }
 
     /**

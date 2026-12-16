@@ -50,6 +50,55 @@ Bodies are JSON (`application/merge-patch+json` for `PATCH /me`). Every response
 document (`application/problem+json`) with a stable `code` and the `request_id`. The development
 workflow has [examples with `curl`](.context/docs/development-workflow.md#first-run).
 
+## Sign-in codes through a local message-gateway
+
+By default (`OTP_SENDER=log`) a one-time code is written to `storage/logs/laravel.log`. With
+`OTP_SENDER=gateway` it is sent by SMS through
+[message-gateway](https://github.com/NicollasFrazao/message-gateway)'s `POST /v1/messages`, expiring
+with the code ([ADR 0009](.context/docs/adr/0009-sign-in-codes-through-message-gateway.md)). While
+the gateway runs simulated providers, the message is visible in the gateway rather than on a phone.
+
+1. Run the gateway next to this stack (Node.js 22; its ports, 3000, 5432, 6432 and 6379, do not
+   clash with this one's):
+
+   ```bash
+   git clone https://github.com/NicollasFrazao/message-gateway && cd message-gateway
+   npm ci
+   docker compose up -d --wait                          # PostgreSQL, PgBouncer and Redis
+   npm run migrate
+   npm run account:create -- --name "Loyalty Platform"  # prints the account's API key (mgw_...), once
+   npm run start:api                                    # http://localhost:3000
+   npm run start:worker                                 # in another terminal: delivers the messages
+   ```
+
+2. Point this platform at it, in `.env`, and restart the app so it reads them:
+
+   ```dotenv
+   OTP_SENDER=gateway
+   MESSAGE_GATEWAY_URL=http://host.docker.internal:3000
+   MESSAGE_GATEWAY_API_KEY=mgw_...
+   ```
+
+   ```bash
+   docker compose up -d --force-recreate app
+   ```
+
+   The app refuses to start with `OTP_SENDER=gateway` and no URL or key.
+
+3. Ask for a code, and find it as a message in the gateway:
+
+   ```bash
+   curl -i -X POST localhost:8000/api/v1/auth/codes -H 'Content-Type: application/json' \
+     -d '{"phone": "+5511912345678"}'                    # 201, no body
+   curl -s -H 'Authorization: Bearer mgw_...' 'localhost:3000/v1/messages?channel=sms&limit=1'
+   # {"data":[{"channel":"sms","recipient":"+5511912345678","content":{"text":"Your Loyalty Platform code is …"},
+   #   "metadata":{"purpose":"sign_in_code"},"expires_at":"…five minutes after the request…",…}],…}
+   ```
+
+If the gateway is down or slow, `POST /auth/codes` answers `503` with `Retry-After`, and the code
+does not count against the phone's three codes in fifteen minutes; a throttled gateway's `429` is
+passed on with its `Retry-After`.
+
 ## Architecture
 
 `app/` is split into `Domain` (no framework), `Application` (use cases), `Infrastructure` (Eloquent,

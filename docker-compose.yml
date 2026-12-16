@@ -15,6 +15,10 @@ services:
         command: ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
         ports:
             - "${APP_PORT:-8000}:8000"
+        # host.docker.internal is the host on Linux too, where a local message-gateway answers when
+        # OTP_SENDER=gateway (README, "Sign-in codes through a local message-gateway").
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
         # The database settings come from .env (created from .env.example); the tests
         # use the same server with the loyalty_testing database of phpunit.xml.
         volumes:

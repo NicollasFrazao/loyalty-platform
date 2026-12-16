@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Application\Customer\FollowedCompanies;
 use App\Application\Customer\ProfileInput;
+use App\Application\Customer\RequestCode;
+use App\Domain\Customer\CodeDeliveryThrottled;
+use App\Domain\Customer\CodeDeliveryUnavailable;
 use App\Domain\Customer\CodePolicy;
 use App\Domain\Customer\CodeRefused;
 use App\Domain\Customer\Customer;
@@ -13,6 +16,7 @@ use App\Domain\Customer\CustomerNotFound;
 use App\Domain\Customer\FollowedPage;
 use App\Domain\Customer\InvalidCursor;
 use App\Domain\Customer\InvalidCustomerData;
+use App\Domain\Customer\PhoneNumber;
 use App\Domain\Customer\TooManyCodes;
 use App\Domain\Shared\Name;
 use App\Domain\Tenancy\Company;
@@ -24,6 +28,7 @@ use App\Domain\Tenancy\Plan;
 use App\Domain\Tenancy\Subscription;
 use App\Infrastructure\Customer\HmacOneTimeCodes;
 use Tests\Support\Customer\CustomerKit;
+use Tests\Support\Customer\FailingOtpSender;
 
 it('signs a phone up with the code it received, and the same customer in the next time', function (): void {
     $kit = new CustomerKit;
@@ -84,6 +89,46 @@ it('sends a phone three codes in fifteen minutes, and more once the window moves
 
     expect($kit->sender->codeFor('+5511912345678'))->toMatch('/^\d{6}$/');
 });
+
+it('sends each code with its expiry and a reference of its own that tells nothing of it', function (): void {
+    $kit = new CustomerKit;
+
+    $kit->requestCode()->handle('+5511912345678');
+    $first = $kit->sender->deliveryFor('+5511912345678');
+    $code = $kit->sender->codeFor('+5511912345678');
+    $kit->clock->advance('PT1M');
+    $kit->requestCode()->handle('+5511912345678');
+    $second = $kit->sender->deliveryFor('+5511912345678');
+
+    expect($first->expiresAt)->toEqual(new DateTimeImmutable('2026-11-25 12:05:00'))
+        ->and($second->expiresAt)->toEqual(new DateTimeImmutable('2026-11-25 12:06:00'))
+        ->and($first->reference)->toMatch('/^[0-9a-f]{32}$/')
+        ->and($first->reference)->not->toContain($code)
+        ->and($second->reference)->not->toBe($first->reference)
+        ->and(CodePolicy::lifetimeInMinutes())->toBe(5);
+});
+
+it('keeps no code the channel did not take, so it does not count against the phone', function (InvalidCustomerData|CodeDeliveryThrottled|CodeDeliveryUnavailable $error): void {
+    $kit = new CustomerKit;
+    $failing = new RequestCode($kit->challenges, new HmacOneTimeCodes('test key'), new FailingOtpSender($error), $kit->clock);
+
+    for ($attempt = 1; $attempt <= CodePolicy::MAX_CODES + 1; $attempt++) {
+        expect(static fn () => $failing->handle('+5511912345678'))->toThrow($error::class);
+    }
+
+    expect($kit->challenges->countSince(PhoneNumber::from('+5511912345678'), CodePolicy::windowStart($kit->clock->now())))->toBe(0)
+        ->and($kit->challenges->latest(PhoneNumber::from('+5511912345678')))->toBeNull();
+
+    for ($attempt = 1; $attempt <= CodePolicy::MAX_CODES; $attempt++) {
+        $kit->requestCode()->handle('+5511912345678');
+    }
+
+    expect($kit->sender->codeFor('+5511912345678'))->toMatch('/^\d{6}$/');
+})->with([
+    'throttled' => [CodeDeliveryThrottled::after(7)],
+    'unavailable' => [CodeDeliveryUnavailable::after(30)],
+    'unreachable phone' => [InvalidCustomerData::of(CustomerField::Phone, 'this phone cannot receive codes')],
+]);
 
 it('refuses a phone that is not international before sending anything', function (): void {
     $kit = new CustomerKit;
