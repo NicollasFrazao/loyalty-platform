@@ -95,6 +95,18 @@ Three forces shape the adapter:
   fails after the gateway took the message (the database is down at that instant), the phone gets a
   code that opens nothing and that did not count against its limit; asking again sends a new one.
   The opposite failure, a kept challenge whose code never went out, cannot happen.
+- **A read timeout after the gateway queued the message.** The adapter waits three seconds for the
+  answer. If the gateway queued the message but its answer arrives late, the request is answered
+  `503` and nothing is kept, so the phone gets a code that opens nothing. This is likely more common
+  than the database failure above. Asking again sends a new code, and the retry with the same
+  `Idempotency-Key` within the request is not sent twice by the gateway.
+- **The limit is checked before the send, not with it.** The three-codes rule is checked
+  (`countSince`) before the HTTP call, and the challenge is written after it. Requests sent at the
+  same time for one phone all see the old count during the call, up to about six seconds with the
+  retry, where the gap used to be milliseconds. Each of them sends a paid SMS. The address limit
+  (`throttle:10,1`) bounds this per address, though not across addresses. It is accepted for now:
+  sign-in is the only caller, and the cost is visible in the gateway's messages. A per-phone lock
+  around check, send and open, behind a port in Application, closes the gap if the cost shows up.
 - **The gateway keeps the message's content**, the code included, for its retention period. It is
   accepted: the code is single-use and expires in five minutes, and only the platform's account
   reads its messages.
