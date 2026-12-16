@@ -43,9 +43,12 @@ adds its row here in the same pull request.
 | **level basis** | What a company's level thresholds count (`LevelBasis`): confirmed check-ins, or cents spent. |
 | **standing** | A customer's progress at one company (`Standing`): confirmed check-ins and spend, from which the level is computed. |
 | **domain event** | Something that happened in the domain that later phases react to (`DomainEvent`): `CheckInRecorded`, `LevelReached`. |
-| **cashback** | The share of a purchase credited back to the customer's wallet; a rate in basis points (`CashbackRate`, 250 = 2.5%). |
-| **wallet** | A customer's balance at one company, the sum of its ledger. |
-| **ledger entry** | One credit or debit of a wallet, never changed after it is written. |
+| **cashback** | The share of a purchase credited back to the customer's wallet; a rate in basis points (`CashbackRate`, 250 = 2.5%), applied rounding down to the cent. |
+| **purchase** | What a customer bought at a company, recorded by a staff member at the counter (`Purchase`): the customer, the amount paid and the purchase reference. Never "order", "sale" or "transaction". |
+| **purchase reference** | The company's own receipt or order number for a purchase (`PurchaseReference`), unique at the company: the same reference is credited once. |
+| **wallet** | A customer's balance at one company, the sum of its ledger; the `wallets` row holds no balance and is the lock its movements take. |
+| **ledger entry** | One movement of a wallet (`LedgerEntry`), never changed or removed after it is written; a correction is a new entry. |
+| **entry kind** | What a ledger entry does to the balance (`EntryKind`): a **credit** adds to it; a **debit** (balance spent), an **expiry** (balance that ran out) and a **reversal** (a credit taken back) take from it. |
 | **voucher** | A benefit a company grants, redeemed once at the counter. |
 | **promotional code** | A code a customer types to receive a voucher. |
 | **membership** | A customer's paid subscription to a company's club, with its benefits. |

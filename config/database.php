@@ -61,6 +61,11 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // Every read in a transaction sees what committed before it, not a snapshot of the
+            // transaction's first read: a purchase finds its customer, then waits for the wallet's
+            // lock, and must then see the purchase that held it. Locking a missing row takes no gap
+            // lock either (ADR 0008).
+            'isolation_level' => 'READ COMMITTED',
             'options' => extension_loaded('pdo_mysql') ? array_filter(
                 [Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA')],
                 static fn (mixed $value): bool => $value !== null && $value !== '',

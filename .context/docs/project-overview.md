@@ -59,7 +59,10 @@ rules of check-ins (a cooldown, staff confirmation, a geofence) and of levels (t
 check-ins or spend that set the cashback), with the `CheckInRecorded` and `LevelReached` events, as
 domain and use cases, stored in MySQL, with the customer's check-in and level routes
 (`POST /api/v1/me/followed-companies/{company}/check-ins`, `GET /api/v1/me/followed-companies/{company}/level`); the
-back-office screens that review check-ins and set the rules and levels come with L8.
+back-office screens that review check-ins and set the rules and levels come with L8. L4 starts the
+wallet: a staff member records a customer's purchase in the back office
+(`/back-office/companies/{company}/purchases`), which credits the cashback of the customer's level to
+an append-only ledger, once per purchase reference, and counts the purchase as spend.
 
 ## Principles
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\CheckIn;
 
+use App\Domain\CheckIn\CashbackRate;
 use App\Domain\CheckIn\CheckIn;
 use App\Domain\CheckIn\CheckInRecorded;
 use App\Domain\CheckIn\LevelCalculator;
@@ -43,6 +44,15 @@ final readonly class LevelProgression
     public function hold(CustomerId $customer, CompanyId $company): void
     {
         $this->standings->hold($customer, $company);
+    }
+
+    /**
+     * Returns the cashback the customer's level at the company sets now, before whatever is counted
+     * next: none below every level.
+     */
+    public function cashbackOf(CustomerId $customer, CompanyId $company): CashbackRate
+    {
+        return $this->calculator->cashbackOf($this->rules->levelsOf($company), $this->standings->of($customer, $company));
     }
 
     /**

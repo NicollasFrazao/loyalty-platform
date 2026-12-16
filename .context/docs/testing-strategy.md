@@ -71,7 +71,9 @@ Unit tests never touch the database, so `tests/Unit/` runs without the stack.
   about: `TenancyKit` (two companies, `actAs()` a person at one of them, assigning an existing
   account again for a second company), `CustomerKit` (the customer
   use cases on in-memory adapters, `signUp()` a customer), `CheckInKit` (on top of `CustomerKit`, the
-  check-in use cases and the loyalty rules) and `CompanyFactory` / `UserFactory` (`memberOf()` puts
+  check-in use cases and the loyalty rules), `WalletKit` (on top of `CheckInKit`, the wallet's use
+  case on `InMemoryWalletLedger`, cashback on at both companies, a customer who follows them and one
+  who does not, `operatorOf()` a company) and `CompanyFactory` / `UserFactory` (`memberOf()` puts
   the account on a company's staff) for feature tests.
 - **Time is injected.** The domain and the use cases read the time through the `Clock` port
   (`app/Domain/Shared/Clock.php`), never from the system; `SystemClock` is the only adapter that does.
@@ -182,4 +184,26 @@ and L3's check-in and levels:
   adapters and on MySQL;
 - the check-in and level routes over HTTP (`tests/Feature/Api/CheckInApiTest.php`): the gate
   (company active, module on, followed), the cooldown, the geofence, staff confirmation leaving a
-  check-in pending, and the level and cashback a confirmed check-in reaches.
+  check-in pending, and the level and cashback a confirmed check-in reaches;
+
+and L4's wallet:
+- the values (`tests/Unit/Domain/Wallet/`: the purchase reference, a purchase of nothing refused,
+  a purchase sent again told from another, what each entry kind does to the balance) and the
+  cashback rounded down, never overflowing (`tests/Unit/Domain/CheckIn/CashbackRateTest.php`);
+- `CreditCashback` on `WalletKit`: the credit at the level before the purchase and the spend
+  counted, a replay answered with the first entry and nothing credited or counted again, another
+  customer or amount under a reference refused, the same reference at two companies, a purchase
+  below every level recorded as a credit of nothing, and the module, suspension, unknown phone and
+  follow checks;
+- the contract of `WalletLedger` (the balance as the sum of each wallet's entries, an entry found by
+  company and reference, a reference refused the second time whoever the customer, case-sensitive
+  references), and what only the Eloquent adapter does
+  (`tests/Feature/Infrastructure/Persistence/EloquentWalletLedgerTest.php`): no balance column, signed
+  rows summed, an entry that cannot be updated or deleted, one wallet per pair, a ledger that keeps
+  its company from being deleted;
+- the same purchase on two MySQL connections (`tests/Feature/Contracts/ConcurrentPurchasesTest.php`):
+  the second waits for the first's wallet lock, does not wait at another company, and then gets the
+  first entry, leaving one;
+- the purchases over HTTP (`tests/Feature/BackOffice/PurchaseTest.php`): every role recording one
+  with `303`, the credit at the level before the purchase, a replay credited once, each refused value
+  on its field, 403 with cashback off or the company suspended, and 404 at another company's URL.

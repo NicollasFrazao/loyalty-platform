@@ -32,6 +32,9 @@
             @if ($acting)
                 <a href="{{ route('back-office.company', $acting->company->id->value) }}">{{ __('back-office.title.modules') }}</a>
                 <a href="{{ route('back-office.staff', $acting->company->id->value) }}">{{ __('back-office.title.staff') }}</a>
+                @if ($acting->company->hasEnabled(\App\Domain\Tenancy\Module::Cashback))
+                    <a href="{{ route('back-office.purchases', $acting->company->id->value) }}">{{ __('back-office.title.purchases') }}</a>
+                @endif
             @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

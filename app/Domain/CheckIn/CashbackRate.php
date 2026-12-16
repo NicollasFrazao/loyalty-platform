@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\CheckIn;
 
+use App\Domain\Shared\InvalidMoney;
+use App\Domain\Shared\Money;
+use LogicException;
+
 /**
  * The share of a purchase credited back to the customer, in basis points (hundredths of a percent),
  * so 2.5% is 250 and no float is involved.
@@ -45,5 +49,23 @@ final readonly class CashbackRate
     public static function none(): self
     {
         return new self(0);
+    }
+
+    /**
+     * Returns the cashback the rate earns on the amount, rounded down to the cent: 2.5% of 99 cents
+     * is 2 cents, never 3.
+     */
+    public function applyTo(Money $amount): Money
+    {
+        // Whole multiples of MAX_BASIS_POINTS first, so the product never overflows an integer.
+        $whole = intdiv($amount->cents, self::MAX_BASIS_POINTS) * $this->basisPoints;
+        $rest = intdiv(($amount->cents % self::MAX_BASIS_POINTS) * $this->basisPoints, self::MAX_BASIS_POINTS);
+
+        try {
+            return Money::fromCents($whole + $rest);
+        } catch (InvalidMoney $impossible) {
+            // A rate of zero or more, of an amount of zero or more, is never negative.
+            throw new LogicException($impossible->getMessage(), 0, $impossible);
+        }
     }
 }

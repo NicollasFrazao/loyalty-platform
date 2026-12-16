@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Schema;
 
 /*
  * The migration that moves each staff member's company and role from `users` into `company_staff`.
- * It runs the migrations on a database of its own (DatabaseMigrations), since it rolls the last one
- * back and forth, which a transaction around the test cannot hold.
+ * It runs the migrations on a database of its own (DatabaseMigrations), since it rolls that migration
+ * back and forth, which a transaction around the test cannot hold. The rollback names the migration's
+ * file, so the migrations added after it are left in place.
  */
 uses(DatabaseMigrations::class);
 
@@ -27,7 +28,9 @@ function assignmentRows(): array
 }
 
 it('keeps every staff member\'s company and role, and puts them back on rollback', function (): void {
-    expect(Artisan::call('migrate:rollback', ['--step' => 1]))->toBe(0)
+    $migration = ['--path' => 'database/migrations/2026_12_10_000000_create_company_staff_table.php'];
+
+    expect(Artisan::call('migrate:rollback', $migration))->toBe(0)
         ->and(Schema::hasTable('company_staff'))->toBeFalse();
 
     $a = DB::table('companies')->insertGetId(['name' => 'Corner Bar', 'plan' => 'starter', 'status' => 'active']);
@@ -50,7 +53,7 @@ it('keeps every staff member\'s company and role, and puts them back on rollback
 
     DB::table('company_staff')->insert(['company_id' => $b, 'user_id' => $ana, 'role' => 'operator']);
 
-    expect(Artisan::call('migrate:rollback', ['--step' => 1]))->toBe(0)
+    expect(Artisan::call('migrate:rollback', $migration))->toBe(0)
         ->and(DB::table('users')->orderBy('id')->get(['company_id', 'role'])->map(static fn (object $row): array => (array) $row)->all())
         ->toEqual([
             ['company_id' => $a, 'role' => 'owner'],
